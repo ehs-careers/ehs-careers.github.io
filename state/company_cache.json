@@ -612,24 +612,19 @@
 "ls전선": {
 "csn": "eEJDRU1wb1BVbUpyLzBObndXcGJpQT09",
 "form": "대기업, 주식회사",
-"employees": 42,
-"salary_year": 2025,
-"avg_salary": 8657,
-"salary_min": 4272,
-"salary_max": 8641,
-"salary_reliability": "보통",
-"fetched": "2026-10-05"
+"employees": 41,
+"fetched": "2026-12-20"
 },
 "엘앤에프": {
 "csn": "bmVWWlIvK21uTkJXdi9xSWxLVGNNdz09",
 "form": "중견기업, 주식회사",
-"employees": 128,
+"employees": 130,
 "salary_year": 2025,
 "avg_salary": 5932,
 "salary_min": 3547,
 "salary_max": 8202,
 "salary_reliability": "높음",
-"fetched": "2026-10-05"
+"fetched": "2026-12-20"
 },
 "롯데": {
 "csn": "SklDUCt5SHRnNzkzOVorWlZnNHZ0Zz09",
@@ -650,18 +645,18 @@
 "salary_min": 3722,
 "salary_max": 7972,
 "salary_reliability": "낮음",
-"fetched": "2026-10-05"
+"fetched": "2026-12-20"
 },
 "일진": {
 "csn": "eGhmRHBseHB1NFgwdnZZaExrUFVZdz09",
 "form": "중견기업, 외부감사법인, 수출입 기업",
-"employees": 273,
+"employees": 283,
 "salary_year": 2025,
 "avg_salary": 8181,
 "salary_min": 4042,
 "salary_max": 8448,
 "salary_reliability": "매우높음",
-"fetched": "2026-10-05"
+"fetched": "2026-12-20"
 },
 "현대제철": {
 "csn": "Qkcrby9RZ3NFUTFvSElKeFhVNWpoUT09",
@@ -671,7 +666,7 @@
 "salary_min": 4976,
 "salary_max": 10297,
 "salary_reliability": "매우낮음",
-"fetched": "2026-10-05"
+"fetched": "2026-12-20"
 },
 "ls일렉트릭": {
 "missing": true,
@@ -715,8 +710,9 @@
 "fetched": "2026-10-05"
 },
 "ds단석": {
-"csn": "dko5SmJJTm1RVHVVMDZEcGZBNThBZz09",
-"fetched": "2026-10-05"
+"csn": "YXRpejZBNDBRNkdzcWRiMlhNRUdjUT09",
+"form": "중견기업, 주식회사, 외부감사법인, 병역특례 인증업체, 수출입 기업",
+"fetched": "2026-12-20"
 },
 "효성중공업창원1공장": {
 "csn": "aS84NVlLNVlVVjlGNjczSnphOGh2dz09",
@@ -1388,7 +1384,7 @@
 "salary_min": 4419,
 "salary_max": 7695,
 "salary_reliability": "높음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-20"
 },
 "효성중공업": {
 "csn": "Z3E2R2xCd01STjlyODcyT29yOUpTdz09",
@@ -4345,14 +4341,10 @@
 "fetched": "2026-10-09"
 },
 "쿠팡로지스틱스서비스": {
-"csn": "UHFGUDJkaVM2WjF1dVA4WUVkZTMxdz09",
-"form": "대기업, 유한회사",
-"salary_year": 2025,
-"avg_salary": 5290,
-"salary_min": 3289,
-"salary_max": 5802,
-"salary_reliability": "매우높음",
-"fetched": "2026-10-09"
+"csn": "RzBaRnNqKzJuWVdVeHNDLzlFVjcrQT09",
+"form": "1000대기업, 대기업, 주식회사, 외부감사법인",
+"employees": 11138,
+"fetched": "2026-12-20"
 },
 "이랜드파크": {
 "csn": "eUpPa2owWXo1RkZ5RitjMzkyaEoyUT09",
@@ -9362,8 +9354,15 @@
 "fetched": "2026-10-11"
 },
 "gs건설": {
-"csn": "cWplSXVoWDZnZFpYSWJOSHE5STh2Zz09",
-"fetched": "2026-10-11"
+"csn": "c2lFUFRSajU5SVhHa1laVWNOUVVldz09",
+"form": "1000대기업, 대기업, 코스피, 주식회사, 외부감사법인",
+"employees": 4144,
+"salary_year": 2025,
+"avg_salary": 10594,
+"salary_min": 4858,
+"salary_max": 10670,
+"salary_reliability": "매우낮음",
+"fetched": "2026-12-20"
 },
 "동서식품": {
 "csn": "T2MraDRNTFZvMWZDcVp6OVk4N3Yvdz09",
@@ -11220,5 +11219,115 @@
 "디에이치환경산업": {
 "missing": true,
 "fetched": "2026-12-19"
+},
+"삼성전자": {
+"csn": "YUdWUjR2VnhRODFWS2dFN2tmTjl0Zz09",
+"form": "중소기업, 주식회사",
+"employees": 238,
+"salary_year": 2025,
+"avg_salary": 3789,
+"salary_min": 2723,
+"salary_max": 4919,
+"salary_reliability": "매우높음",
+"fetched": "2026-12-20"
+},
+"인터플렉스": {
+"csn": "Q3Y5ZDF2Y2UxcldBZ3VnOUhOdWRkQT09",
+"fetched": "2026-12-20"
+},
+"다우": {
+"csn": "cVFGeW9oZkdtdFBWMnZRY1QrT2xOdz09",
+"employees": 14,
+"fetched": "2026-12-20"
+},
+"에스케이": {
+"csn": "SllWYy9hdEZiZVdpVk50b2JQZEkzQT09",
+"employees": 203,
+"salary_year": 2025,
+"avg_salary": 8978,
+"salary_min": 4350,
+"salary_max": 10230,
+"salary_reliability": "높음",
+"fetched": "2026-12-20"
+},
+"동원": {
+"csn": "dGZ2RWErZXZMaUpqakhzOTdveEtiQT09",
+"form": "1000대기업, 대기업, 코스피, 외부감사법인, 수출입 기업",
+"employees": 2028,
+"fetched": "2026-12-20"
+},
+"두산": {
+"csn": "U2xYQ0xXMmR3NzJvczJaTmtTMG1nUT09",
+"form": "1000대기업, 대기업, 코스피, 외부감사법인, 수출입 기업",
+"employees": 157,
+"salary_year": 2025,
+"avg_salary": 13472,
+"salary_min": 5386,
+"salary_max": 12695,
+"salary_reliability": "매우높음",
+"fetched": "2026-12-20"
+},
+"삼성e&a": {
+"csn": "UkdUbWtTUlJCTkhrQmJLUkRUSFJWQT09",
+"form": "1000대기업, 대기업, 코스피, 외국인 투자기업, 외부감사법인",
+"employees": 5193,
+"salary_year": 2025,
+"avg_salary": 13275,
+"salary_min": 5083,
+"salary_max": 11893,
+"salary_reliability": "매우높음",
+"fetched": "2026-12-20"
+},
+"lsmnm": {
+"csn": "S2Zqcmk3VDdkbWNndlgrdVVoQldpdz09",
+"form": "1000대기업, 대기업, 주식회사, 외부감사법인, 수출입 기업",
+"employees": 955,
+"salary_year": 2025,
+"avg_salary": 9634,
+"salary_min": 4781,
+"salary_max": 11881,
+"salary_reliability": "보통",
+"fetched": "2026-12-20"
+},
+"sk머티리얼즈퍼포먼스": {
+"csn": "SllWYy9hdEZiZVdpVk50b2JQZEkzQT09",
+"employees": 203,
+"salary_year": 2025,
+"avg_salary": 8978,
+"salary_min": 4350,
+"salary_max": 10230,
+"salary_reliability": "높음",
+"fetched": "2026-12-20"
+},
+"아데카": {
+"csn": "OUkvT2lRNkUyWEpNTWxxYVI0SkNvZz09",
+"form": "중견기업, 외국인 투자기업, 주식회사, 외부감사법인, 수출입 기업",
+"salary_year": 2025,
+"avg_salary": 9413,
+"salary_min": 4870,
+"salary_max": 9897,
+"salary_reliability": "보통",
+"fetched": "2026-12-20"
+},
+"일신정밀": {
+"csn": "SGIrODVvdHZKelc4TS9HS3ZDT0UrZz09",
+"form": "중소기업, 주식회사, 외부감사법인, 병역특례 인증업체, 수출입 기업",
+"employees": 179,
+"salary_year": 2025,
+"avg_salary": 6052,
+"salary_min": 3710,
+"salary_max": 7205,
+"salary_reliability": "높음",
+"fetched": "2026-12-20"
+},
+"아름일렉트로닉스": {
+"csn": "ZUVtTkVqTFM1SUJFSDUxVzZFdXZkZz09",
+"employees": 117,
+"salary_year": 2025,
+"avg_salary": 5399,
+"salary_min": 3213,
+"salary_max": 6782,
+"salary_reliability": "보통",
+"fetched": "2026-12-20"
 }
 }
