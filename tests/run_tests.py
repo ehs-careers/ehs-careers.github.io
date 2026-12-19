@@ -422,7 +422,8 @@ def main():
     ]
     sp = tmp / "sources_test.json"
     sp.write_text(json.dumps(src, ensure_ascii=False), encoding="utf-8")
-    env = dict(os.environ, JOBRADAR_DATA=str(tmp / "data"), PYTHONIOENCODING="utf-8")
+    env = dict(os.environ, JOBRADAR_DATA=str(tmp / "data"), PYTHONIOENCODING="utf-8",
+               JOBRADAR_TODAY="2026-10-04")  # fixtures 를 만든 날. 고정하지 않으면 마감일이 지나 테스트가 깨지고 수집 전체가 멈춘다(2026-10-15~12-19 실제 사고)
     r = subprocess.run([sys.executable, str(ROOT / "job_radar.py"), "--sources", str(sp), "--no-notify"],
                        cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:

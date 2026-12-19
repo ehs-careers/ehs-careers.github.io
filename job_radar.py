@@ -54,6 +54,8 @@ KST = dt.timezone(dt.timedelta(hours=9))
 
 
 def today():
+    if os.environ.get("JOBRADAR_TODAY"):  # 테스트 전용: 가짜 공고의 마감일이 실제 날짜에 밀려 지나지 않게 '오늘'을 고정
+        return dt.date.fromisoformat(os.environ["JOBRADAR_TODAY"])
     return dt.datetime.now(KST).date()
 
 
