@@ -61,9 +61,9 @@ def good(j, t):
 
 
 def order(j, t):
-    """지원할 시간이 있는 것(D-2↑) > 오늘·내일 마감, 경력 > 신입 전용, 직접 올린 공고 > 헤드헌팅, 대기업 > 우량 중견, 마감 가까운 순(상시·인재풀은 뒤)"""
+    """내일 이후 마감 > 오늘 마감(2026-12-20: 내일 마감 삼성SDI 가 뒤로 밀려 안 보였음), 경력 > 신입 전용, 직접 올린 공고 > 헤드헌팅, 대기업 > 우량 중견, 마감 가까운 순(상시·인재풀은 뒤)"""
     n = days_left(j, t)
-    return (n is not None and n < 2, j.get("track") == "신입", bool(AGENCY.search(j["company"])), j["co_tier"] != "대기업", 999 if n is None else n)
+    return (n == 0, j.get("track") == "신입", bool(AGENCY.search(j["company"])), j["co_tier"] != "대기업", 999 if n is None else n)
 
 
 def place(v):

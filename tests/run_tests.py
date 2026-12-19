@@ -442,6 +442,8 @@ def check_notify():
     for x in ("세종전선</b> (LS 계열)", "12/20(일) 17:00 · D-2", "경기 용인시 외 2곳", "경력 3년 ↑ · 초대졸↑ · 정규직\n", "평균연봉 8,657만(추정) · 사원 42명", "원문 미확인"):
         want(x in txt, f"공고 한 건 표시에 {x!r} 없음")
     want("📝" not in txt and "📍" not in N.line(1, dict(base, id="d"), t0), "정보 없는 항목은 빼야 함")
+    o = sorted([dict(base, id="today", deadline="2026-12-18"), dict(base, id="later"), dict(base, id="tomorrow", deadline="2026-12-19")], key=lambda j: N.order(j, t0))
+    want([j["id"] for j in o] == ["tomorrow", "later", "today"], "내일 마감이 맨 앞, 오늘 마감은 뒤")
     many = N.cards([dict(base, id=str(k), title="환경안전 담당자 " * 6) for k in range(30)], t0)
     want("그 밖에 20건" in many[-1] and len("\n\n".join(many)) < 4096, "공고가 많을 때 길이·남은 건수")
     S = lambda ok, past: bool(N.status_text(ok, past, "x", "u"))
