@@ -33,7 +33,10 @@ jobs:
         # 풀기 실패(열쇠 틀림)는 여기서 멈춘다 — 빈 목록으로 계속하면 모든 공고가 '신규'가 되고 기록이 사라진다
         run: |
           if [ -f state/radar.db.enc ]; then python tools/seal.py dec state/radar.db.enc state/radar.db; else echo "첫 실행: 빈 목록에서 시작"; fi
-      - name: 회귀 테스트
+      - name: 회귀 테스트 (실패해도 수집은 계속, 마지막에 실패 처리)
+        # 관문으로 두면 테스트 자체의 결함이 수집 전체를 멈춘다(2026-10-15~12-19 두 달 중단)
+        id: tests
+        continue-on-error: true
         run: python tests/run_tests.py
       - name: 수집
         run: mkdir -p state && python job_radar.py --no-notify --no-verify --only "검색" 2>&1 | tee state/log.txt   # 일부 사이트 실패해도 다음 단계 진행
@@ -60,8 +63,8 @@ jobs:
         with:
           path: site
       - name: 건강 검진 결과 알림
-        if: steps.health.outcome == 'failure'
-        run: echo "수집 이상 — 로그의 '건강 검진' 단계를 보세요" && exit 1
+        if: steps.health.outcome == 'failure' || steps.tests.outcome == 'failure'
+        run: echo "이상 — 로그의 '회귀 테스트'·'건강 검진' 단계를 보세요" && exit 1
   deploy:
     needs: collect
     if: ${{ !cancelled() }}   # 건강 검진 실패여도 모은 데이터는 게시
