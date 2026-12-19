@@ -411,8 +411,42 @@ def check_breaker():
     return bad
 
 
+def check_notify():
+    """텔레그램 알림: 같은 공고 재발송 금지 · 하루 1번 · 의심·마감·중견기타 제외 · 일요일 요약은 0건이어도 · 전송 실패 시 기록 안 함 · 고장 반복 억제"""
+    import datetime as dt, contextlib, io
+    sys.path.insert(0, str(ROOT / "tools"))
+    import notify_telegram as N
+    base = {"status": "open", "sec": ["환경"], "co_tier": "대기업", "fit": "상", "duty": "확인", "deadline": "2026-12-30", "company": "A<사>", "title": "환경안전", "exp": "", "location": "", "link": "https://x.kr/?a=1&b=2", "firstSeen": "2026-12-18"}
+    J = [dict(base, id=f"n{i}") for i in range(5)] + [dict(base, id="x1", duty="의심"), dict(base, id="x2", deadline="2026-12-01"), dict(base, id="x3", co_tier="중견·기타"), dict(base, id="x4", sec=["안전"]), dict(base, id="x5", status="closed")]
+    tmp, got, bad = Path(tempfile.mkdtemp(prefix="jobradar_notify_")), [], []
+    src, db = tmp / "j.json", tmp / "r.db"
+    def go(jobs, day, hour=20, ok=True):
+        src.write_text(json.dumps({"meta": {}, "jobs": jobs}), encoding="utf-8"); got.clear()
+        with contextlib.redirect_stdout(io.StringIO()):
+            N.run_jobs(now=dt.datetime(2026, 12, day, hour, tzinfo=N.KST), db=db, src=src, sender=lambda t, s, d: got.append((t, s)) or ok)
+        return list(got)
+    def want(c, msg):
+        if not c: bad.append("알림: " + msg)
+    go(J, 18, ok=False)
+    r = go(J, 18)
+    want(len(r) == 1 and "추천 공고 5건" in r[0][0] and "2건 더" in r[0][0] and "A&lt;사&gt;" in r[0][0] and not r[0][1], "첫 알림 내용(실패 뒤 재시도 포함)")
+    J2 = J + [dict(base, id="n9")]
+    want(not go(J2, 18), "하루에 두 번 보냄")
+    r = go(J2, 19, hour=23)
+    want(len(r) == 1 and "추천 공고 1건" in r[0][0] and r[0][1], "다음 날 새 공고만·밤에는 무음")
+    want(not go([dict(base, id="m1", aliases=["n9"])] + J, 21), "합쳐진 공고(aliases)를 다시 보냄")
+    r = go([], 20)
+    want(len(r) == 1 and "이번 주" in r[0][0], "일요일 요약은 0건이어도 보냄"); want(not go([], 20), "일요일 요약 두 번")
+    S = lambda ok, past: bool(N.status_text(ok, past, "x", "u"))
+    F = ["failure"]
+    want([S(False, F * k + ["success"]) for k in range(8)] == [True, True, False, True, False, False, False, True], "고장 반복 알림 간격")
+    want(S(True, F) and not S(True, ["success"]) and not S(True, []), "복구 알림")
+    shutil.rmtree(tmp, ignore_errors=True)
+    return bad
+
+
 def main():
-    bad_co = check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker()
+    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker()
     for b in bad_co: print("  ✗ 회사명 판정:", b)
     tmp = Path(tempfile.mkdtemp(prefix="jobradar_test_"))
     src = [

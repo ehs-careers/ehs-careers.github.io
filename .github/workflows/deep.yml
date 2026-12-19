@@ -16,6 +16,9 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    outputs:
+      tests: ${{ steps.tests.outcome }}
+      health: ${{ steps.health.outcome }}
     env:
       JOBRADAR_DATA: state        # radar.db(암호문으로) · company_cache.json 을 저장소에 보관 → 어제 목록과 비교
       PYTHONIOENCODING: utf-8
@@ -46,6 +49,13 @@ jobs:
         id: health
         continue-on-error: true
         run: python tools/health_check.py
+      - name: 텔레그램 알림 (새 추천 공고·일요일 요약)
+        # 보낸 기록을 radar.db 에 적으므로 잠그기 전에. 알림이 실패해도 수집 결과는 저장한다
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python tools/notify_telegram.py jobs
       - name: 잠그기 (공고 데이터는 암호문만 저장·게시)
         run: |
           python tools/seal.py enc state/radar.db state/radar.db.enc
@@ -75,3 +85,23 @@ jobs:
     steps:
       - id: d
         uses: actions/deploy-pages@v4
+  alert:   # 수집·게시가 어떻게 끝났든(시간 초과 포함) 고장·복구를 텔레그램으로
+    needs: [collect, deploy]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: 고장·복구 알림
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          COLLECT_RESULT: ${{ needs.collect.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          TESTS_OUTCOME: ${{ needs.collect.outputs.tests }}
+          HEALTH_OUTCOME: ${{ needs.collect.outputs.health }}
+          WORKFLOW_FILE: deep.yml
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/notify_telegram.py status
