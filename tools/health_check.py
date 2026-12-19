@@ -29,7 +29,7 @@ def main():
     if len(sar) >= 20 and sar_ok / len(sar) < 0.3:
         problems.append(f"사람인 {sar_ok}/{len(sar)}만 정상 — 해외 서버 차단 의심")
     js = [x for x in health if "자소설" in x.get("name", "")]
-    if js and (not js[0]["ok"] or js[0].get("found", 0) < 20):
+    if js and not js[0]["ok"]:  # EHS 건수는 비수기에 12건까지 준다(2026-12-19) → 건수 대신 전체 공고 수로 수집기가 고장을 판단
         # 메이저 그룹 신입 공채의 43%가 자소설닷컴 한 곳에서만 잡힌다(2026-10-09 백테스트) → 끊기면 바로 알림
         problems.append(f"자소설닷컴 수집 이상 (후보 {js[0].get('found', 0)}건)")
     if len(api) >= 4 and api_ok / len(api) < 0.5:

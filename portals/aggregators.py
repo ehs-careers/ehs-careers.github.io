@@ -240,7 +240,7 @@ _JS_SIZE = {"big_business": "대기업", "middle_market": "중견", "public_inst
 def fetch_jasoseol(business_types: str | None = None, ehs_only: bool = True, max_pages: int = 6) -> list[dict]:
     """자소설닷컴 진행 중 공고 전체(공개 JSON). 공고 1건에 직무(field) 여러 개 → EHS 직무만 펼쳐서 반환."""
     today = datetime.now(KST).strftime("%Y-%m-%d")
-    out = []
+    out, seen = [], 0
     for page in range(1, max_pages + 1):
         params = {"per_page": 100, "page": page, "after_end_time": today}
         if business_types:
@@ -250,6 +250,7 @@ def fetch_jasoseol(business_types: str | None = None, ehs_only: bool = True, max
             break
         body, headers = _get(url, "application/json")
         rows = json.loads(body)
+        seen += len(rows)
         for r in rows:
             cg = r.get("company_group") or {}
             size = _JS_SIZE.get(cg.get("business_size") or "", cg.get("business_size") or "")
@@ -271,6 +272,8 @@ def fetch_jasoseol(business_types: str | None = None, ehs_only: bool = True, max
         total = int(headers.get("total-page") or headers.get("Total-Page") or 0)   # 실제로는 전체 건수
         if len(rows) < 100 or page * 100 >= total:
             break
+    if seen < 50:  # 비수기(2026-12-19)에도 전체 254건 → 이보다 훨씬 적으면 사이트가 바뀐 것
+        raise RuntimeError(f"자소설닷컴 전체 공고 {seen}건뿐 — 구조 변경 의심")
     return out
 
 
