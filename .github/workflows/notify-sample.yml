@@ -1,0 +1,20 @@
+# 수동 실행 전용: 지금 게시된 자료로 텔레그램 예시 알림 1통 (보낸 기록을 남기지 않음)
+name: notify-sample
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 예시 보내기
+        env:
+          RADAR_KEY: ${{ secrets.RADAR_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 tools/seal.py dec site/data/jobs.enc site/data/jobs.json
+          python3 tools/notify_telegram.py sample

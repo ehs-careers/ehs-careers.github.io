@@ -3,6 +3,7 @@
   python tools/notify_telegram.py jobs    # 수집 뒤: 새 추천 공고(하루 1번, 최대 3건 표시) + 일요일 요약
   python tools/notify_telegram.py status  # 실행 끝: 고장·복구 알림 (환경변수 RUN_RESULT 등)
   python tools/notify_telegram.py test    # 연결 확인
+  python tools/notify_telegram.py sample  # 지금 게시된 자료로 예시 1통 (보낸 기록을 남기지 않음)
   --dry : 보내지 않고 화면에만 출력 (공개 저장소 로그에 공고가 남지 않게 클라우드에서는 쓰지 않는다)
 비밀값 TELEGRAM_BOT_TOKEN · TELEGRAM_CHAT_ID 가 없으면 아무것도 하지 않는다. 보낸 공고는 radar.db 의 notified 표에 적어 다시 보내지 않는다."""
 import datetime as dt
@@ -126,6 +127,18 @@ def run_jobs(dry=False, now=None, db=None, src=None, sender=send):
     print(f"알림 {n}건 처리")
 
 
+def run_sample(dry=False, now=None, src=None, sender=send):
+    now = now or dt.datetime.now(KST)
+    data = json.loads(Path(src or ROOT / "site" / "data" / "jobs.json").read_text(encoding="utf-8"))
+    day = now - dt.timedelta(days=1) if now.weekday() == 6 else now  # 일요일에도 평일 모양으로
+    msgs = plan(data, set(), {}, day)
+    at = (data["meta"].get("runAt") or "")[:10]
+    text = f"🧪 <b>예시입니다</b> ({at} 수집 자료, 이미 닫힌 공고일 수 있음)\n\n" + (msgs[0][1] if msgs else "지금 자료에는 추천 공고가 없습니다.")
+    ok = sender(text, False, dry)
+    print("예시 전송", "성공" if ok else "실패")
+    return ok
+
+
 def status_text(ok, past, detail, url):
     """past = 앞선 실행들의 결과(최신부터). 고장은 1·2번째와 그 뒤 4번마다(약 이틀), 복구는 한 번만 알린다."""
     streak = next((i for i, c in enumerate(past) if c == "success"), len(past))
@@ -169,4 +182,6 @@ if __name__ == "__main__":
     mode, dry = (sys.argv[1:] or ["jobs"])[0], "--dry" in sys.argv
     if mode == "test":
         sys.exit(0 if send("✅ 채용 레이더 알림이 연결됐습니다.", dry=dry) else 1)
+    if mode == "sample":
+        sys.exit(0 if run_sample(dry) else 1)
     run_status(dry) if mode == "status" else run_jobs(dry)
