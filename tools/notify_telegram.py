@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://ehs-careers.github.io/?p=env"  # 열쇠(#k=)는 메신저로 보내지 않는다
 KST = dt.timezone(dt.timedelta(hours=9))
-SHOW = 3
+SHOW, MORE = 3, 7
 PROCESS = re.compile(r"PSM|공정\s*안전|화학물질|화관법", re.I)  # 안전 분야로만 분류돼도 관심 직무
 AGENCY = re.compile(r"서치|써치|헤드헌|파트너스|스카우트|커리어|에이치알|\bHR\b|피플|맨파워|퍼솔|아데코|헌터|리크루트", re.I)
 e = lambda s: html.escape(str(s or ""), quote=True)
@@ -66,13 +66,80 @@ def order(j, t):
     return (n is not None and n < 2, j.get("track") == "신입", bool(AGENCY.search(j["company"])), j["co_tier"] != "대기업", 999 if n is None else n)
 
 
-def line(i, j, t):
+def place(v):
+    """'경기 용인시, 고양시, 안산시…' → '경기 용인시 외 2곳', 긴 주소는 앞 세 마디만"""
+    xs = [x.strip() for x in re.sub(r"\([^)]*\)?", "", v or "").split(",") if x.strip()]
+    return " ".join(xs[0].split()[:3]) + (f" 외 {len(xs) - 1}곳" if len(xs) > 1 else "") if xs else ""
+
+
+def edu(v):
+    v = v or ""
+    for pat, name in ((r"무관", "학력무관"), (r"고교|고졸", "고졸↑"), (r"2,3년|초대졸|전문", "초대졸↑"), (r"대졸|4년|대학교|학사", "대졸↑"), (r"석사", "석사↑")):
+        if re.search(pat, v):
+            return name
+    return ""
+
+
+def emp(v):
+    """'정규직 우대사항 3건 우대사항' → '정규직' (원문에서 딸려 온 글자 제거)"""
+    return "/".join(dict.fromkeys(re.findall(r"정규직|계약직|인턴|파견직", v or "")))
+
+
+def due(j, t, full=True):
     n = days_left(j, t)
-    due = "마감일 없음" if n is None else "오늘 마감" if n == 0 else f"D-{n}"
-    where = re.split(r"[,(]", j.get("location") or "")[0].strip()
-    info = " · ".join(x for x in (where, j.get("exp"), due) if x)
+    if n is None:
+        return "상시·마감일 없음" if full else "상시"
+    d = "오늘 마감" if n == 0 else f"D-{n}"
+    if not full:
+        return d
+    x = dt.date.fromisoformat(j["deadline"])
+    tm = j.get("deadline_time") or ""
+    year = f"{x.year}/" if x.year != t.year else ""
+    return f"{year}{x.month}/{x.day}({'월화수목금토일'[x.weekday()]}){' ' + tm if tm and tm != '23:59' else ''} · {d}"
+
+
+def name(j):
+    """원문의 정식 회사명이 있으면 그것을(모음 검색은 'LS전선'인데 실제는 세종전선 같은 경우)"""
+    return re.sub(r"\(주\)|㈜|주식회사|\(유\)", "", j.get("company_full") or j["company"]).strip()
+
+
+def duty(j):
+    """담당업무 근거 문장. 제목 반복·해시태그·양식 글자는 정보가 없어 뺀다"""
+    v = re.sub(r"\s+", " ", j.get("duty_evidence") or "").strip(" ㆍ·•-*○■▶")
+    flat = lambda x: re.sub(r"[^0-9A-Za-z가-힣]", "", x)
+    if len(v) < 15 or v.startswith(("#", "모집요강")) or flat(v) in flat(j["title"]) or flat(j["title"]) in flat(v) or re.search(r"채용|모집", v):
+        return ""
+    return v if len(v) <= 90 else v[:88].rstrip() + "…"
+
+
+def line(i, j, t):
+    """공고 한 건: 값이 있는 항목만 한 줄씩"""
+    kind = f"{j['group']} 계열" if j.get("group") else j["co_tier"] if "헤드헌팅" not in (j.get("size") or "") and not AGENCY.search(j["company"]) else "헤드헌팅"
+    firm = " · ".join(x for x in (f"평균연봉 {j['avg_salary']:,}만(추정)" if j.get("avg_salary") else "", f"사원 {j['employees']:,}명" if j.get("employees") else "") if x)
+    cond = " · ".join(x for x in (j.get("exp") if j.get("exp") != "확인 불가" else "", edu(j.get("edu")), emp(j.get("emp_type"))) if x)
     title = f'<a href="{e(j["link"])}">{e(j["title"])}</a>' if j.get("link") else e(j["title"])
-    return f"{i}. <b>{e(j['company'])}</b>\n{title}\n{e(info)}"
+    rows = [f"<b>{i}. {e(name(j))}</b> ({e(kind)})", title, "🗓 " + e(due(j, t))]
+    for icon, v in (("📍", place(j.get("location"))), ("💼", cond), ("🏢", "" if kind == "헤드헌팅" else firm), ("📝", duty(j))):
+        if v:
+            rows.append(f"{icon} {e(v)}")
+    if "원문 확인 필요" in (j.get("verify") or ""):
+        rows.append("⚠️ 원문 미확인, 조건은 링크에서 확인")
+    return "\n".join(rows)
+
+
+def cards(jobs, t):
+    """앞 SHOW 건은 자세히, 다음 MORE 건은 접힌 목록으로, 나머지는 건수만"""
+    out = [line(i, j, t) for i, j in enumerate(jobs[:SHOW], 1)]
+    rest = jobs[SHOW:SHOW + MORE]
+    if rest:
+        rows = []
+        for j in rest:
+            ti = j["title"] if len(j["title"]) <= 38 else j["title"][:36].rstrip() + "…"
+            rows.append(f"• <b>{e(name(j))}</b> " + (f'<a href="{e(j["link"])}">{e(ti)}</a>' if j.get("link") else e(ti)) + f" · {e(due(j, t, False))}")
+        out.append(f"<b>이어서 {len(rest)}건</b>\n<blockquote expandable>" + "\n".join(rows) + "</blockquote>")
+    left = len(jobs) - SHOW - MORE
+    out.append((f"그 밖에 {left}건 더 · " if left > 0 else "") + f'<a href="{SITE}">전체 보기</a>')
+    return out
 
 
 def ids(j):
@@ -88,14 +155,12 @@ def plan(data, sent, state, now):
         m, week = data["meta"], (t - dt.timedelta(days=6)).isoformat()
         fresh = [j for j in pool if (j.get("firstSeen") or "") >= week]
         soon = sorted((j for j in pool if days_left(j, t) is not None and days_left(j, t) <= 7), key=lambda j: days_left(j, t))
-        pick = (new + [j for j in soon if j not in new])[:SHOW]
+        pick = new + [j for j in soon if j not in new]
         head = (f"📋 <b>이번 주 채용 레이더</b>\n새 추천 {len(fresh)}건 · 지금 지원 가능 {len(pool)}건 · 7일 안에 마감 {len(soon)}건\n"
                 f"수집 정상 {m.get('sourcesOk', 0)}/{m.get('sourcesTotal', 0)}곳 ({(m.get('runAt') or '')[5:16].replace('T', ' ')})")
-        out.append(("weekly", "\n\n".join([head, *[line(i, j, t) for i, j in enumerate(pick, 1)], f'<a href="{SITE}">전체 보기</a>']), [x for j in new for x in ids(j)]))
+        out.append(("weekly", "\n\n".join([head, *cards(pick, t)]), [x for j in new for x in ids(j)]))
     elif new and state.get("jobs") != t.isoformat():
-        more = f"그 밖에 {len(new) - SHOW}건 더 · " if len(new) > SHOW else ""
-        out.append(("jobs", "\n\n".join([f"🎯 <b>새 추천 공고 {len(new)}건</b>", *[line(i, j, t) for i, j in enumerate(new[:SHOW], 1)],
-                                         f'{more}<a href="{SITE}">전체 보기</a>']), [x for j in new for x in ids(j)]))
+        out.append(("jobs", "\n\n".join([f"🎯 <b>새 추천 공고 {len(new)}건</b>", *cards(new, t)]), [x for j in new for x in ids(j)]))
     return out
 
 

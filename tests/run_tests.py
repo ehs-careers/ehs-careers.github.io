@@ -429,7 +429,7 @@ def check_notify():
         if not c: bad.append("알림: " + msg)
     go(J, 18, ok=False)
     r = go(J, 18)
-    want(len(r) == 1 and "추천 공고 5건" in r[0][0] and "2건 더" in r[0][0] and "A&lt;사&gt;" in r[0][0] and not r[0][1], "첫 알림 내용(실패 뒤 재시도 포함)")
+    want(len(r) == 1 and "추천 공고 5건" in r[0][0] and "이어서 2건" in r[0][0] and "A&lt;사&gt;" in r[0][0] and not r[0][1], "첫 알림 내용(실패 뒤 재시도 포함)")
     J2 = J + [dict(base, id="n9")]
     want(not go(J2, 18), "하루에 두 번 보냄")
     r = go(J2, 19, hour=23)
@@ -437,6 +437,13 @@ def check_notify():
     want(not go([dict(base, id="m1", aliases=["n9"])] + J, 21), "합쳐진 공고(aliases)를 다시 보냄")
     r = go([], 20)
     want(len(r) == 1 and "이번 주" in r[0][0], "일요일 요약은 0건이어도 보냄"); want(not go([], 20), "일요일 요약 두 번")
+    t0 = dt.date(2026, 12, 18)
+    txt = N.line(1, dict(base, id="d", company_full="(주)세종전선", group="LS", location="경기 용인시, 고양시, 안산시", exp="경력 3년 ↑", edu="대졸(2,3년제) 이상", emp_type="정규직 우대사항 3건", avg_salary=8657, employees=42, deadline="2026-12-20", deadline_time="17:00", duty_evidence="#안전보건관리자", verify="원문 확인 필요"), t0)
+    for x in ("세종전선</b> (LS 계열)", "12/20(일) 17:00 · D-2", "경기 용인시 외 2곳", "경력 3년 ↑ · 초대졸↑ · 정규직\n", "평균연봉 8,657만(추정) · 사원 42명", "원문 미확인"):
+        want(x in txt, f"공고 한 건 표시에 {x!r} 없음")
+    want("📝" not in txt and "📍" not in N.line(1, dict(base, id="d"), t0), "정보 없는 항목은 빼야 함")
+    many = N.cards([dict(base, id=str(k), title="환경안전 담당자 " * 6) for k in range(30)], t0)
+    want("그 밖에 20건" in many[-1] and len("\n\n".join(many)) < 4096, "공고가 많을 때 길이·남은 건수")
     S = lambda ok, past: bool(N.status_text(ok, past, "x", "u"))
     F = ["failure"]
     want([S(False, F * k + ["success"]) for k in range(8)] == [True, True, False, True, False, False, False, True], "고장 반복 알림 간격")
