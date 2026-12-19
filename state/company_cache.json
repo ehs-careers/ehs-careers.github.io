@@ -684,10 +684,15 @@
 "fetched": "2026-10-05"
 },
 "보령": {
-"csn": "QUc1TDJoZ2twbFdMZ1huRnFNZ082UT09",
-"form": "중견기업, 코스피, 주식회사, 외부감사법인, 수출입 기업",
-"employees": 1646,
-"fetched": "2026-10-05"
+"csn": "Qm45c1kvejJ2R2poN1NMTDgxK1RsUT09",
+"form": "중견기업, 주식회사, 외부감사법인",
+"employees": 728,
+"salary_year": 2025,
+"avg_salary": 3708,
+"salary_min": 2642,
+"salary_max": 4996,
+"salary_reliability": "높음",
+"fetched": "2026-12-20"
 },
 "쌍용c&e": {
 "csn": "YXVZNk1ZTVVqT2RjbE1XL2U0Z1RTdz09",
@@ -11328,6 +11333,12 @@
 "salary_min": 3213,
 "salary_max": 6782,
 "salary_reliability": "보통",
+"fetched": "2026-12-20"
+},
+"그린케미칼": {
+"csn": "MTM2dFdzTU9MQTJrWk40emlsR1ZLQT09",
+"form": "중견기업, 코스닥, 주식회사, 외부감사법인, 수출입 기업",
+"employees": 1957,
 "fetched": "2026-12-20"
 }
 }
