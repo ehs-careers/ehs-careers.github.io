@@ -1878,13 +1878,13 @@
 },
 "한국에스지에스": {
 "csn": "ekZ1a1grSWwrUjg0b1haVXpNRWtMZz09",
-"employees": 1078,
+"employees": 1087,
 "salary_year": 2025,
 "avg_salary": 7866,
 "salary_min": 3643,
 "salary_max": 9259,
 "salary_reliability": "매우높음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-21"
 },
 "케이씨글라스": {
 "csn": "bTZ1MXE5ZDIrblF1Y09wdVN3dURpQT09",
@@ -9146,9 +9146,9 @@
 },
 "대덕전자": {
 "csn": "NFVhTzhHaXN3V25jNnpQTVI0TEE3dz09",
-"form": "중견기업, 코스피",
-"employees": 2725,
-"fetched": "2026-10-10"
+"form": "중견기업, 코스피, 주식회사",
+"employees": 2814,
+"fetched": "2026-12-21"
 },
 "법무법인대륜": {
 "csn": "SnZOK0hseDZQb2dKSEVuNGUxRmhGZz09",
@@ -9699,7 +9699,7 @@
 },
 "세아제강": {
 "missing": true,
-"fetched": "2026-10-12"
+"fetched": "2026-12-21"
 },
 "충청에너지서비스": {
 "csn": "T2MrdUhSTitwV25TaTVHTU40enFhQT09",
@@ -11340,5 +11340,42 @@
 "form": "중견기업, 코스닥, 주식회사, 외부감사법인, 수출입 기업",
 "employees": 1957,
 "fetched": "2026-12-20"
+},
+"지에스": {
+"csn": "c2lFUFRSajU5SVhHa1laVWNOUVVldz09",
+"form": "1000대기업, 대기업, 코스피, 주식회사, 외부감사법인",
+"employees": 4144,
+"salary_year": 2025,
+"avg_salary": 10594,
+"salary_min": 4858,
+"salary_max": 10670,
+"salary_reliability": "매우낮음",
+"fetched": "2026-12-21"
+},
+"바스프": {
+"csn": "TXVuV3ZMSlBFRGF4eXV4WkdXS24wQT09",
+"form": "1000대기업, 대기업, 외국인 투자기업, 외부감사법인, 수출입 기업",
+"employees": 937,
+"salary_year": 2025,
+"avg_salary": 10149,
+"salary_min": 4737,
+"salary_max": 11779,
+"salary_reliability": "높음",
+"fetched": "2026-12-21"
+},
+"대한제강": {
+"csn": "VjROQlNqUmJlakpTaGJnUzdrN0hDUT09",
+"employees": 336,
+"salary_year": 2025,
+"avg_salary": 8206,
+"salary_min": 3918,
+"salary_max": 9344,
+"salary_reliability": "매우높음",
+"fetched": "2026-12-21"
+},
+"우진메트로의정부": {
+"csn": "RVVxNnNLdGtxc3BZZEc4ZTNoSTV5dz09",
+"employees": 91,
+"fetched": "2026-12-21"
 }
 }
