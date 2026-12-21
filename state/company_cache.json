@@ -1978,13 +1978,13 @@
 "한국카본": {
 "csn": "ZGVqaHRUY3U5NnlUS3BUaFdQby95Zz09",
 "form": "1000대기업, 중견기업, 코스피, 주식회사, 외부감사법인, 수출입 기업",
-"employees": 853,
+"employees": 855,
 "salary_year": 2025,
 "avg_salary": 5601,
 "salary_min": 3170,
 "salary_max": 7049,
 "salary_reliability": "매우높음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-21"
 },
 "은석학원": {
 "csn": "UXBsdEZvWkR4OGVHK3ZvZUR2UUpTZz09",
@@ -2844,13 +2844,13 @@
 "롯데웰푸드": {
 "csn": "emU0YlRmWHozKyt5eHJvTFNXNlpoZz09",
 "form": "1000대기업, 대기업, 코스피",
-"employees": 3681,
+"employees": 3594,
 "salary_year": 2025,
 "avg_salary": 6032,
 "salary_min": 3596,
 "salary_max": 7365,
 "salary_reliability": "높음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-21"
 },
 "덕산테코피아": {
 "csn": "QWNIMlRxYlNmZy9UQmJtTWNSaVh5dz09",
@@ -11376,6 +11376,17 @@
 "우진메트로의정부": {
 "csn": "RVVxNnNLdGtxc3BZZEc4ZTNoSTV5dz09",
 "employees": 91,
+"fetched": "2026-12-21"
+},
+"skax": {
+"csn": "bVBKSnUydnZWajRpRWJicGd4dE5sdz09",
+"form": "1000대기업, 대기업, 코스피, 외부감사법인, 수출입 기업",
+"employees": 257,
+"salary_year": 2025,
+"avg_salary": 12063,
+"salary_min": 5381,
+"salary_max": 12466,
+"salary_reliability": "매우높음",
 "fetched": "2026-12-21"
 }
 }
