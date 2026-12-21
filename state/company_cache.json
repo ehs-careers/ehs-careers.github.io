@@ -1080,13 +1080,13 @@
 "환경에너지솔루션": {
 "csn": "SHVZVlZpTnR6RVZNSzg1K2VXVDhoZz09",
 "form": "중견기업, 주식회사, 외부감사법인",
-"employees": 629,
+"employees": 633,
 "salary_year": 2025,
 "avg_salary": 6657,
 "salary_min": 3364,
 "salary_max": 7192,
 "salary_reliability": "높음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-22"
 },
 "맨파워코리아": {
 "csn": "aDJMWlBEMm0wT2laRVJ2dW50MEwrQT09",
@@ -1585,13 +1585,13 @@
 "고진모터스": {
 "csn": "OVR4bnhkN2kwNGlBTjFjZ1BQUEVjUT09",
 "form": "중견기업, 외부감사법인",
-"employees": 316,
+"employees": 310,
 "salary_year": 2025,
 "avg_salary": 6352,
 "salary_min": 3402,
 "salary_max": 7674,
 "salary_reliability": "매우높음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-22"
 },
 "경기고속[대원고속]": {
 "missing": true,
@@ -3375,13 +3375,13 @@
 "빔모빌리티코리아유한책임회사": {
 "csn": "aWtBUWJVZ0lqbXFMdW1sTzNicnF6Zz09",
 "form": "중소기업, 외국 법인기업, 주식회사",
-"employees": 50,
+"employees": 46,
 "salary_year": 2025,
 "avg_salary": 4882,
 "salary_min": 3026,
 "salary_max": 6795,
 "salary_reliability": "높음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-22"
 },
 "한국에머슨": {
 "csn": "bzVYYWlSTnArNmxJL095MTZCY054QT09",
@@ -4147,13 +4147,13 @@
 "국립공원공단": {
 "csn": "RDVQb056R3BJSEZNVVBIaHRuWEpIdz09",
 "form": "기타, 공사/공기업",
-"employees": 2362,
+"employees": 2386,
 "salary_year": 2025,
 "avg_salary": 5956,
 "salary_min": 3169,
 "salary_max": 7157,
 "salary_reliability": "낮음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-22"
 },
 "한국허치슨터미널": {
 "csn": "SVM3NGRJSWhkZExpSDdBM2c0Yk9aQT09",
@@ -9993,13 +9993,13 @@
 "에스케이에코플랜트": {
 "csn": "WG1QTDJiZ0p2c3Y2T212c0s5NE9OUT09",
 "form": "1000대기업, 대기업, 주식회사, 외부감사법인",
-"employees": 3895,
+"employees": 4245,
 "salary_year": 2025,
 "avg_salary": 9628,
 "salary_min": 4656,
 "salary_max": 11042,
 "salary_reliability": "매우높음",
-"fetched": "2026-10-13"
+"fetched": "2026-12-22"
 },
 "농협네트웍스": {
 "csn": "NmVFU2xSNnRDeEFDZ0xuTy9pd2ZPdz09",
@@ -11388,5 +11388,14 @@
 "salary_max": 12466,
 "salary_reliability": "매우높음",
 "fetched": "2026-12-21"
+},
+"맨파워써치앤컨설팅": {
+"csn": "d3YvdklSdEh2eUdFMks4Z3l3aTVtZz09",
+"employees": 43,
+"fetched": "2026-12-22"
+},
+"카본엑스리사이클링김천공장": {
+"missing": true,
+"fetched": "2026-12-22"
 }
 }
