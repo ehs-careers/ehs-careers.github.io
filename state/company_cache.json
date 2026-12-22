@@ -310,13 +310,13 @@
 "고암": {
 "csn": "TC9wZFJMTFp5UVRiMFdYMkFRSUxGdz09",
 "form": "중견기업, 유한회사, 외부감사법인",
-"employees": 2106,
+"employees": 2078,
 "salary_year": 2025,
 "avg_salary": 3974,
 "salary_min": 2747,
 "salary_max": 4821,
 "salary_reliability": "매우높음",
-"fetched": "2026-10-04"
+"fetched": "2026-12-22"
 },
 "한화오션": {
 "csn": "ejJzVHBaa0NCMXRTa1dWdjR2YmR2UT09",
@@ -443,7 +443,7 @@
 },
 "ls파워솔루션": {
 "missing": true,
-"fetched": "2026-10-04"
+"fetched": "2026-12-22"
 },
 "ds단석평택1공장": {
 "csn": "dko5SmJJTm1RVHVVMDZEcGZBNThBZz09",
@@ -744,8 +744,8 @@
 "케이씨씨글라스": {
 "csn": "SmRyTDVabUk3TEFxTVlPUGJ3Ynpadz09",
 "form": "대기업, 코스피",
-"employees": 952,
-"fetched": "2026-10-09"
+"employees": 962,
+"fetched": "2026-12-22"
 },
 "와이씨켐": {
 "csn": "R3BvV3J0VlNPWVIzajdrQjlkNy9RZz09",
@@ -4066,8 +4066,8 @@
 "한화": {
 "csn": "YTNCWG1veC9XY3AzaFNIKyt5RlE2dz09",
 "form": "1000대기업, 대기업, 코스피, 주식회사, 외부감사법인",
-"employees": 899,
-"fetched": "2026-10-09"
+"employees": 932,
+"fetched": "2026-12-22"
 },
 "투썸플레이스": {
 "csn": "MlE4YVovQzFsSDdNb3ZEWWpvMHFQdz09",
@@ -11396,6 +11396,32 @@
 },
 "카본엑스리사이클링김천공장": {
 "missing": true,
+"fetched": "2026-12-22"
+},
+"램리서치": {
+"csn": "d3YvdklSdEh2eUdFMks4Z3l3aTVtZz09",
+"employees": 43,
+"fetched": "2026-12-22"
+},
+"상공에너지": {
+"csn": "UHorRHpteEUxK3hQeFordDRoYzhvQT09",
+"employees": 115,
+"salary_year": 2025,
+"avg_salary": 6671,
+"salary_min": 3670,
+"salary_max": 8220,
+"salary_reliability": "보통",
+"fetched": "2026-12-22"
+},
+"에스에이치팩": {
+"csn": "OEZIVUZSeDNUWmdFUXlSVk43SEFDUT09",
+"form": "중소기업, 외국인 투자기업, 주식회사, 외부감사법인, 수출입 기업",
+"employees": 329,
+"salary_year": 2025,
+"avg_salary": 8243,
+"salary_min": 4149,
+"salary_max": 8313,
+"salary_reliability": "높음",
 "fetched": "2026-12-22"
 }
 }
