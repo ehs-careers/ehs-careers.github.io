@@ -544,8 +544,10 @@
 "fetched": "2026-10-04"
 },
 "kcc글라스": {
-"missing": true,
-"fetched": "2026-10-04"
+"csn": "SmRyTDVabUk3TEFxTVlPUGJ3Ynpadz09",
+"form": "대기업, 코스피",
+"employees": 962,
+"fetched": "2026-12-23"
 },
 "키스템프그룹": {
 "csn": "Wm5sVDd5dlZoQktsUHd1Y0IxYk85UT09",
@@ -1503,7 +1505,7 @@
 "salary_min": 4882,
 "salary_max": 11259,
 "salary_reliability": "매우낮음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-23"
 },
 "한화호텔앤드리조트": {
 "csn": "dEVyWTNaT0ZDeWNUZzAwUjA1a1JPUT09",
@@ -8204,13 +8206,13 @@
 "팜스토리한냉": {
 "csn": "YUc3TWRwWitjMS85YXlWa0RkS0NMQT09",
 "form": "중견기업, 코스닥, 주식회사",
-"employees": 125,
+"employees": 128,
 "salary_year": 2025,
 "avg_salary": 7323,
 "salary_min": 3920,
 "salary_max": 8894,
 "salary_reliability": "매우낮음",
-"fetched": "2026-10-10"
+"fetched": "2026-12-23"
 },
 "신원종합개발": {
 "csn": "MllYclpHTjExWHBFQkxhbXI4UmxHZz09",
@@ -8630,13 +8632,13 @@
 },
 "머니투데이": {
 "csn": "VGtTNEJDS3BhUVpsc2U4bnAveS91QT09",
-"employees": 349,
+"employees": 348,
 "salary_year": 2025,
 "avg_salary": 8670,
 "salary_min": 4064,
 "salary_max": 9795,
 "salary_reliability": "매우높음",
-"fetched": "2026-10-10"
+"fetched": "2026-12-23"
 },
 "케이피머트리얼즈": {
 "csn": "ZmVXQks0RDFERUpqWGhIMlVpUnR3UT09",
@@ -11423,5 +11425,18 @@
 "salary_max": 8313,
 "salary_reliability": "높음",
 "fetched": "2026-12-22"
+},
+"세아제강지주": {
+"missing": true,
+"fetched": "2026-12-23"
+},
+"인선이엔티": {
+"csn": "a3B0ZjdRUUFJTUE0QWJsU3NGMG1RQT09",
+"salary_year": 2025,
+"avg_salary": 5398,
+"salary_min": 3123,
+"salary_max": 6390,
+"salary_reliability": "높음",
+"fetched": "2026-12-23"
 }
 }
