@@ -631,13 +631,13 @@
 "롯데": {
 "csn": "SklDUCt5SHRnNzkzOVorWlZnNHZ0Zz09",
 "form": "대기업, 외부감사법인, 수출입 기업",
-"employees": 144,
+"employees": 145,
 "salary_year": 2025,
 "avg_salary": 9246,
 "salary_min": 4649,
 "salary_max": 11618,
 "salary_reliability": "낮음",
-"fetched": "2026-10-05"
+"fetched": "2026-12-24"
 },
 "대림화학": {
 "csn": "bktKYVRxbTAzak4wcGtxNmxmcldoQT09",
@@ -2413,13 +2413,12 @@
 "엘에스엠트론": {
 "csn": "MGhuZDZIUERjeHVjWUwrbEsvSFZhZz09",
 "form": "1000대기업, 대기업, 코스피",
-"employees": 106,
 "salary_year": 2025,
 "avg_salary": 9838,
 "salary_min": 4739,
 "salary_max": 10752,
 "salary_reliability": "매우높음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-24"
 },
 "아이리스코리아": {
 "csn": "UDV1Umw2SFNDbU4yOGxFZ3Yzd3ZGUT09",
@@ -8495,7 +8494,7 @@
 "덕신이피씨": {
 "csn": "bnAwSkRBeHFNaGRRUitPV3VpZTA5dz09",
 "form": "중견기업, 코스닥, 주식회사, 외부감사법인, 수출입 기업",
-"fetched": "2026-10-10"
+"fetched": "2026-12-24"
 },
 "휴온스바이오파마": {
 "csn": "RTVnZ1FDWjNMOTRVenh5dTVKV0ZyZz09",
@@ -11465,5 +11464,59 @@
 "salary_max": 8161,
 "salary_reliability": "매우높음",
 "fetched": "2026-12-23"
+},
+"엘에스": {
+"csn": "a0xOVFoxRElKK2QvT0Fib1duaDhyZz09",
+"form": "대기업, 주식회사",
+"salary_year": 2025,
+"avg_salary": 8793,
+"salary_min": 3994,
+"salary_max": 8964,
+"salary_reliability": "매우높음",
+"fetched": "2026-12-24"
+},
+"도화엔지니어링": {
+"csn": "dkdyQXE4VEVpV1FwRUFIdlRySFN0dz09",
+"form": "1000대기업, 중견기업, 코스피, 주식회사",
+"employees": 2348,
+"salary_year": 2025,
+"avg_salary": 7576,
+"salary_min": 4052,
+"salary_max": 8520,
+"salary_reliability": "매우높음",
+"fetched": "2026-12-24"
+},
+"아이디스": {
+"csn": "K2Z1b2FxSGRCd1Y2VlhsR25zMGN1dz09",
+"form": "중견기업, 코스닥, 주식회사, 병역특례 인증업체",
+"employees": 437,
+"fetched": "2026-12-24"
+},
+"조일알미늄": {
+"csn": "Q0VUZVhrd2NHbEdkN2FjVU9vZkNkQT09",
+"form": "중견기업, 코스피, 주식회사, 외부감사법인, 수출입 기업",
+"employees": 341,
+"salary_year": 2025,
+"avg_salary": 6201,
+"salary_min": 3561,
+"salary_max": 7416,
+"salary_reliability": "높음",
+"fetched": "2026-12-24"
+},
+"모스원": {
+"csn": "ejEwS1JLVEdXOFBhS0lMQUJGY3ZkZz09",
+"form": "중소기업, 주식회사",
+"employees": 213,
+"salary_year": 2025,
+"avg_salary": 3772,
+"salary_min": 2622,
+"salary_max": 5023,
+"salary_reliability": "낮음",
+"fetched": "2026-12-24"
+},
+"자바스서치": {
+"csn": "RVZoSXFkeHlQRy84WkpDYmg5dGVGZz09",
+"form": "중소기업, 주식회사",
+"fetched": "2026-12-24"
 }
 }
