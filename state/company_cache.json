@@ -11598,5 +11598,16 @@
 "salary_max": 4633,
 "salary_reliability": "매우높음",
 "fetched": "2026-12-25"
+},
+"삼성디스플레이": {
+"csn": "MEpJcEZEUUpqbEltcTZuVkk3TVRXUT09",
+"form": "중소기업, 주식회사",
+"employees": 151,
+"salary_year": 2025,
+"avg_salary": 4509,
+"salary_min": 2995,
+"salary_max": 6275,
+"salary_reliability": "매우낮음",
+"fetched": "2026-12-25"
 }
 }
