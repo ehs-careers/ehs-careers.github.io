@@ -11609,5 +11609,16 @@
 "salary_max": 6275,
 "salary_reliability": "매우낮음",
 "fetched": "2026-12-25"
+},
+"현대아산": {
+"csn": "bE1XQlRsMSs0d1hsTjRRNVMwVWlMUT09",
+"form": "대기업, 외부감사법인",
+"employees": 242,
+"salary_year": 2025,
+"avg_salary": 8854,
+"salary_min": 4351,
+"salary_max": 9650,
+"salary_reliability": "높음",
+"fetched": "2026-12-26"
 }
 }
