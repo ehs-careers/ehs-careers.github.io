@@ -654,10 +654,26 @@ a.rc-ti[href]::after{content:" ↗";color:var(--muted);font-weight:400}
 :root:not([data-palette]) .jc .st.no{display:inline;color:var(--muted);font-weight:500}
 .st.up,.st.win,:root:not([data-palette]) .jc .st.up{color:var(--ok);font-weight:600}
 .rc.sel{outline:2px solid var(--text);outline-offset:-1px}
+
+/* ===== 2026-12-26 셋째 손질: 사용자 "이쁘고 색감 있게 — 벚꽃·라벤더·에메랄드·청량한 하늘". 바탕은 옅은 파스텔, 글자는 먹색, 진한 색은 단추·태그·선택 표시만. 오른쪽 위 동그라미로 바꿈 ===== */
+:root[data-tone="sakura"],:root[data-theme="light"][data-tone="sakura"]:not([data-palette]){--bg:#fdf6f8;--side:#fdf0f4;--soft:#fdf0f4;--soft-2:#fbe6ed;--line:#f3e1e7;--line-2:#e9ccd6;--text:#2b2227;--text-2:#53464d;--muted:#8f7d86;--accent:#c4668a;--accent-hover:#c4668a;--accent-soft:#fbe6ed;--accent-soft-2:#e9ccd6;--accent-text:#c4668a;--sel:#fbe6ed;--sel-bg:#fbe6ed;--sel-bar:#c4668a;--btn-bg:#c4668a;--btn-bg-hover:#c4668a;--btn-fg:#fff;--on-bg:#fbe6ed;--glass:#fdf0f4;--glass-2:#fdf0f4;--notice-bg:#fdf0f4;--side-bg:#fdf0f4;--band-bg:#fdf0f4;--head-bg:#fdf6f8;--detail-bg:#fdf6f8;--tint1:#f7d6e1;--tint2:#fdf0f4;--edge:#e8a3b9;--card:#fffbfc}
+:root[data-tone="lavender"],:root[data-theme="light"][data-tone="lavender"]:not([data-palette]){--bg:#f8f6fd;--side:#f4f1fc;--soft:#f4f1fc;--soft-2:#ece7f8;--line:#e7e2f5;--line-2:#d7cfee;--text:#25222e;--text-2:#4b4659;--muted:#857e97;--accent:#7f68c2;--accent-hover:#7f68c2;--accent-soft:#ece7f8;--accent-soft-2:#d7cfee;--accent-text:#7f68c2;--sel:#ece7f8;--sel-bg:#ece7f8;--sel-bar:#7f68c2;--btn-bg:#7f68c2;--btn-bg-hover:#7f68c2;--btn-fg:#fff;--on-bg:#ece7f8;--glass:#f4f1fc;--glass-2:#f4f1fc;--notice-bg:#f4f1fc;--side-bg:#f4f1fc;--band-bg:#f4f1fc;--head-bg:#f8f6fd;--detail-bg:#f8f6fd;--tint1:#e3dbf6;--tint2:#f4f1fc;--edge:#b9a9e6;--card:#fdfcff}
+:root[data-tone="emerald"],:root[data-theme="light"][data-tone="emerald"]:not([data-palette]){--bg:#f3fbf8;--side:#ecf9f4;--soft:#ecf9f4;--soft-2:#dcf3eb;--line:#d9eee6;--line-2:#c3e3d7;--text:#1d2a26;--text-2:#3e4f49;--muted:#73887f;--accent:#23927a;--accent-hover:#23927a;--accent-soft:#dcf3eb;--accent-soft-2:#c3e3d7;--accent-text:#23927a;--sel:#dcf3eb;--sel-bg:#dcf3eb;--sel-bar:#23927a;--btn-bg:#23927a;--btn-bg-hover:#23927a;--btn-fg:#fff;--on-bg:#dcf3eb;--glass:#ecf9f4;--glass-2:#ecf9f4;--notice-bg:#ecf9f4;--side-bg:#ecf9f4;--band-bg:#ecf9f4;--head-bg:#f3fbf8;--detail-bg:#f3fbf8;--tint1:#c9eee2;--tint2:#ecf9f4;--edge:#7fcfb8;--card:#fbfefd}
+:root[data-tone="sky"],:root[data-theme="light"][data-tone="sky"]:not([data-palette]){--bg:#f3f8fd;--side:#edf5fd;--soft:#edf5fd;--soft-2:#e0eefa;--line:#dbe8f5;--line-2:#c5d9ee;--text:#1c2530;--text-2:#3d4b5b;--muted:#728396;--accent:#3584c9;--accent-hover:#3584c9;--accent-soft:#e0eefa;--accent-soft-2:#c5d9ee;--accent-text:#3584c9;--sel:#e0eefa;--sel-bg:#e0eefa;--sel-bar:#3584c9;--btn-bg:#3584c9;--btn-bg-hover:#3584c9;--btn-fg:#fff;--on-bg:#e0eefa;--glass:#edf5fd;--glass-2:#edf5fd;--notice-bg:#edf5fd;--side-bg:#edf5fd;--band-bg:#edf5fd;--head-bg:#f3f8fd;--detail-bg:#f3f8fd;--tint1:#cfe6fa;--tint2:#edf5fd;--edge:#8cc2ec;--card:#fbfdff}
+:root[data-tone] .topbar{background:linear-gradient(90deg,var(--tint1),var(--tint2) 70%,var(--bg))}
+:root[data-tone] .brand .bx{background:var(--accent);color:#fff}
+:root[data-tone] .seg button.on,:root[data-tone] .rc-st.on{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-tone] .rc{background:var(--card);border-left:4px solid var(--edge)}
+:root[data-tone]:not([data-palette]) .rows .jc:hover,:root[data-tone]:not([data-palette]) .jc.sel{background:var(--accent-soft)}
+:root[data-tone] .hero h1 em{color:var(--accent);text-decoration-color:var(--edge)}
+:root[data-tone] .rc-tg.new,:root[data-tone] .tabs button.on .cnt{color:var(--accent)}
+:root[data-tone] .tabs button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+.pal .sw{width:16px;height:16px;padding:0;border-radius:50%;border:1px solid #0002;background:var(--c)}
+.pal .sw.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--text)}
 </style>
 <script>/* 2026-12-26 사용자 "색이 쨍하다, 담백하지 않다": 알록달록 색감(라벤더·벚꽃 등)은 없애고 자동·밝게·어둡게만. 옛 선택값은 지운다 */
 /* 같은 날 "너무 어둡다·AI 같다": 기본은 밝은 종이색(윈도가 어둡게여도). 어둡게는 직접 고를 때만 */
-var m="light";try{localStorage.removeItem("ui_theme");if(localStorage.getItem("jr-mode")==="dark")m="dark"}catch(e){}document.documentElement.setAttribute("data-theme",m);</script>
+var m="light",tn="";try{localStorage.removeItem("ui_theme");var v=localStorage.getItem("jr-mode");if(v==="dark")m="dark";else if(/^(sakura|lavender|emerald|sky)$/.test(v||""))tn=v}catch(e){}document.documentElement.setAttribute("data-theme",m);if(tn)document.documentElement.setAttribute("data-tone",tn);</script>
 
 <header class="topbar">
   <div class="tb-in">
@@ -1328,10 +1344,10 @@ let picOk=false;function loadPic(){let d=null;try{d=localStorage.getItem("jr-pic
   picOk=!!d;if(d)document.documentElement.style.setProperty("--pic",`url("${d}")`);else document.documentElement.style.removeProperty("--pic")}
 loadPic();
 function applyPic(){document.querySelector(".hero").classList.toggle("pic",pic&&picOk)}
-const PALS=[["light","밝게"],["dark","어둡게"]]; // 화면 밝기만 고른다(옛 색감 목록은 PALS0 에 남김, 쓰지 않음)
-function renderPal(){const R=document.documentElement;R.removeAttribute("data-palette");const cur=R.getAttribute("data-theme")||"";const p=$("pal");p.replaceChildren();
-  PALS.forEach(([k,n])=>{const b=el("button",cur===k?"on":"",n);b.type="button";b.setAttribute("aria-pressed",cur===k);
-    b.onclick=()=>{R.setAttribute("data-theme",k);try{localStorage.setItem("jr-mode",k)}catch(e){}renderPal()};p.append(b)});
+const PALS=[["light","종이 (기본)","#faf9f6"],["sakura","벚꽃","#f7c9d8"],["lavender","라벤더","#d6cbf3"],["emerald","에메랄드","#b5e6d4"],["sky","청량한 하늘","#bddcf7"],["dark","어둡게","#2e2c29"]]; // 화면 밝기만 고른다(옛 색감 목록은 PALS0 에 남김, 쓰지 않음)
+function renderPal(){const R=document.documentElement;R.removeAttribute("data-palette");const cur=R.getAttribute("data-tone")||R.getAttribute("data-theme")||"light";const p=$("pal");p.replaceChildren();
+  PALS.forEach(([k,n,c])=>{const b=el("button","sw"+(cur===k?" on":""));b.style.setProperty("--c",c);b.title=n;b.setAttribute("aria-label",n);b.type="button";b.setAttribute("aria-pressed",cur===k);
+    b.onclick=()=>{if(k==="light"||k==="dark"){R.setAttribute("data-theme",k);R.removeAttribute("data-tone")}else{R.setAttribute("data-theme","light");R.setAttribute("data-tone",k)}try{localStorage.setItem("jr-mode",k)}catch(e){}renderPal()};p.append(b)});
   const t=el("button","pic-tg","그림");t.type="button";t.title="머리 띠 그림 켜기/끄기";t.setAttribute("aria-pressed",pic);
   t.onclick=()=>{pic=!pic;try{localStorage.setItem("jr-pic",pic?"on":"off")}catch(e){}applyPic();renderPal()};if(picOk)p.append(t);applyPic()}
 renderPal();render();
