@@ -674,12 +674,32 @@ a.rc-ti[href]::after{content:" ↗";color:var(--muted);font-weight:400}
 :root[data-tone] .hero h1 em{color:var(--accent);text-decoration-color:var(--edge)}
 :root[data-tone] .rc-tg.new,:root[data-tone] .tabs button.on .cnt{color:var(--accent)}
 :root[data-tone] .tabs button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+/* 2026-12-26 넷째 손질(사용자 "목록에서 한 업체 정보가 작고 글씨도 작다", "검정·하양 짜친다") */
+:root .rows .jc{padding:16px 10px;gap:14px}
+:root .rows .jc .jc-main{gap:6px}
+:root .rows .jc .jc-co{font-size:14.5px}
+:root .rows .jc .jc-co b{font-size:15px;font-weight:800;color:var(--text)}
+:root .rows .jc .jc-ti,:root .rows .jc.top .jc-ti{font-size:18px;font-weight:700;white-space:normal;line-height:1.4}
+:root .rows .jc .tags{font-size:13.5px;gap:6px 8px}
+:root .rows .jc .tags .tag,:root .rows .jc .st{font-size:13px}
+:root .rows .jc .period{font-size:13.5px}
+:root .rows .jc .lnk{font-size:13.5px}
+:root .rows .jc .dd{font-size:14px}
+.jc-duty{font-size:15px;color:var(--text);line-height:1.5;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.jc-duty b{flex:none;font-size:12.5px;font-weight:800;color:var(--accent-text);background:var(--accent-soft);border-radius:5px;padding:1px 7px}
+.jc-duty .guess{font-size:12px;color:var(--muted)}
+.jc-info{font-size:13.5px;color:var(--text-2)}
+:root[data-theme="light"]:not([data-tone]){--accent:#2f7f86;--accent-text:#2a6f75;--accent-soft:#e2f1f1;--accent-soft-2:#c3e1e2;--btn-bg:#2f7f86;--btn-bg-hover:#286c72}
+:root[data-theme="light"]:not([data-tone]) .seg button.on,:root[data-theme="light"]:not([data-tone]) .rc-st.on{background:#2f7f86;border-color:#2f7f86;color:#fff}
+:root[data-theme="light"]:not([data-tone]) .brand .bx{background:#2f7f86;color:#fff}
+:root[data-theme="light"]:not([data-tone]) .bar>*{background:#2f7f86}
 .pal .sw{width:16px;height:16px;padding:0;border-radius:50%;border:1px solid #0002;background:var(--c)}
 .pal .sw.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--text)}
 </style>
 <script>/* 2026-12-26 사용자 "색이 쨍하다, 담백하지 않다": 알록달록 색감(라벤더·벚꽃 등)은 없애고 자동·밝게·어둡게만. 옛 선택값은 지운다 */
 /* 같은 날 "너무 어둡다·AI 같다": 기본은 밝은 종이색(윈도가 어둡게여도). 어둡게는 직접 고를 때만 */
-var m="light",tn="";try{localStorage.removeItem("ui_theme");var v=localStorage.getItem("jr-mode");if(v==="dark")m="dark";else if(/^(sakura|lavender|emerald|sky)$/.test(v||""))tn=v}catch(e){}document.documentElement.setAttribute("data-theme",m);if(tn)document.documentElement.setAttribute("data-tone",tn);</script>
+/* 같은 날 넷째 손질 "검은색·하얀색 짜친다": 기본을 청량한 하늘로. 종이(paper)는 직접 고를 때만, 그때도 검정 대신 청록 강조 */
+var m="light",tn="sky";try{localStorage.removeItem("ui_theme");var v=localStorage.getItem("jr-mode");if(v==="dark"){m="dark";tn=""}else if(v==="paper")tn="";else if(/^(sakura|lavender|emerald|sky)$/.test(v||""))tn=v}catch(e){}document.documentElement.setAttribute("data-theme",m);if(tn)document.documentElement.setAttribute("data-tone",tn);</script>
 
 <header class="topbar">
   <div class="tb-in">
@@ -887,6 +907,9 @@ function rowCard(j,opt={}){
   const co=el("div","jc-co");const b=el("b");b.append(hl(j.company));co.append(b," · "+[RANK_SHORT[r],j.location&&j.location!=="확인 불가"?j.location:""].filter(Boolean).join(" · "));
   const ti=el("div","jc-ti");ti.append(hl(j.title));ti.title=j.title||"";
   m.append(co,ti);
+  if(!opt.compact){const du=jobDuty(j);if(du.text){const d=el("div","jc-duty");d.append(el("b",null,"업무"),el("span",null,du.text));if(du.guess){const g=el("span","guess"," 제목 기준");g.title="원문이 그림이라 글로 된 업무 설명이 없어 공고 제목으로 정리했어요. 정확한 내용은 원문에서 확인";d.append(g)}m.append(d)}
+    const info=[j.group?j.group+" 그룹":"",j.avg_salary?`평균연봉 ${j.avg_salary.toLocaleString()}만`:"",j.employees?`사원 ${j.employees.toLocaleString()}명`:""].filter(Boolean);
+    if(info.length)m.append(el("div","jc-info",info.join(" · ")))}
   if(j.roles&&j.roles.length){const rl=el("div","roles",`같은 채용의 다른 분야 ${j.roles.length}건 · `+j.roles.map(r=>roleName(r.title,j.title)).join(" · "));m.append(rl)}
   if(!opt.compact){const pr=el("div","tags");pr.append(periodEl(j));
     if(verified(j))pr.append(el("span","st ok","✓ 원문 확인"));else pr.append(el("span","st no","원문 미확인"));
@@ -1268,6 +1291,17 @@ const rcEdu=v=>{for(const[p,n]of[[/무관/,"학력무관"],[/고교|고졸/,"고
 const rcEmp=v=>[...new Set((v||"").match(/정규직|계약직|인턴|파견직/g)||[])].join("/");
 function rcDue(j){if(!isD(j.deadline))return"상시·마감일 없음";const n=diff(j.deadline,today()),x=new Date(j.deadline+"T00:00:00Z"),tm=j.deadline_time&&j.deadline_time!=="23:59"?" "+j.deadline_time:"";
   return `${j.deadline.slice(0,4)!==today().slice(0,4)?j.deadline.slice(0,4)+"/":""}${+j.deadline.slice(5,7)}/${+j.deadline.slice(8)}(${WD[x.getUTCDay()]})${tm} · ${n===0?"오늘 마감":n<0?"마감":"D-"+n}`}
+// 목록 카드 '업무': 원문에서 찾은 업무 문장(rcDuty)이 있으면 그것, 없으면 제목 낱말로 맡을 일을 정리(제목 기준 표시)
+const DUTY_MAP=[[/PSM|공정\s*안전/i,"공정안전관리(PSM)"],[/화학\s*물질|화관법|유해\s*화학/,"화학물질 관리(화관법)"],[/인허가|법규|통합\s*(?:환경|허가)|배출권/,"환경 인허가·법규 대응"],
+  [/대기/,"대기환경 관리"],[/수질|폐수|하수/,"수질·폐수 관리"],[/폐기물|SRF/i,"폐기물·자원순환 관리"],[/심사원|ISO\s*\d|인증\s*심사/i,"EHS 경영시스템 심사·인증"],[/안전\s*보건/,"산업안전·보건 관리"],[/보건\s*관리자/,"보건관리(근로자 건강·작업환경)"],
+  [/소방/,"소방안전 관리"],[/중대\s*재해/,"중대재해 예방·대응"],[/안전\s*기획/,"안전 기획(제도·전략)"],[/안전\s*관리자|산업\s*안전|안전\s*관리|안전\s*담당|Safety\s*Engineer/i,"산업안전 관리"],
+  [/연구실|\bLab\b/i,"연구실 안전"],[/Facility|시설/i,"시설·설비 EHS"],[/환경\s*(?:기술|관리|담당)|\(\s*환경\s*\)|Environmental/i,"사업장 환경관리"]];
+const DUTY_GEN=/EHS|HSE|SHE|ESH|안전\s*[/·,]?\s*환경|환경\s*[/·,]?\s*안전/i;
+function jobDuty(j){const r=rcDuty(j);if(r)return{text:r,guess:false};const t=j.title||"";const out=[];
+  for(const[re,n]of DUTY_MAP)if(re.test(t)&&!out.includes(n)){out.push(n);if(out.length>=3)break}
+  if(out.length<2&&DUTY_GEN.test(t))out.push("환경·안전·보건(EHS) 전반");
+  if(!out.length&&/안전|환경|보건/.test(t))out.push((/안전/.test(t)?"안전":/환경/.test(t)?"환경":"보건")+" 분야 (세부 업무는 원문에서)");
+  return{text:out.join(" · "),guess:true}}
 function rcDuty(j){let v=(j.duty_evidence||"").replace(/\s+/g," ").trim().replace(/^[ ㆍ·•\-*○■▶]+|[ ㆍ·•\-*○■▶]+$/g,"");const f=x=>x.replace(/[^0-9A-Za-z가-힣]/g,"");
   if(v.length<15||/^(#|모집요강)/.test(v)||f(j.title).includes(f(v))||f(v).includes(f(j.title))||/채용|모집/.test(v))return"";return v.length<=90?v:v.slice(0,88).trimEnd()+"…"}
 function renderRec(P){
@@ -1364,10 +1398,10 @@ let picOk=false;function loadPic(){let d=null;try{d=localStorage.getItem("jr-pic
   picOk=!!d;if(d)document.documentElement.style.setProperty("--pic",`url("${d}")`);else document.documentElement.style.removeProperty("--pic")}
 loadPic();
 function applyPic(){document.querySelector(".hero").classList.toggle("pic",pic&&picOk)}
-const PALS=[["light","종이 (기본)","#faf9f6"],["sakura","벚꽃","#f7c9d8"],["lavender","라벤더","#d6cbf3"],["emerald","에메랄드","#b5e6d4"],["sky","청량한 하늘","#bddcf7"],["dark","어둡게","#2e2c29"]]; // 화면 밝기만 고른다(옛 색감 목록은 PALS0 에 남김, 쓰지 않음)
-function renderPal(){const R=document.documentElement;R.removeAttribute("data-palette");const cur=R.getAttribute("data-tone")||R.getAttribute("data-theme")||"light";const p=$("pal");p.replaceChildren();
+const PALS=[["sky","청량한 하늘 (기본)","#bddcf7"],["sakura","벚꽃","#f7c9d8"],["lavender","라벤더","#d6cbf3"],["emerald","에메랄드","#b5e6d4"],["paper","종이","#faf9f6"],["dark","어둡게","#2e2c29"]]; // 화면 밝기만 고른다(옛 색감 목록은 PALS0 에 남김, 쓰지 않음)
+function renderPal(){const R=document.documentElement;R.removeAttribute("data-palette");const cur=R.getAttribute("data-tone")||(R.getAttribute("data-theme")==="dark"?"dark":"paper");const p=$("pal");p.replaceChildren();
   PALS.forEach(([k,n,c])=>{const b=el("button","sw"+(cur===k?" on":""));b.style.setProperty("--c",c);b.title=n;b.setAttribute("aria-label",n);b.type="button";b.setAttribute("aria-pressed",cur===k);
-    b.onclick=()=>{if(k==="light"||k==="dark"){R.setAttribute("data-theme",k);R.removeAttribute("data-tone")}else{R.setAttribute("data-theme","light");R.setAttribute("data-tone",k)}try{localStorage.setItem("jr-mode",k)}catch(e){}renderPal()};p.append(b)});
+    b.onclick=()=>{if(k==="paper"||k==="dark"){R.setAttribute("data-theme",k==="dark"?"dark":"light");R.removeAttribute("data-tone")}else{R.setAttribute("data-theme","light");R.setAttribute("data-tone",k)}try{localStorage.setItem("jr-mode",k)}catch(e){}renderPal()};p.append(b)});
   const t=el("button","pic-tg","그림");t.type="button";t.title="머리 띠 그림 켜기/끄기";t.setAttribute("aria-pressed",pic);
   t.onclick=()=>{pic=!pic;try{localStorage.setItem("jr-pic",pic?"on":"off")}catch(e){}applyPic();renderPal()};if(picOk)p.append(t);applyPic()}
 renderPal();render();

@@ -12,4 +12,8 @@ if v=="2":   # 다음 회차: A 마감으로 빠짐, B 는 id 가 B2 로 바뀜(
     jobs=[j for j in jobs if j["id"] not in("A","B")]+[b2,J("F","자차제약","수질 환경 엔지니어","환경".split())]; run="2026-12-26T18:00+09:00"
 if v=="3":   # 그다음 회차: B2 도 마감으로 빠짐 → 보관본이 하나만 남아야 함
     jobs=[j for j in jobs if j["id"] not in("A","B")]+[J("F","자차제약","수질 환경 엔지니어","환경".split())]; run="2026-12-27T08:00+09:00"
+if len(sys.argv)>3 and sys.argv[3]=="메인":   # 메인.js 용: B=대기업이지만 main=false, A=우량 중견이지만 main=true
+    for j in jobs:
+        j["main"]=j["id"]!="B"
+        if j["id"]=="A": j["co_tier"]="우량 중견"
 json.dump({"meta":{"runDate":today,"runTime":run[11:16],"runAt":run,"new":0,"open":len(jobs),"sourcesOk":1,"sourcesTotal":1,"counts":{"환경":3,"안전":1},"recCount":2,"archive":archive},"jobs":jobs},open(out,"w",encoding="utf-8"),ensure_ascii=False)
