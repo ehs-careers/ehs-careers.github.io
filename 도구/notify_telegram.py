@@ -80,6 +80,17 @@ def region(j):
     return ""
 
 
+def okurl(u):
+    """텔레그램 링크는 http(s)만 — 다른 형식이 섞이면 텔레그램이 메시지 전체를 거절한다"""
+    return bool(u) and bool(re.match(r"https?://", u))
+
+
+def big_name(j):
+    """사이트 '주요 대기업' 묶음 기준 — 메인 판정(prime)과 같은 이름표: 주력사 또는 상위 그룹(BRAND·BIG_GROUP) 계열"""
+    co = j.get("company") or ""
+    return bool(flagship(co) or BRAND.search(co) or (j.get("group") or "") in BIG_GROUP)
+
+
 def top_company(j):
     return (j.get("group") or "") in TOP_GROUP or bool(j.get("co_tier") == "대기업" and TOP_NAME.search(j.get("company") or ""))
 
@@ -197,7 +208,7 @@ def line(i, j, t):
     kind = f"{j['group']} 계열" if j.get("group") else j["co_tier"] if "헤드헌팅" not in (j.get("size") or "") and not AGENCY.search(j["company"]) else "헤드헌팅"
     firm = " · ".join(x for x in (f"평균연봉 {j['avg_salary']:,}만(추정)" if j.get("avg_salary") else "", f"사원 {j['employees']:,}명" if j.get("employees") else "") if x)
     cond = " · ".join(x for x in (j.get("exp") if j.get("exp") != "확인 불가" else "", edu(j.get("edu")), emp(j.get("emp_type"))) if x)
-    title = f'<a href="{e(j["link"])}">{e(j["title"])}</a>' if j.get("link") else e(j["title"])
+    title = f'<a href="{e(j["link"])}">{e(j["title"])}</a>' if okurl(j.get("link")) else e(j["title"])
     rows = [f"<b>{i}. {e(name(j))}</b> ({e(kind)})", title, "🗓 " + e(due(j, t))]
     for icon, v in (("📍", place(j.get("location"))), ("💼", cond), ("🏢", "" if kind == "헤드헌팅" else firm), ("📝", duty(j))):
         if v:
@@ -216,7 +227,7 @@ def cards(jobs, t):
         rows = []
         for j in rest:
             ti = j["title"] if len(j["title"]) <= 38 else j["title"][:36].rstrip() + "…"
-            rows.append(f"• <b>{e(name(j))}</b> " + (f'<a href="{e(j["link"])}">{e(ti)}</a>' if j.get("link") else e(ti)) + f" · {e(due(j, t, False))}")
+            rows.append(f"• <b>{e(name(j))}</b> " + (f'<a href="{e(j["link"])}">{e(ti)}</a>' if okurl(j.get("link")) else e(ti)) + f" · {e(due(j, t, False))}")
         out.append(f"<b>이어서 {len(rest)}건</b>\n<blockquote expandable>" + "\n".join(rows) + "</blockquote>")
     left = len(jobs) - SHOW - MORE
     out.append((f"그 밖에 {left}건 더 · " if left > 0 else "") + f'<a href="{e(REC_URL)}">추천 전체 보기</a>')
@@ -228,7 +239,8 @@ def annotate(data, sent_at, t):
     export_site.py(rec) 와 run_jobs(보낸 뒤 tg) 가 같이 쓴다 — 추천 기준을 바꿀 때는 good()/order() 한 곳만 고친다."""
     for j in data["jobs"]:
         j.pop("rec", None)
-        j["main"] = prime(j)   # 사이트 목록 기본 화면에 보일지(설정 '나머지 공고도 보기'를 켜면 다 보임)
+        j["main"] = prime(j)
+        j["top"] = big_name(j)  # 사이트 '주요 대기업' 묶음도 이 기준 하나로(사이트 자체 이름 목록과 어긋나지 않게)   # 사이트 목록 기본 화면에 보일지(설정 '나머지 공고도 보기'를 켜면 다 보임)
         at = next((sent_at[i] for i in ids(j) if i in sent_at), "")
         if at:
             j["tg"] = at[:10]

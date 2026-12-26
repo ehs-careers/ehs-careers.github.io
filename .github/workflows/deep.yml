@@ -22,7 +22,7 @@ jobs:
     env:
       JOBRADAR_DATA: 상태        # radar.db(암호문으로) · company_cache.json 을 저장소에 보관 → 어제 목록과 비교
       PYTHONIOENCODING: utf-8
-      RADAR_KEY: ${{ secrets.RADAR_KEY }}   # 링크의 #k= 와 같은 열쇠. 저장소에는 암호문만 올라간다
+      # RADAR_KEY(열쇠)는 풀기·잠그기 단계에만 준다 — 설치·수집 단계의 패키지가 열쇠를 못 보게(2026-12-26 보안 점검)
       JOBRADAR_DEEP: "1"                    # 모음 검색을 깊게(수집처/aggregators.py)
     steps:
       - uses: actions/checkout@v4
@@ -33,6 +33,8 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m playwright install --with-deps chromium
       - name: 어제 목록 풀기
+        env:
+          RADAR_KEY: ${{ secrets.RADAR_KEY }}
         # 풀기 실패(열쇠 틀림)는 여기서 멈춘다 — 빈 목록으로 계속하면 모든 공고가 '신규'가 되고 기록이 사라진다
         run: |
           if [ -f 상태/radar.db.enc ]; then python 도구/seal.py dec 상태/radar.db.enc 상태/radar.db; else echo "첫 실행: 빈 목록에서 시작"; fi
@@ -57,6 +59,8 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python 도구/notify_telegram.py jobs
       - name: 잠그기 (공고 데이터는 암호문만 저장·게시)
+        env:
+          RADAR_KEY: ${{ secrets.RADAR_KEY }}
         run: |
           python 도구/seal.py enc 상태/radar.db 상태/radar.db.enc
           python 도구/seal.py enc 웹페이지/data/jobs.json 웹페이지/data/jobs.enc

@@ -35,6 +35,11 @@ BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE / "관련도학습"))
 # 자주 바뀌는 파일(DB·리포트·디버그)은 OneDrive 동기화 충돌을 피하려고 PC 로컬 폴더에 쓴다.
 # 코드·설정·학습 데이터는 이 폴더(OneDrive 가능)에 그대로 둔다.
+
+def _nm(v):
+    """공개 저장소의 Actions 로그(누구나 봄)에는 회사명·제목을 찍지 않는다 — PC 실행에서만 보인다."""
+    return "(가림)" if os.environ.get("GITHUB_ACTIONS") else v
+
 def _data_dir():
     if os.environ.get("JOBRADAR_DATA"):  # 테스트·특수 실행용
         d = Path(os.environ["JOBRADAR_DATA"])
@@ -779,7 +784,7 @@ def verify_against_source(con, jobs, settings, t):
         try:
             d, how = vj.detail_for(j.get("link", ""), j.get("company", ""), j.get("title", ""))
         except Exception as e:
-            print(f"  원문 확인 실패: {j['company']} | {str(e)[:80]}")
+            print(f"  원문 확인 실패: {_nm(j['company'])} | {str(e)[:80]}")
             continue
         if not d:
             v, ev, ex = vj.duty_check(j.get("title", ""), "")
@@ -797,7 +802,7 @@ def verify_against_source(con, jobs, settings, t):
         if j.get("check_company") and cf and not (norm_co(j["company"]) in cf or cf in norm_co(j["company"])):
             j["closed"] = True  # '(검색)' 소스에서 온 다른 회사 공고: 원문 회사명이 다르면 넣지 않는다
             j["verify"] = f"다른 회사 공고라 제외 (원문 회사: {d.get('company_full')})"
-            print(f"  다른 회사 공고 제외: {j['company']} ≠ {d.get('company_full')} | {j['title'][:40]}")
+            print(f"  다른 회사 공고 제외: {_nm(j['company'])} ≠ {_nm(d.get('company_full'))} | {_nm(j['title'][:40])}")
         if d.get("closed") or (re.fullmatch(r"\d{4}-\d{2}-\d{2}", d.get("deadline", "")) and d["deadline"] < t.isoformat()):
             j["closed"] = True
         time.sleep(vj.GAP)
@@ -835,7 +840,7 @@ def compare_companies(con, jobs, settings):
         try:
             p = ci.profile_for(name, cache, csn or None)
         except Exception as e:
-            print(f"  회사 정보 실패: {name} | {str(e)[:60]}"); continue
+            print(f"  회사 정보 실패: {_nm(name)} | {str(e)[:60]}"); continue
         if p.get("missing"):
             continue
         sal, size = ci.compare(p, base)
