@@ -900,7 +900,7 @@ function rowCard(j,opt={}){
     const qk=el("div","qk");
     if(opt.trash){const rb=el("button","outline");rb.type="button";rb.append(svg("undo"),"되살리기");rb.onclick=e=>{e.stopPropagation();restore(j._id)};
       const db=el("button","danger","완전히 지우기");db.type="button";db.onclick=e=>{e.stopPropagation();purge([j._id])};qk.append(rb,db)}
-    else if(canSave()){["관심","지원","패스"].forEach(k=>{const bt=el("button",null,k);bt.type="button";bt.setAttribute("aria-pressed",S.marks[j._id]===k&&!S.stage[j._id]);bt.onclick=e=>{e.stopPropagation();setStage(j._id,k)};qk.append(bt)});
+    else if(canSave()){["관심","지원","패스"].forEach(k=>{const bt=el("button",null,k);bt.type="button";bt.setAttribute("aria-pressed",S.marks[j._id]===k&&!S.stage[j._id]);bt.onclick=e=>{e.stopPropagation();setStage(j._id,k,true)};qk.append(bt)});
       const tb=el("button","iconbtn del");tb.type="button";tb.title="휴지통으로";tb.setAttribute("aria-label","휴지통으로");tb.append(svg("trash"));tb.onclick=e=>{e.stopPropagation();toTrash(j._id)};qk.append(tb)}
     sd.append(qk);c.append(sd)}
   c.onclick=()=>openDrawer(j._id);c.onkeydown=e=>{if(e.key==="Enter"&&e.target===c){e.preventDefault();openDrawer(j._id)}};
@@ -1050,7 +1050,7 @@ function settingsBox(){
   const r=el("div");r.style.cssText="display:flex;flex-wrap:wrap;gap:8px";
   const dl2=(name,obj)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:"application/json"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
   const ex=el("button","outline","백업 내보내기");ex.type="button";ex.onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^jr[:-]|^ui_theme$/.test(k)&&k!=="jr-key")o[k]=localStorage.getItem(k)}dl2(`radar_backup_${today()}.json`,{kind:"radar-backup",at:new Date().toISOString(),data:o});toast("백업 파일을 받았어요")};
-  const im=el("button","outline","백업 가져오기");im.type="button";im.onclick=()=>{const fi=document.createElement("input");fi.type="file";fi.accept=".json,application/json";fi.onchange=async()=>{try{const o=JSON.parse(await fi.files[0].text());if(o.kind!=="radar-backup")throw 0;Object.entries(o.data).forEach(([k,v])=>localStorage.setItem(k,v));loadMarks();loadPic();try{pic=localStorage.getItem("jr-pic")==="on"}catch(e){}renderPal();toast(`가져왔어요 (${Object.keys(o.data).length}개 항목)`);render()}catch(e){toast("이 파일은 레이더 백업이 아니에요",true)}};fi.click()};
+  const im=el("button","outline","백업 가져오기");im.type="button";im.onclick=()=>{const fi=document.createElement("input");fi.type="file";fi.accept=".json,application/json";fi.onchange=async()=>{try{const o=JSON.parse(await fi.files[0].text());if(o.kind!=="radar-backup")throw 0;Object.entries(o.data).forEach(([k,v])=>{if(k!=="jr-key")localStorage.setItem(k,v)});loadMarks();S.all=S.all.filter(j=>!j.kept);addKept();applyProf();loadPic();try{pic=localStorage.getItem("jr-pic")==="on"}catch(e){}renderPal();toast(`가져왔어요 (${Object.keys(o.data).length}개 항목)`);render()}catch(e){toast("이 파일은 레이더 백업이 아니에요",true)}};fi.click()};
   // 추천 학습: 관심·지원=1, 패스=0. 받은 파일을 수집기 관리자에게 보내면 다음 학습에 반영
   const fb=el("button","outline","추천 학습용 파일");fb.type="button";fb.onclick=()=>{const rows=Object.entries(S.marks).map(([id,m])=>{const j=S.all.find(x=>x._id===id);return j&&{title:j.title,company:j.company,label:m==="패스"?0:1,sec:S.prof}}).filter(Boolean);dl2(`radar_feedback_${S.prof}_${today()}.json`,rows);toast(`${rows.length}건을 담았어요`)};
   // 머리 그림 고르기: 1600px JPEG 로 줄여 저장(localStorage 용량 보호)
@@ -1167,7 +1167,7 @@ function essaySection(j){
 }
 const ensure=(a,i)=>{while(a.items.length<=i)a.items.push({q:"",a:""})};
 const appT={},appQ=new Set();let appSaving=false;
-function flushApp(){for(const id of Object.keys(appT)){clearTimeout(appT[id]);delete appT[id];saveApp(id)}}
+function flushApp(){for(const id of Object.keys(appT)){clearTimeout(appT[id]);delete appT[id];appQ.add(id)}const f=appQ.values().next().value;if(f)saveApp(f)}
 addEventListener("pagehide",flushApp);document.addEventListener("visibilitychange",()=>{if(document.hidden)flushApp()});
 function editApp(id,fn,rerender){
   const cur=S.app[id]||{appliedAt:"",items:[]};const a={appliedAt:cur.appliedAt||"",items:(cur.items||[]).map(x=>({...x}))};fn(a);S.app={...S.app,[id]:a};
@@ -1180,10 +1180,11 @@ async function saveApp(id){
   if(S.preview||!canSave())return;
   appQ.add(id);if(appSaving)return;
   appSaving=true;const st=()=>$("ap-save");
-  try{while(appQ.size){const cur=appQ.values().next().value;appQ.delete(cur);const a=S.app[cur];if(a)await S.db.collection("data/users/"+S.uid).doc("app_"+cur).set({appliedAt:a.appliedAt||"",items:a.items||[],updatedAt:new Date().toISOString()})}
+  let cur=null;
+  try{while(appQ.size){cur=appQ.values().next().value;const a=S.app[cur];if(a)await S.db.collection("data/users/"+S.uid).doc("app_"+cur).set({appliedAt:a.appliedAt||"",items:a.items||[],updatedAt:new Date().toISOString()});appQ.delete(cur);cur=null}
     keepSnap(true);
-    if(st())st().textContent="저장했어요"}
-  catch(e){toast("자기소개서를 저장하지 못했어요. 잠시 후 다시 입력해 주세요.",true);if(st())st().textContent="저장 실패"}
+    if(st()&&!appT[S.open])st().textContent="저장했어요"}   // 열린 공고가 아직 입력 대기 중이면 '저장했어요'를 띄우지 않음
+  catch(e){toast("자기소개서를 저장하지 못했어요. 잠시 후 다시 입력해 주세요.",true);if(st()&&(cur===S.open||appQ.has(S.open)))st().textContent="저장 실패"}   // 실패한 건은 대기열에 남아 다음 입력·닫기 때 다시 저장
   finally{appSaving=false}
 }
 function watchApp(id){ // 열려 있는 공고 한 건만 구독
@@ -1214,7 +1215,10 @@ function initSince(){const run=S.meta?.runDate||today();let prev=null;try{prev=l
   try{sessionStorage.setItem("jr-since",S.since);localStorage.setItem("jr-seenrun",run)}catch(e){}
   // 2026-12-26: 수집 회차(runAt)마다 본 공고 id 를 기억 → 아침·저녁 수집을 따로 구분. 처음 한 번은 옛 날짜 방식
   const rk=S.meta?.runAt||run,ids=S.all.filter(j=>!j.kept).map(j=>j._id);let st=null;try{st=JSON.parse(localStorage.getItem("jr-seenids")||"null")}catch(e){}
-  if(st&&st.run!==rk){S.prevIds=new Set(st.ids||[]);st={run:rk,ids,prev:st.ids||[]}}else if(st&&st.prev){S.prevIds=new Set(st.prev)}else{S.prevIds=null;st={run:rk,ids,prev:null}}
+  if(!st||typeof st!=="object"||!Array.isArray(st.ids)||(st.prev!=null&&!Array.isArray(st.prev)))st=null;   // 손상된 값은 버리고 새로
+  if(st&&st.run!==rk){S.prevIds=new Set(st.ids);st={run:rk,ids,prev:st.ids}}
+  else if(st&&st.prev){S.prevIds=new Set(st.prev);st.ids=ids}
+  else{S.prevIds=null;if(st&&st.since)S.since=st.since;st={run:rk,ids,prev:null,since:S.since}}   // 첫 회차: 날짜 기준을 저장해 새 창에서도 같게
   try{localStorage.setItem("jr-seenids",JSON.stringify(st))}catch(e){}}
 function allSeen(){S.since=S.meta?.runDate||today();const ids=S.all.filter(j=>!j.kept).map(j=>j._id);S.prevIds=new Set(ids);
   try{sessionStorage.setItem("jr-since",S.since);localStorage.setItem("jr-seenids",JSON.stringify({run:S.meta?.runAt||S.since,ids,prev:ids}))}catch(e){}render()}
@@ -1281,7 +1285,7 @@ function renderRec(P){
     if(rcKind(j)!=="헤드헌팅")add("기업",[j.avg_salary?`평균연봉 ${j.avg_salary.toLocaleString()}만(추정)`:"",j.employees?`사원 ${j.employees.toLocaleString()}명`:""].filter(Boolean).join(" · "));
     add("업무",rcDuty(j));if(/원문 확인 필요/.test(j.verify||""))add("확인","원문 미확인 — 조건은 원문에서 확인","warn");
     const act=el("div","rc-act");const more=el("button","textbtn","상세 보기");more.type="button";more.onclick=()=>openDrawer(j._id);act.append(more,el("span","grow"));
-    ["관심","지원","패스"].forEach(k=>{const b=el("button","rc-st"+(S.marks[j._id]===k?" on":""),k);b.type="button";b.setAttribute("aria-pressed",S.marks[j._id]===k);b.onclick=()=>setStage(j._id,k);act.append(b)});
+    ["관심","지원","패스"].forEach(k=>{const b=el("button","rc-st"+(S.marks[j._id]===k?" on":""),k);b.type="button";b.setAttribute("aria-pressed",S.marks[j._id]===k);b.onclick=()=>setStage(j._id,k,true);act.append(b)});
     c.append(top,ti,dl,act);box.append(c)});
   P.append(box)}
 function renderPage(){const P=$("page");P.replaceChildren();S.visible=[];({rec:renderRec,list:renderList,cal:renderCal,mine:renderMine,trash:renderTrash,sites:renderSites})[S.tab](P)}
@@ -1289,13 +1293,21 @@ function render(){renderHead();renderPage();if(S.open)renderDrawer()}
 function setTab(t){S.tab=t;S.sel=null;S.confirmEmpty=false;saveUI();render();window.scrollTo(0,0)}
 
 // ---------- 보관본(2026-12-26): 관심·지원·단계·메모·자소서가 있는 공고는 최소 정보를 저장해 둔다
-const KEEP_F=["company","title","link","deadline","deadline_time","posted","sec","co_tier","track","location","exp","edu","emp_type","firstSeen","company_form","employees","avg_salary","tier","fit"];
+const KEEP_F=["aliases","company","title","link","deadline","deadline_time","posted","sec","co_tier","track","location","exp","edu","emp_type","firstSeen","company_form","employees","avg_salary","tier","fit"];
 const appIds=()=>{const o=[];try{for(let i=0;i<localStorage.length;i++){const m=/^jr:data\/users\/me\/app_(.+)$/.exec(localStorage.key(i)||"");if(m)o.push(m[1])}}catch(e){}return o};
-function keepSnap(save){const want=new Set([...Object.keys(S.marks).filter(i=>S.marks[i]==="관심"||S.marks[i]==="지원"),...Object.keys(S.stage),...Object.keys(S.memo),...appIds()]);
-  const k={};for(const id of want){const j=S.all.find(x=>x._id===id&&!x.kept);if(j){const o={};KEEP_F.forEach(f=>{if(j[f]!=null&&j[f]!=="")o[f]=j[f]});k[id]=o}else if(S.keep[id])k[id]=S.keep[id]}
+function keepSnap(save){const aliasOf={};S.all.forEach(j=>{if(!j.kept)(j.aliases||[]).forEach(a=>aliasOf[a]=j._id)});
+  const arch={};((S.meta&&S.meta.archive)||[]).forEach(a=>{arch[a.id]=a;(a.aliases||[]).forEach(x=>arch[x]=arch[x]||a)});
+  const want=new Set([...Object.keys(S.marks).filter(i=>S.marks[i]==="관심"||S.marks[i]==="지원"),...Object.keys(S.stage),...Object.keys(S.memo),...appIds()]);
+  const k={};for(const id of want){if(aliasOf[id]&&want.has(aliasOf[id]))continue;   // 옛 id(별칭)는 새 id 로 보관
+    const j=S.all.find(x=>x._id===id&&!x.kept);if(j){const o={};KEEP_F.forEach(f=>{if(j[f]!=null&&j[f]!==""&&!(Array.isArray(j[f])&&!j[f].length))o[f]=j[f]});k[id]=o}
+    else if(S.keep[id])k[id]=S.keep[id];else if(arch[id]){const{id:_,...o}=arch[id];k[id]=o}}
   const ch=JSON.stringify(k)!==JSON.stringify(S.keep);S.keep=k;if(save&&ch)saveUser()}
 function addKept(){const have=new Set();S.all.forEach(j=>{have.add(j._id);(j.aliases||[]).forEach(a=>have.add(a))});
-  for(const [id,o] of Object.entries(S.keep||{}))if(!have.has(id))S.all.push({...o,_id:id,id,status:"closed",kept:true,aliases:[]})}
+  const arch={};((S.meta&&S.meta.archive)||[]).forEach(a=>arch[a.id]=a);
+  const marked=new Set([...Object.keys(S.marks).filter(i=>S.marks[i]==="관심"||S.marks[i]==="지원"),...Object.keys(S.stage),...Object.keys(S.memo)]);
+  for(const id of marked)if(!S.keep[id]&&arch[id]){const{id:_,...o}=arch[id];S.keep={...S.keep,[id]:o}}   // 이번 개편 전에 표시하고 이미 마감된 공고: 최근 마감 목록에서 복원
+  const keptAlias=new Set(Object.values(S.keep||{}).flatMap(o=>o.aliases||[]));
+  for(const [id,o] of Object.entries(S.keep||{})){if(have.has(id)||keptAlias.has(id))continue;S.all.push({...o,_id:id,id,status:"closed",kept:true,aliases:o.aliases||[]});have.add(id);(o.aliases||[]).forEach(a=>have.add(a))}}
 // ---------- 저장: 표시 문서 전체를 한 번에 하나씩 쓴다(겹치면 끝난 뒤 최신 상태로 한 번 더). 모르는 필드(raw)는 그대로 보존
 let saving=false,dirty=false;
 async function saveUser(){
@@ -1308,9 +1320,9 @@ async function saveUser(){
   catch(e){toast("표시를 저장하지 못했어요. 잠시 후 다시 눌러 주세요.",true);if(sv())sv().textContent="저장 실패 · 다시 시도해 주세요"}
   finally{saving=false}
 }
-async function setStage(id,k){ // 관심 | 지원 | 서류합격 | 면접 | 최종합격 | 불합격 | 패스
+async function setStage(id,k,quick){ // 관심 | 지원 | 서류합격 | 면접 | 최종합격 | 불합격 | 패스. quick=목록·추천 카드·단축키
   const m={...S.marks},st={...S.stage};
-  if(k==="지원"&&st[id]){toast(`지금 '${st[id]}' 단계예요. 단계는 상세에서 바꿔요`);return}
+  if(quick&&(k==="지원"||k==="관심")&&st[id]){toast(`지금 '${st[id]}' 단계예요. 단계는 상세에서 바꿔요`);return}
   if(k==="관심"||k==="패스"||k==="지원"){if(m[id]===k&&!st[id])delete m[id];else m[id]=k;delete st[id]}
   else{if(st[id]===k)delete st[id];else{st[id]=k;m[id]="지원"}}
   S.marks=m;S.stage=st;
@@ -1334,7 +1346,7 @@ document.addEventListener("keydown",e=>{
   else if((e.key==="ArrowDown"||e.key==="j")&&S.visible.length){e.preventDefault();move(1)}
   else if((e.key==="ArrowUp"||e.key==="k")&&S.visible.length){e.preventDefault();move(-1)}
   else if(e.key==="o"&&j?.link){const a=document.createElement("a");a.href=safeUrl(j.link);a.target="_blank";a.rel="noopener noreferrer";a.click()}
-  else if(e.key==="i"&&j&&canSave())setStage(j._id,"관심");
+  else if(e.key==="i"&&j&&canSave())setStage(j._id,"관심",true);
   else if(e.key==="p"&&j&&canSave())setStage(j._id,"패스");
   else if(e.key==="Delete"&&j&&canSave()&&!S.trash[j._id]){if(S.open)closeDrawer();toTrash(j._id)}
 });

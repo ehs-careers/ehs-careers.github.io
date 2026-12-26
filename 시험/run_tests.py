@@ -322,6 +322,7 @@ OFF_CASES = [  # 2026-12-26 실제 목록: (제목, duty, rel_score, duty_flag, 
 
 SPLIT_CASES = [  # 2026-12-26 환경/안전 나누기 (제목, 원문 근거, 원래 분야, 기대)
     ("SHE_대기환경관리(금산)", "", ["환경", "안전"], ["환경"]),
+    ("환경안전 담당자 채용", "", ["안전"], ["안전"]),   # 분야 규칙이 환경을 뺐으면 제목에 환경이 있어도 되살리지 않음(덮어쓰기 금지)
     ("천안공장 안전관리자(경력) 채용", "", ["환경", "안전"], ["안전"]),
     ("공장 안전/환경담당 경력직 모집 (경기 수원)", "", ["환경", "안전"], ["환경", "안전"]),
     ("EHS 직무 경력직 채용", "담당업무: 위험성평가, 산업안전보건법 대응", ["환경", "안전"], ["안전"]),
@@ -335,7 +336,6 @@ SPLIT_CASES = [  # 2026-12-26 환경/안전 나누기 (제목, 원문 근거, �
     ("Air Emissions Permit Engineer (대기 인허가)", "", ["환경", "안전"], ["환경"]),   # MIS 가 Emissions 에 걸리면 안 됨
     ("생산현장 안전관리 담당", "", ["환경", "안전"], ["안전"]),                       # 건설 '현장 안전관리'와 다름
     ("ISO 45001 인증 운영 안전보건 담당", "", ["환경", "안전"], ["안전"]),           # 경영시스템 인증은 안전 일
-    ("산업안전 담당자 채용", "", ["환경"], ["안전"]),                                # 원래 분야가 틀려도 제목을 따름
 ]
 
 
@@ -436,6 +436,48 @@ BIG_RECALL = [("SK하이닉스", "[SK하이닉스] ESH 경력 채용"), ("SK하�
 # 사용자 결정(2026-12-26): 대기업이라도 공장 안 수처리·폐수 설비 '운영직'은 넣지 않는다 (법 대응이 아닌 설비 운영)
 BIG_DROP = [("삼성바이오로직스", "Environmental Engineer (수처리/Utility)"), ("한화토탈에너지스", "환경 수처리 운영 경력"),
     ("SK실트론", "Utility(폐수처리) 엔지니어"), ("LG화학", "폐수처리장 운영 담당"), ("롯데케미칼", "하수처리 운영직")]
+
+
+# 2026-12-26 Codex 3차 반박 검토에서 실제 파이프라인으로 확인한 것: (회사, 제목, 덮어쓸 값, 들어와야 하나)
+PIPE_CASES = [("삼성전자", "환경 인허가 신입사원 채용", {}, True), ("SK하이닉스", "환경 인허가 경력사원 채용", {}, True),
+    ("S-OIL", "대기환경 인허가 서류 작성 및 법규 대응", {}, True), ("SK하이닉스", "화평법 대응 경력 채용", {}, True),
+    ("삼성바이오로직스", "K-REACH 담당자 모집", {}, True), ("HD현대오일뱅크", "PRTR 보고 담당자 채용", {}, True),
+    ("LG화학", "통합법 대응 담당자 채용", {}, True), ("LG화학", "통합허가 담당 경력사원 모집", {}, True), ("SK이노베이션", "배출권거래제 담당자 모집", {}, True),
+    ("SK하이닉스", "반도체 FAB 현장 안전관리 경력 채용", {}, True), ("S-OIL", "정유공장 현장 안전관리 담당", {}, True),
+    ("삼성전자", "산업안전 및 소방안전관리자 채용", {}, True), ("삼성전자", "소방안전관리자 및 산업안전 담당자 채용", {}, True),
+    ("삼성바이오로직스", "Environmental Compliance 매니저", {}, True), ("LG화학", "공정안전 PSM 책임", {}, True), ("지에스", "EHS 심사원", {}, True),
+    ("OO제조", "ISO 45001 산업안전보건 경영시스템 담당", {}, True),
+    ("삼성전자", "수질관리 담당자 채용", {"duty_evidence": "공장 수질 점검 및 약품 투입, 설비 일상점검"}, False),   # 운영직
+    ("외부운영서비스", "환경관리 담당자 채용", {"source": "원티드(API)", "duty": "의심", "rel_score": .01}, False),  # 공식 그룹 API 아님
+    ("OO제조", "ISO 9001 제품안전관리 담당자", {}, False), ("OO건설", "아파트 신축 현장 안전관리", {}, False),
+    ("OO엔지니어링", "안전관리 담당자 경력 채용", {"duty_flag": "건설현장", "duty_evidence": "플랜트 신축 현장 안전관리"}, False),
+    ("금호석유화학", "금호석유화학 환경 오소영 대리", {}, False)]   # 직원 소개 문구
+
+
+def pipe(co, ti, over=None):
+    """후보 → 수집(judge) → 화면(drop_reason) 을 실제 규칙으로. 분야 목록 또는 빠진 단계 글자"""
+    import datetime as dt, re as _re
+    import 채용레이더 as jr
+    sys.path.insert(0, str(ROOT / "도구"))
+    import export_site as ex
+    s = jr.load_settings()
+    if not _re.search(s["candidate_pattern"], ti, _re.I):
+        return "후보 단계"
+    src = {"name": co, "type": "company", "url": "https://www.saramin.co.kr/zf_user/company-info/view-inner-recruit/csn/x", "company": co}
+    j, why = jr.judge(src, {"title": ti, "block": ti + " 정규직", "href": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=1", "company": co}, s, dt.date(2026, 10, 11))
+    if not j:
+        return "수집 " + why
+    w, sec = ex.drop_reason({**j, "emp_type": "정규직", "verify": "", "source": "x", "snippet": ti, "duty": "확인", "rel_score": .8, **(over or {})}, s)
+    return ("화면 " + w) if w else sec
+
+
+def check_pipe():
+    bad = []
+    for co, ti, over, want in PIPE_CASES:
+        got = pipe(co, ti, over)
+        if isinstance(got, list) != want:
+            bad.append(f"파이프라인 {co} {ti} → {got} (기대 {'포함' if want else '제외'})")
+    return bad
 
 
 def check_big_recall():
@@ -555,7 +597,7 @@ def check_notify():
 
 
 def main():
-    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall()
+    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall() + check_pipe()
     for b in bad_co: print("  ✗ 회사명 판정:", b)
     tmp = Path(tempfile.mkdtemp(prefix="jobradar_test_"))
     src = [

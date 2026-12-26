@@ -42,7 +42,7 @@ def main(show_all=False):
     for n, _ in BIG:
         c = tally.get(n)
         if not c:
-            print(f"■ {n}: DB 에 공고 0건 — 수집 자체가 안 됨(수집처 확인 필요)")
+            print(f"■ {n}: DB 에 공고 0건 (그동안 환경·안전 공고가 없었거나, 수집처가 못 봄 — 수집처 상태 확인)")
             continue
         print(f"■ {n}: 전체 {c['전체']} · 보임 {c['보임']} · " + " · ".join(f"{k} {v}" for k, v in c.items() if k not in ("전체", "보임")))
         for why, tr, fs, co, ti in lost.get(n, [])[:12]:

@@ -33,12 +33,15 @@ SAFE_WORK = re.compile(r"안전\s*총괄|산업\s*안전|안전\s*[·/&,]?\s*보
 EHS_ANY = re.compile(r"(?<![A-Za-z])(?:EHS|SHE|HSE|ESH|HSSE)Q?(?![A-Za-z])", re.I)
 BOTH_WORDS = re.compile(r"환경\s*[/&·.,]?\s*안전|안전\s*[/&·.,]?\s*환경")   # '환경안전팀'·'안전/환경담당' — 제목이 두 일을 다 말함
 # 건설안전·엔지니어/사무직이 아닌 안전 일: 회사가 건설사이거나 제목이 건설 현장·EPC·소방 단독·보안·재난·식품·제품 인증
-NOT_SAFE = re.compile(r"^(?!.*(?:산업|보건|PSM|공정\s*안전)).*소방|재난|정비\s*안전|항공\s*안전|보안\s*(?:대원|요원)|식재|식품\s*안전|제품\s*안전|Certification|인증|교통|소방\s*(?:안전)?\s*(?:관리자|직)(?!.*(?:산업|보건|환경))", re.I)
+NOT_SAFE = re.compile(r"^(?!.*(?:산업|보건|PSM|공정\s*안전)).*소방|재난|정비\s*안전|항공\s*안전|보안\s*(?:대원|요원)|식재|식품\s*안전|제품\s*안전|Certification|인증|교통", re.I)   # 2026-12-26: 끝의 소방관리자 규칙은 단어 순서에 따라 겸직을 뺐음 → 맨 앞 규칙(산업·보건 없을 때만)으로 충분
 NOT_ENV = re.compile(r"환경\s*위생|위생|미화|치료\s*환경|근무\s*환경", re.I)
-CONSTRUCTION_JOB = re.compile(r"건설\s*안전|(?<!생산)(?<!생산 )(?<!제조)(?<!제조 )(?<!공정)(?<!사업)현장\s*안전관리|EPC|Construction|공사\s*현장|건설\s*현장", re.I)   # 건설안전 일은 두 분야 다 뺌
+CONSTRUCTION_JOB = re.compile(r"건설\s*안전|(?:공사|건축|신축|PJT|아파트|단지)\S*\s*현장\s*안전관리|EPC|Construction|공사\s*현장|건설\s*현장", re.I)   # 건설안전 일은 두 분야 다 뺌
 NOT_EITHER = re.compile(r"(?<![A-Za-z])MIS(?![A-Za-z])|경영\s*정보|DT\s*(?:프로|전문가)|(?<![A-Za-z])MD(?![A-Za-z])|Contractor|식재|식품\s*안전", re.I)   # IT·상품기획(MD)·도급 계약
 CONSTRUCTION = re.compile(r"건설(?!기계)|토건|토목|건축|E&C|이앤씨|에코플랜트")   # 2026-12-26 엔지니어링 뺌: 설비·환경 엔지니어링 회사가 많음
-CERT_OK = re.compile(r"ISO|45001|14001|KOSHA|안전\s*보건\s*경영|환경\s*경영", re.I)   # 경영시스템 인증 업무는 안전·환경 일
+# 사용자 결정(2026-12-26): 공장 안 수처리·폐수 설비 운영직은 넣지 않는다 — 제목·원문의 운영 신호
+OPS_WORK = re.compile(r"약품\s*투입|오퍼레이터|Operator|운전\s*(?:원|직|업무|요원)|설비\s*일상\s*점검|(?:수처리|폐수|하수|정수|처리장)\S*\s*(?:운영|운전)|교대\s*(?:근무|운영)", re.I)
+LAW_WORK = re.compile(r"인허가|법규|법\s*대응|화관법|화평법|통합\s*(?:법|허가|환경)|대관|신고|PRTR|K-?REACH", re.I)
+CERT_OK = re.compile(r"45001|14001|KOSHA|안전\s*보건\s*경영|환경\s*경영", re.I)   # ISO 9001·27001 은 해당 없음   # 경영시스템 인증 업무는 안전·환경 일
 
 
 def split_fields(r, sec):
@@ -49,8 +52,10 @@ def split_fields(r, sec):
     if CONSTRUCTION_JOB.search(t) or NOT_EITHER.search(t):
         return []
     env, safe = bool(ENV_WORK.search(t)), bool(SAFE_WORK.search(t))
-    named = env or safe   # 제목이 분야를 직접 말하면 원래 판정(sec)이 틀렸어도 제목을 따른다
-    if BOTH_WORDS.search(t):
+    pin = re.search(r"[(\[]\s*(환경|안전)\s*[)\]]", t)
+    if pin and BOTH_WORDS.search(t):
+        env, safe = pin.group(1) == "환경", pin.group(1) == "안전"   # '환경안전관리(환경)' → 환경만
+    elif BOTH_WORDS.search(t):
         env = safe = True
     elif not env and not safe and EHS_ANY.search(t):
         env, safe = bool(ENV_WORK.search(ev)), bool(SAFE_WORK.search(ev))
@@ -58,13 +63,25 @@ def split_fields(r, sec):
             env = safe = True   # 'EHS 담당' 처럼 원문에도 단서가 없으면 두 탭에 다 둔다
     elif not env and not safe:
         env, safe = "환경" in sec, "안전" in sec   # 규칙이 판단할 말이 없으면 원래 판정(아래 제외는 적용)
-    if NOT_ENV.search(t):
+    if NOT_ENV.search(t) or (OPS_WORK.search(t + " " + ev) and not LAW_WORK.search(t)):
         env = False
-    if (NOT_SAFE.search(t) and not CERT_OK.search(t)) or CONSTRUCTION.search(co):
+    if NOT_SAFE.search(re.sub("인증", " ", t) if CERT_OK.search(t) else t) or CONSTRUCTION.search(co):   # 경영시스템 인증이면 '인증' 낱말만 무시, 다른 제외 사유는 그대로
         safe = False
     if CONSTRUCTION.search(co) and not env:
         return []
-    return [x for x, ok in (("환경", env), ("안전", safe)) if ok and (x in sec or (named and sec))]
+    return [x for x, ok in (("환경", env), ("안전", safe)) if ok and x in sec]   # 원래 분야 판정(설정 profiles 의 제외 규칙) 안에서만 — 2026-12-26 Codex: 덮어쓰면 분야별 제외를 우회함
+
+
+def _official_api():
+    """수집처목록.json 의 그룹 공식 채용 API 이름들 (adapter 가 aggregators: 가 아닌 api)"""
+    try:
+        L = json.loads((ROOT / "수집처목록.json").read_text(encoding="utf-8"))
+        return {x["name"] for x in L if x.get("type") == "api" and not str(x.get("adapter", "")).startswith("aggregators:")}
+    except Exception:
+        return set()
+
+
+OFFICIAL_API = _official_api()
 
 
 def off_target(r):
@@ -76,7 +93,7 @@ def off_target(r):
         return True
     # 그룹 공식 채용 사이트(API)에 올라온 공고는 원문이 안 읽혀 '의심'이 붙어도 제목에 분야가 분명하면 살린다
     # (2026-12-26 대기업 백테스트: 한화오션 '…제조총괄, 안전총괄 경력사원 채용'이 빠졌음. 자소설닷컴 같은 모음 API 는 해당 없음)
-    official = re.search(r"\(API", r.get("source") or "") and not re.search(r"자소설|사람인|잡코리아", r.get("source") or "")
+    official = (r.get("source") or "") in OFFICIAL_API and not (r.get("duty_evidence") or "").strip()
     if official and (SAFE_WORK.search(r.get("title") or "") or ENV_WORK.search(r.get("title") or "")):
         return False
     if r.get("duty") == "의심" and (r.get("rel_score") or 0) < 0.3:
@@ -195,6 +212,9 @@ def short(v, n=40):
 jr_date = lambda v: bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", v or ""))
 
 
+JOB_WORDS = {"담당", "관리", "안전", "환경", "보건", "공정", "총괄", "운영", "기술", "품질", "설비", "전담"}   # '환경관리 담당 매니저' 같은 직책형 제목
+
+
 def drop_reason(r, st):
     """화면에서 빼는 까닭(상태·마감 제외). (까닭, 분야) — 까닭이 None 이면 남는다. 백테스트(도구/backtest_big.py)와 같은 규칙을 쓰려고 뺌 (2026-12-26)"""
     if any(x and x in (r.get("company") or "") + (r.get("company_full") or "") for x in st.get("exclude_companies", [])):
@@ -207,7 +227,8 @@ def drop_reason(r, st):
     if r.get("source") != "클라우드 알림" and not re.search(r"\(API|그리팅|recruiter", r.get("source") or "")                 and jr.not_a_posting({"title": r["title"], "block": r.get("snippet") or "", "href": r.get("link") or ""}, {"type": "company", "url": r.get("link") or ""}):
         return "공고 아님(포털 문구)", None
     # 원문 확인으로 고용 형태가 계약직·파견직·기간제·촉탁으로 나온 공고 (사용자 2026-10-09 "계약직은 빼자"; '정규직·계약직' 혼합은 남김)
-    if re.search(r"계약|파견|기간제|촉탁", r.get("emp_type") or "") and "정규" not in (r.get("emp_type") or ""):
+    emp = r.get("emp_type") or ""
+    if re.search(r"계약|파견|기간제|촉탁", emp) and "정규" not in emp:   # '계약직(정규직 전환 가능)'은 남김 — 뺄지 사용자 확인 대기(2026-12-26)
         return "계약직", None
     # 원문(직무 근거 문장)에 고용형태 계약직이 적힌 공고 — emp_type 칸이 비어 있어도 (2026-10-12 엠지토탈서비스 '계약직 (근무기간 12개월')
     if re.search(r"고용\s*형태\s*:?\s*(?:계약|파견|기간제|촉탁)", r.get("duty_evidence") or ""):
@@ -215,12 +236,16 @@ def drop_reason(r, st):
     # 건설사 공고인데 원문이 건설 현장 안전관리(PJT·현장)인 것 — 제목엔 '현장'이 없어 규칙을 통과 (2026-10-12 KCC건설 상시 채용)
     if "건설현장" in (r.get("duty_flag") or "") and re.search(st["profiles"]["안전"].get("construction", "^$"), r.get("company") or ""):
         return "건설현장", None
+    # 회사 이름으로 건설사인지 몰라도 원문이 건설 현장이면 뺀다 (2026-12-26 Codex: 엔지니어링 회사의 플랜트 신축 현장)
+    if "건설현장" in (r.get("duty_flag") or "") and re.search(r"신축|공사\s*현장|건설\s*현장|PJT|플랜트\s*건설", r.get("duty_evidence") or ""):
+        return "건설현장", None
     # 경력 하한(settings.max_min_years) — 수집 때는 목록 카드로 거르고, 원문 확인으로 경력 값이 나중에 채워진 공고는 여기서 다시 거른다
     # (2026-10-12: '10년 ↑'·'12~16년' 공고 10건이 진행 중 목록에 남아 있었음)
     if (jr.parse_exp(r.get("exp") or "")[1] or 0) > int(st.get("max_min_years", 7)):
         return "경력 하한 초과", None
     # 채용 포털 홍보 문구('금호석유화학 환경 오소영 대리' 같은 직원 소개)가 공고로 들어온 것 — 2026-10-09 실례
-    if re.search(r"(?:대리|과장|차장|부장|사원|책임|매니저|프로|님)\s*$", r["title"]) and not re.search(r"채용|모집|공고|경력|신입|인턴|선임", r["title"]):
+    who = re.search(r"(?<![가-힣])([가-힣]{2,4})\s+(?:대리|과장|차장|부장|사원|책임|매니저|프로|님)\s*$", r["title"])
+    if who and who.group(1) not in JOB_WORDS and not re.search(r"채용|모집|공고|경력|신입|인턴|선임", r["title"]):   # 2026-12-26: 'PSM 책임'·'Compliance 매니저' 같은 직책형 공고는 남김
         return "직원 소개 문구", None
     sec = split_fields(r, R.sections({"title": r["title"], "company": r["company"]}, st, r.get("size_rank")))
     if not sec:
@@ -280,6 +305,15 @@ def main(out=ROOT / "웹페이지" / "data" / "jobs.json"):
             "new": run[1] if run else 0, "open": run[2] if run else 0,
             "sourcesOk": run[3] if run else 0, "sourcesTotal": run[4] if run else 0,
             "counts": {s: sum(s in j["sec"] and j["status"] == "open" for j in jobs) for s in ("환경", "안전")}}
+    # 최근 90일 안에 마감된 공고의 최소 정보 — 사이트가 '내 지원 현황'의 옛 기록(보관본 없이 표시만 남은 것)을 되살릴 때 쓴다 (2026-12-26)
+    shown = {j["id"] for j in jobs} | {a for j in jobs for a in j.get("aliases", [])}
+    a_cut = (t - dt.timedelta(days=60)).isoformat()
+    meta["archive"] = []
+    for r in con.execute("SELECT * FROM jobs WHERE (status!='open' OR (deadline GLOB '????-??-??' AND deadline<?)) AND last_seen>=?", (t.isoformat(), a_cut)):
+        r = dict(r)
+        if r["id"] in shown or drop_reason(r, st)[0]:   # 화면에 올렸을 만한 환경·안전 공고만 (예전 잡음 행 제외)
+            continue
+        meta["archive"].append({"id": r["id"], "company": r["company"], "title": r["title"], "link": r.get("link") or "", "deadline": r.get("deadline") or "", "track": r.get("track") or "경력"})
     data = {"meta": meta, "jobs": jobs}
     from notify_telegram import annotate  # 텔레그램 추천과 같은 기준·순서로 rec 순번 (보낸 날짜 tg 는 알림 단계에서)
     sent_at = {}
