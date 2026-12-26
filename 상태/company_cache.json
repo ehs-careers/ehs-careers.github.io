@@ -11620,5 +11620,16 @@
 "salary_max": 9650,
 "salary_reliability": "높음",
 "fetched": "2026-12-26"
+},
+"미래보건환경연구소": {
+"csn": "cEc5NllnWERDVk13ckdDZ0ZvSGtNQT09",
+"form": "중소기업, 주식회사",
+"employees": 34,
+"salary_year": 2025,
+"avg_salary": 5554,
+"salary_min": 3543,
+"salary_max": 6378,
+"salary_reliability": "보통",
+"fetched": "2026-12-26"
 }
 }
