@@ -320,11 +320,26 @@ OFF_CASES = [  # 2026-12-26 실제 목록: (제목, duty, rel_score, duty_flag, 
 ]
 
 
+SPLIT_CASES = [  # 2026-12-26 환경/안전 나누기 (제목, 원문 근거, 원래 분야, 기대)
+    ("SHE_대기환경관리(금산)", "", ["환경", "안전"], ["환경"]),
+    ("천안공장 안전관리자(경력) 채용", "", ["환경", "안전"], ["안전"]),
+    ("공장 안전/환경담당 경력직 모집 (경기 수원)", "", ["환경", "안전"], ["환경", "안전"]),
+    ("EHS 직무 경력직 채용", "담당업무: 위험성평가, 산업안전보건법 대응", ["환경", "안전"], ["안전"]),
+    ("EHS 직무 경력직 채용", "", ["환경", "안전"], ["환경", "안전"]),            # 단서 없으면 둘 다
+    ("이수페타시스 환경, 소방안전 경력직 채용(6공장)", "", ["환경", "안전"], ["환경"]),
+    ("Construction EHS Engineer", "", ["환경", "안전"], []),                     # 건설안전
+    ("안전하고 편안한 치료 환경을 책임지는 보안대원을 모집합니다.", "", ["환경", "안전"], []),
+    ("반도체 영역 중심 제조 MIS/SHE 영역 DT 프로 전문가 영입", "", ["환경", "안전"], []),
+    ("아워홈 안전환경실 식재안전 담당자 채용", "", ["환경", "안전"], []),
+]
+
+
 def check_tiers():
     sys.path.insert(0, str(ROOT / "도구"))
     import export_site as ex
     mids = ("OO화학",)
-    bad = [f"직무 거르기: {t}" for t, du, sc, fl, want in OFF_CASES if ex.off_target({"title": t, "duty": du, "rel_score": sc, "duty_flag": fl}) != want]
+    bad = [f"분야 나누기: {t} → {ex.split_fields({'title': t, 'duty_evidence': ev}, sec)}" for t, ev, sec, want in SPLIT_CASES if ex.split_fields({"title": t, "duty_evidence": ev}, sec) != want]
+    bad += [f"직무 거르기: {t}" for t, du, sc, fl, want in OFF_CASES if ex.off_target({"title": t, "duty": du, "rel_score": sc, "duty_flag": fl}) != want]
     return bad + [f"등급 {r['company']} → {ex.co_tier(r, s, {}, mids)[0]} (기대 {w})" for r, s, w in TIER_CASES if ex.co_tier(r, s, {}, mids)[0] != w]
 
 

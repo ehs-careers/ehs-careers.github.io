@@ -21,6 +21,50 @@ KEEP_CLOSED_DAYS = 0  # 2026-12-26 사용자 "마감된 거는 다 지워": 사�
 OFF_TARGET = re.compile(r"[234]\s*교대|교대\s*직|인턴|고졸|운영\s*기술자|측정\s*(?:기술|인력)|자재\s*관리|Compliance\s*Engineer|제품\S*\s*인증", re.I)
 
 
+# ---- 환경 / 안전 나누기 (2026-12-26 사용자: "명확하게 나눠줘. 건설안전 빼고. 환경은 화관법·통합법·대기법·수질법 같은 실제 업무,
+#      안전은 산업안전·PSM·공정안전 등 엔지니어·사무직이 할 만한 것만") — 백업/20261226_162659/ 이 바꾸기 전
+# 제목에 이 말이 있으면 그 분야가 확실하다
+ENV_WORK = re.compile(r"화관법|화학\s*물질|유해\s*화학|화평법|K-?REACH|PRTR|통합\s*(?:환경|허가|관리|법)|환경\s*오염\s*시설|대기(?!업|\s*발령)|수질|폐수|하수|폐기물|토양|악취|"
+                      r"온실\s*가스|배출권|탄소\s*중립|비산\s*먼지|굴뚝|TMS|방지\s*시설|소음\s*진동|환경\s*(?:관리|인허가|영향|법규|규제|시설|담당|엔지니어|기술|기사|부문|팀|보전|보호|직|안전관리\s*\(환경)|"
+                      r"ESG\s*환경|환경\s*\(E\)|[(\[]\s*환경\s*[)\]]|Environment(?!al\s*Health\s*(?:&|and)\s*Safety)", re.I)
+SAFE_WORK = re.compile(r"산업\s*안전|안전\s*[·/&,]?\s*보건|산업\s*보건|보건\s*(?:관리|담당)|(?<![A-Za-z])PSM(?![A-Za-z])|공정\s*안전|위험성\s*평가|중대\s*재해|위험물|산업\s*위생|"
+                       r"안전\s*(?:관리|담당|기획|엔지니어|팀|직)|[(\[]\s*안전\s*[)\]]|Safety|(?<!환경)(?<!환경\s)안전(?:\s*\(|$)", re.I)
+# 제목만으로는 어느 쪽인지 모르는 말 — 원문(직무 근거·요약)에서 실제 업무를 찾는다. 원문에도 없으면 두 분야 모두
+EHS_ANY = re.compile(r"(?<![A-Za-z])(?:EHS|SHE|HSE|ESH|HSSE)Q?(?![A-Za-z])", re.I)
+BOTH_WORDS = re.compile(r"환경\s*[/&·.,]?\s*안전|안전\s*[/&·.,]?\s*환경")   # '환경안전팀'·'안전/환경담당' — 제목이 두 일을 다 말함
+# 건설안전·엔지니어/사무직이 아닌 안전 일: 회사가 건설사이거나 제목이 건설 현장·EPC·소방 단독·보안·재난·식품·제품 인증
+NOT_SAFE = re.compile(r"^(?!.*(?:산업|보건|PSM|공정\s*안전)).*소방|재난|정비\s*안전|항공\s*안전|보안\s*(?:대원|요원)|식재|식품\s*안전|제품\s*안전|Certification|인증|교통|소방\s*(?:안전)?\s*(?:관리자|직)(?!.*(?:산업|보건|환경))", re.I)
+NOT_ENV = re.compile(r"환경\s*위생|위생|미화|치료\s*환경|근무\s*환경", re.I)
+CONSTRUCTION_JOB = re.compile(r"건설\s*안전|현장\s*안전관리|EPC|Construction|공사\s*현장|건설\s*현장", re.I)   # 건설안전 일은 두 분야 다 뺌
+NOT_EITHER = re.compile(r"MIS|경영\s*정보|DT\s*(?:프로|전문가)|(?<![A-Za-z])MD(?![A-Za-z])|Contractor|식재|식품\s*안전", re.I)   # IT·상품기획(MD)·도급 계약
+CONSTRUCTION = re.compile(r"건설(?!기계)|토건|토목|건축|E&C|이앤씨|에코플랜트|엔지니어링")
+
+
+def split_fields(r, sec):
+    """기존 분야(sec)를 실제 업무로 다시 나눈다. 돌려준 목록이 비면 그 공고는 뺀다."""
+    t = r.get("title") or ""
+    ev = " ".join(filter(None, [r.get("duty_evidence"), r.get("snippet")]))
+    co = (r.get("company") or "") + " " + (r.get("company_full") or "")
+    if CONSTRUCTION_JOB.search(t) or NOT_EITHER.search(t):
+        return []
+    env, safe = bool(ENV_WORK.search(t)), bool(SAFE_WORK.search(t))
+    if BOTH_WORDS.search(t):
+        env = safe = True
+    elif not env and not safe and EHS_ANY.search(t):
+        env, safe = bool(ENV_WORK.search(ev)), bool(SAFE_WORK.search(ev))
+        if not env and not safe:
+            env = safe = True   # 'EHS 담당' 처럼 원문에도 단서가 없으면 두 탭에 다 둔다
+    elif not env and not safe:
+        env, safe = "환경" in sec, "안전" in sec   # 규칙이 판단할 말이 없으면 원래 판정(아래 제외는 적용)
+    if NOT_ENV.search(t):
+        env = False
+    if NOT_SAFE.search(t) or CONSTRUCTION.search(co):
+        safe = False
+    if CONSTRUCTION.search(co) and not env:
+        return []
+    return [x for x, ok in (("환경", env), ("안전", safe)) if ok and x in sec]
+
+
 def off_target(r):
     """기본 화면에서 뺄 공고인가. ① 제목이 다른 직무 ② 원문 직무 '의심' + 관련도 낮음(두 신호가 겹칠 때만 — 의심 하나만으론 잘못 붙은 게 섞임,
     롯데웰푸드 안전기획) ③ 원문 직무 '의심' + 시공(건설 현장 안전)"""
@@ -178,7 +222,7 @@ def main(out=ROOT / "웹페이지" / "data" / "jobs.json"):
         # 채용 포털 홍보 문구('금호석유화학 환경 오소영 대리' 같은 직원 소개)가 공고로 들어온 것 — 2026-10-09 실례
         if re.search(r"(?:대리|과장|차장|부장|사원|책임|매니저|프로|님)\s*$", r["title"]) and not re.search(r"채용|모집|공고|경력|신입|인턴|선임", r["title"]):
             continue
-        sec = R.sections({"title": r["title"], "company": r["company"]}, st, r.get("size_rank"))
+        sec = split_fields(r, R.sections({"title": r["title"], "company": r["company"]}, st, r.get("size_rank")))
         if not sec:  # 규칙이 바뀌어 어느 분야에도 안 맞는 옛 공고
             continue
         sc = r.get("rel_score") or 0
