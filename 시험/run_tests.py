@@ -282,20 +282,23 @@ SECTION_CASES = [
 TIER_CASES = [
     ({"company": "LG화학", "size_rank": 1}, "대기업", "대기업"),
     ({"company": "일진에너지", "size_rank": 4, "employees": 300, "avg_salary": 6463}, "중견", "중견·기타"),
-    ({"company": "케이씨", "size_rank": 4, "employees": 1200, "avg_salary": 5000}, "중견", "우량 중견"),
+    ({"company": "케이씨", "size_rank": 4, "employees": 1200, "avg_salary": 5000}, "중견", "중견·기타"),  # 2026-12-26: 사원수만 많고 연봉 5,500만 미만은 뺌
     ({"company": "OO화학", "size_rank": 4, "employees": 400, "avg_salary": 7500}, "중견", "우량 중견"),
     ({"company": "OO소재", "size_rank": 4, "employees": 17, "avg_salary": 8519}, "중견", "중견·기타"),  # 작은 회사 연봉 추정치만으로는 안 됨
-    ({"company": "OO화학", "size_rank": 4}, "중견", "우량 중견"),            # 회사 정보 미확인이라도 '중견 목록'(mid_companies) 회사는 일단 보임
+    ({"company": "OO화학", "size_rank": 4}, "중견", "중견·기타"),            # 2026-12-26: 회사 정보 미확인이면 '중견 목록' 회사라도 숨김
+    ({"company": "(주)유니에스", "size_rank": 4, "employees": 8592, "avg_salary": 3694}, "중견", "중견·기타"),  # 시설관리·아웃소싱
+    ({"company": "OO전자", "size_rank": 4, "employees": 2800, "avg_salary": 6100}, "중견", "우량 중견"),
     ({"company": "XX물산", "size_rank": 4}, "중견", "중견·기타"),            # 목록에 없고 정보도 없으면 숨김 (모음 검색으로 들어온 회사)
     ({"company": "(주)맨파워코리아", "title": "산업안전관리 (물류센터)", "size_rank": 4}, "중견", "중견·기타"),  # 파견·인력 회사
-    ({"company": "㈜피플케어코리아", "title": "EHS (안전관리 수석급) - 최고 대기업", "size_rank": 4}, "중견", "대기업"),  # 헤드헌팅인데 고객사가 대기업
+    ({"company": "㈜피플케어코리아", "title": "EHS (안전관리 수석급) - 최고 대기업", "size_rank": 4}, "중견", "중견·기타"),  # 2026-12-26: 헤드헌팅은 고객사가 대기업이라 해도 기본 숨김
     ({"company": "OO산업", "size_rank": 5}, "기타", "중견·기타"),
-    ({"company": "에이치알그룹 → 대기업 본사", "title": "EHS 과차장급", "size_rank": 6}, "헤드헌팅(고객사 비공개)", "대기업"),
+    ({"company": "에이치알그룹 → 대기업 본사", "title": "EHS 과차장급", "size_rank": 6}, "헤드헌팅(고객사 비공개)", "중견·기타"),
     ({"company": "엘림써치 → 용접재료 중견기업", "title": "환경안전팀장", "size_rank": 6}, "헤드헌팅(고객사 비공개)", "중견·기타"),
     # 2026-10-12 점검: 남의 공고를 대신 올리는 기관·아웃소싱, 매출 1000대(대기업 아님)
     ({"company": "중소벤처기업진흥공단", "title": "(주)코아텍시스템즈 안전,환경(ESH) 관리자 모집", "size_rank": 3}, "공기업", "중견·기타"),
     ({"company": "(주)사람인에이치에스", "title": "제조업 EHS팀 안전관리자 채용", "size_rank": 4}, "중견", "중견·기타"),
-    ({"company": "(주)경보제약", "size_rank": 4, "employees": 572, "avg_salary": 5000, "company_form": "1000대기업, 중견기업, 코스피"}, "중견", "우량 중견"),
+    ({"company": "(주)경보제약", "size_rank": 4, "employees": 572, "avg_salary": 5000, "company_form": "1000대기업, 중견기업, 코스피"}, "중견", "중견·기타"),  # 연봉 5,500만 미만
+    ({"company": "성신양회㈜", "size_rank": 4, "employees": 596, "company_form": "1000대기업, 중견기업"}, "중견", "우량 중견"),  # 연봉 미확인은 통과
 ]
 
 

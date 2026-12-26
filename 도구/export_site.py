@@ -18,7 +18,9 @@ sys.path.insert(0, str(ROOT / "도구"))
 
 KEEP_CLOSED_DAYS = 30  # 닫힌 공고도 30일은 남긴다('마감됨' 보기·내 지원 현황 유지)
 # 우량 중견 기준(사용자 지시 2026-10-08: "어중간한 중견은 빠지고 대기업 위주") — 사람인 기업정보(국민연금 사원수·평균연봉 추정)
-GOOD_MID = {"employees": 1000, "avg_salary": 7000, "salary_min_employees": 300}  # 작은 회사의 사람인 연봉 추정치는 부정확 → 연봉 기준은 300명↑만
+# 2026-12-26 사용자 "조금 더 대기업 위주로": 사원수만 많은 저임금 회사(시설관리·아웃소싱 — 유니에스 8,592명·3,694만, 삼구아이앤씨)와
+# 회사 정보를 못 읽은 회사는 빼고, 큰 회사도 평균연봉 5,500만↑일 때만. 되돌리기: 백업/20261226_160022/ 의 export_site.py
+GOOD_MID = {"employees": 1000, "avg_salary": 7000, "salary_min_employees": 300, "big_min_salary": 5500}  # 작은 회사의 사람인 연봉 추정치는 부정확 → 연봉 기준은 300명↑만
 NORM = lambda s: re.sub(r"\(주\)|㈜|주식회사|\(유\)|유한회사|\s|[()·.,（）\-]", "", s or "").lower()
 GROUP_SHOW = {"에스케이": "SK", "엘지": "LG", "지에스": "GS", "씨제이": "CJ", "케이티": "KT", "엘에스": "LS", "에이치디씨": "HDC", "디엘": "DL", "에쓰-오일": "S-OIL", "케이씨씨": "KCC", "엘엑스": "LX", "에이치엘": "HL", "에스케이디스커버리": "SK디스커버리"}
 
@@ -71,21 +73,19 @@ def co_tier(r, size, groups, mid_names=()):
             return "대기업", groups[NORM(n)]
     rank = r.get("size_rank") or 5
     if "헤드헌팅" in size or "→" in (r.get("company") or "") or AGENCY.search(r.get("company") or ""):
-        # 헤드헌팅: 고객사 설명으로 판단 ('대기업 본사', '일본계 대기업', '코스피상장사', '외국계 화학사' 는 보여 주고 '중견'·'비공개'는 숨김)
-        desc = (r.get("company") or "") + " " + (r.get("title") or "")
-        if re.search(r"대기업|대기업\s*계열|그룹|코스피|상장|글로벌|외국계|다국적", desc) and not re.search(r"중견|중소", desc):
-            return "대기업", ""
+        # 헤드헌팅·인력 회사: 고객사가 '대기업'이라는 말은 확인할 수 없다 → 기본 화면·텔레그램에서 뺀다 (2026-12-26 사용자 "대기업 위주",
+        # 그 전엔 '대기업 본사'·'코스피' 같은 설명이면 보여 줬는데 기본 화면 141건 중 16건이 이런 광고였음). '중견·기타도 보기'로는 보인다
         return "중견·기타", ""
     if rank <= 3 or "대기업" in size or re.search(r"공사|공단|공공기관", r.get("company") or ""):
         return "대기업", ""
     emp, sal = r.get("employees") or 0, r.get("avg_salary") or 0
-    # 매출 1000대 기업(사람인 '1000대기업')은 대기업은 아니지만 우량 중견으로 보여 준다(재현율 — 성신양회·케이씨·경보제약 등)
-    if emp >= GOOD_MID["employees"] or (sal >= GOOD_MID["avg_salary"] and emp >= GOOD_MID["salary_min_employees"]) \
-            or "1000대기업" in form_tokens(r.get("company_form")):
+    pay_ok = sal >= GOOD_MID["big_min_salary"]
+    if (sal >= GOOD_MID["avg_salary"] and emp >= GOOD_MID["salary_min_employees"]) or (emp >= GOOD_MID["employees"] and pay_ok):
         return "우량 중견", ""
-    # 회사 정보를 아직 못 읽은 회사: 직접 고른 '중견 목록'(settings.mid_companies)에 있는 회사만 일단 보여 준다(재현율)
-    if not emp and not sal and any(m and m in (r.get("company") or "") for m in mid_names):
+    # 매출 1000대 기업(사람인 '1000대기업'): 사원 300명↑이고 연봉이 낮지 않을 때만(연봉 미확인은 통과 — 성신양회 596명)
+    if "1000대기업" in form_tokens(r.get("company_form")) and emp >= GOOD_MID["salary_min_employees"] and (pay_ok or not sal):
         return "우량 중견", ""
+    # (2026-12-26 뺌) 회사 정보를 못 읽은 회사를 '중견 목록'만으로 보여 주던 규칙 — 정보가 채워지면 위 기준으로 다시 판단된다
     return "중견·기타", ""
 
 
