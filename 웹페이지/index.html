@@ -1270,9 +1270,9 @@ function rcDuty(j){let v=(j.duty_evidence||"").replace(/\s+/g," ").trim().replac
   if(v.length<15||/^(#|모집요강)/.test(v)||f(j.title).includes(f(v))||f(v).includes(f(j.title))||/채용|모집/.test(v))return"";return v.length<=90?v:v.slice(0,88).trimEnd()+"…"}
 function renderRec(P){
   const rows=S.all.filter(j=>j.rec&&active(j)&&matchQ(j)).sort((a,b)=>a.rec-b.rec);S.visible=rows.map(j=>j._id);
-  if(!rows.length){P.append(emptyBox("star","지금 추천할 공고가 없어요","환경 분야(또는 PSM·공정안전·화학물질) · 대기업·우량 중견 · 적합도 상 · 직무 확인 · 마감 전인 공고가 생기면 여기와 텔레그램에 같이 올라와요."));return}
+  if(!rows.length){P.append(emptyBox("star","지금 추천할 공고가 없어요","환경 분야(또는 PSM·공정안전·화학물질) · 대기업·우량 중견 · 충청권 이상(지방은 초대기업만) · 적합도 상 · 직무 확인 · 마감 전인 공고가 생기면 여기와 텔레그램에 같이 올라와요."));return}
   const box=el("div","rec");
-  const note=el("p","rec-note","추천 기준: 환경 분야(또는 PSM·공정안전·화학물질) · 대기업·우량 중견 · 적합도 상 · 직무 의심 아님 · 마감 전. 텔레그램은 이 중 새로 생긴 것을 하루 한 번 보내요.");
+  const note=el("p","rec-note","추천 기준: 환경 분야(또는 PSM·공정안전·화학물질) · 대기업·우량 중견 · 충청권 이상(그 아래 지방은 삼성·SK·현대차·LG·한화·롯데·포스코·HD현대·GS·S-OIL 같은 초대기업만) · 적합도 상 · 직무 의심 아님 · 마감 전. 지방 공고도 '목록'에는 다 있어요. 텔레그램은 이 중 새로 생긴 것을 하루 한 번 보내요.");
   box.append(note);
   rows.forEach(j=>{const c=el("article","rc"+(S.marks[j._id]==="패스"?" passed":"")+(S.sel===j._id?" sel":""));c.dataset.id=j._id;c.tabIndex=-1;
     const top=el("div","rc-top");const co=el("div","rc-co");co.append(el("b",null,rcName(j)),el("span",null,` (${rcKind(j)})`));top.append(co);

@@ -57,10 +57,38 @@ def days_left(j, t):
         return None
 
 
+# 사용자 결정(2026-12-26): 추천(사이트 첫 화면·텔레그램)은 충청권 이상(수도권·강원·충청)만, 그 아래 지방은 초대기업만.
+# 목록 탭에는 지역과 무관하게 다 남는다.
+SOUTH = re.compile(r"부산|대구|울산|광주|전북|전남|전라|경북|경남|경상|제주|여수|광양|순천|목포|군산|익산|전주|포항|구미|경주|창원|거제|통영|진주|김해|양산|사천|"
+                   r"Busan|Daegu|Ulsan|Gwangju|Yeosu|Gwangyang|Gunsan|Pohang|Gumi|Changwon|Geoje|Jeju", re.I)
+NORTH = re.compile(r"서울|경기|인천|강원|대전|세종|충북|충남|충청|천안|아산|청주|충주|당진|서산|평택|화성|용인|이천|수원|Seoul|Gyeonggi|Incheon|Cheonan|Asan|Pyeongtaek", re.I)
+# 초대기업: 공정위 대기업집단 1~10위(농협 제외) + S-OIL, 그리고 이름난 글로벌 화학·반도체 기업
+TOP_GROUP = {"삼성", "SK", "에스케이", "현대자동차", "현대차", "LG", "엘지", "한화", "롯데", "포스코", "HD현대", "GS", "지에스", "에쓰-오일", "S-OIL"}
+TOP_NAME = re.compile(r"삼성|^SK|에스케이|현대자동차|기아|^LG|엘지|한화|롯데|포스코|POSCO|HD현대|현대오일뱅크|GS칼텍스|S-?OIL|에쓰-?오일|"
+                      r"바스프|BASF|^다우(?:케미칼|코리아)?$|\bDow\b|ASML|머크|Merck|에어리퀴드|Air\s*Liquide|린데|Linde", re.I)
+
+
+def region(j):
+    """'north'(충청권 이상) · 'south'(그 아래 지방) · ''(모름). 근무지가 비면 제목에서 찾는다. 둘 다 걸리면 근무지 앞쪽 기준"""
+    loc = (j.get("location") or "").strip()
+    for text in (loc, j.get("title") or ""):
+        s, n = SOUTH.search(text), NORTH.search(text)
+        if s or n:
+            if s and n:
+                return "north" if n.start() < s.start() else "south"
+            return "south" if s else "north"
+    return ""
+
+
+def top_company(j):
+    return (j.get("group") or "") in TOP_GROUP or bool(j.get("co_tier") == "대기업" and TOP_NAME.search(j.get("company") or ""))
+
+
 def good(j, t):
     n = days_left(j, t)
     return (j["status"] == "open" and ("환경" in j["sec"] or PROCESS.search(j["title"])) and j["co_tier"] in ("대기업", "우량 중견")
-            and j["fit"] == "상" and j["duty"] != "의심" and (n is None or n >= 0))
+            and j["fit"] == "상" and j["duty"] != "의심" and (n is None or n >= 0)
+            and (region(j) != "south" or top_company(j)))
 
 
 def order(j, t):

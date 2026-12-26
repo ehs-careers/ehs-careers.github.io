@@ -487,6 +487,27 @@ def check_contract():
     return bad
 
 
+# 사용자 결정(2026-12-26): 추천은 충청권 이상, 지방은 초대기업만 — (근무지, 제목, 회사, 그룹, 추천에 남아야 하나)
+REGION_CASES = [("서울특별시 마포구", "안전보건 관리자", "세아제강", "세아", True), ("세종특별자치시", "환경안전 경력", "LS전선", "LS", True),
+    ("충남 당진시", "환경안전실 담당자", "엔씨케이(주)", "", True), ("", "충주공장 환경안전팀", "현대성우", "", True),
+    ("울산 남구", "안전환경 관리 담당", "태광산업", "태광", False), ("경남 진주시", "공정(환경) 채용", "리뉴어스(주)", "", False),
+    ("", "Gunsan 공장 환경 담당", "OO케미칼", "", False), ("울산 남구", "환경 담당", "SK에너지", "SK", True),
+    ("경북 포항시", "환경기술직", "(주)포스코와이드", "포스코", True), ("전남 여수시", "안전환경", "다우", "", True),
+    ("전남 여수시", "안전환경", "다우기술", "", False), ("", "환경관리 경력사원", "신세계푸드", "신세계", True)]
+
+
+def check_region():
+    import datetime as dt
+    sys.path.insert(0, str(ROOT / "도구"))
+    import notify_telegram as N
+    bad = []
+    for loc, ti, co, grp, want in REGION_CASES:
+        j = {"status": "open", "sec": ["환경"], "title": ti, "co_tier": "대기업", "fit": "상", "duty": "확인", "deadline": "", "location": loc, "company": co, "group": grp}
+        if N.good(j, dt.date(2026, 12, 26)) != want:
+            bad.append(f"추천 지역 {loc or '(근무지 없음)'} {co} {ti} → {'추천' if not want else '빠짐'} (기대 {'추천' if want else '빠짐'})")
+    return bad
+
+
 def check_pipe():
     bad = []
     for co, ti, over, want in PIPE_CASES:
@@ -613,7 +634,7 @@ def check_notify():
 
 
 def main():
-    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall() + check_pipe() + check_contract()
+    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall() + check_pipe() + check_contract() + check_region()
     for b in bad_co: print("  ✗ 회사명 판정:", b)
     tmp = Path(tempfile.mkdtemp(prefix="jobradar_test_"))
     src = [
