@@ -566,9 +566,11 @@ input[type=search]::-webkit-search-cancel-button{display:none} /* 직접 만든 
 .tabs button.on{background:transparent;box-shadow:none;font-weight:600;color:var(--text);border-bottom-color:var(--accent)}
 .tabs button .cnt{font-weight:600}
 /* 색감 고르기는 접어 둔다: '색감' 글자에 마우스를 올리면 펼침 */
-.pal{background:transparent;padding:4px 6px;color:var(--muted)}
-.pal button{display:none}
-.pal:hover button,.pal:focus-within button{display:block}
+.pal{background:transparent;padding:0;gap:2px;color:var(--muted)}
+.pal button{display:inline-block;width:auto;height:auto;border-radius:4px;padding:3px 8px;background:transparent;font-size:12px;font-weight:500;color:var(--muted)}
+.pal button:hover{color:var(--text)}
+.pal button.on{color:var(--text);font-weight:600;box-shadow:none;background:var(--soft)}
+.pal .pic-tg{display:none}
 /* 제목·검색·필터 */
 .hero:not(.pic){padding:20px 0 12px}
 .hero h1{font-size:20px;font-weight:700;letter-spacing:-.025em;line-height:28px}
@@ -616,7 +618,8 @@ a.rc-ti[href]::after{content:" ↗";color:var(--muted);font-weight:400}
 .rc-st.on{background:var(--accent-soft);border-color:var(--accent-soft-2);color:var(--accent-text);font-weight:600}
 @media (max-width:640px){.tb-in{padding:0 16px}.page{padding:16px 16px 56px}.rc{padding:14px 16px}.rc-dl{grid-template-columns:48px 1fr}}
 </style>
-<script>try{var p=localStorage.getItem("ui_theme");if(p)document.documentElement.setAttribute("data-palette",p)}catch(e){}</script>
+<script>/* 2026-12-26 사용자 "색이 쨍하다, 담백하지 않다": 알록달록 색감(라벤더·벚꽃 등)은 없애고 자동·밝게·어둡게만. 옛 선택값은 지운다 */
+try{localStorage.removeItem("ui_theme");var m=localStorage.getItem("jr-mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-theme",m)}catch(e){}</script>
 
 <header class="topbar">
   <div class="tb-in">
@@ -1255,7 +1258,7 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Delete"&&j&&canSave()&&!S.trash[j._id]){if(S.open)closeDrawer();toTrash(j._id)}
 });
 // 색감 고르기
-const PALS=[["","차분 (기본)","linear-gradient(135deg,#ffffff,#c9dbe8)"],["lagoon","청량 라군","linear-gradient(135deg,#bfe7ff,#bdf4e6)"],["pastel","하늘 파스텔","linear-gradient(135deg,#dceaf8,#f6dbe3)"],["sakura","벚꽃","linear-gradient(135deg,#fbd3e2,#eedcf6)"],
+const PALS0=[["","차분 (기본)","linear-gradient(135deg,#ffffff,#c9dbe8)"],["lagoon","청량 라군","linear-gradient(135deg,#bfe7ff,#bdf4e6)"],["pastel","하늘 파스텔","linear-gradient(135deg,#dceaf8,#f6dbe3)"],["sakura","벚꽃","linear-gradient(135deg,#fbd3e2,#eedcf6)"],
   ["lavender","라벤더","linear-gradient(135deg,#e2d6f7,#d9e5fa)"],["spring","봄볕","linear-gradient(135deg,#ffe9a8,#ddf2c4)"],["forest","숲","linear-gradient(135deg,#cfe8d1,#eef6dc)"],
   ["sunset","노을","linear-gradient(135deg,#fdd9c2,#f9d6dc)"],["slate","차분한 회색","linear-gradient(135deg,#dfe4ea,#f1f3f6)"],["night","밤 (어둡게)","linear-gradient(135deg,#132c3c,#12312d)"]];
 let pic=true;try{pic=localStorage.getItem("jr-pic")!=="off"}catch(e){}
@@ -1266,9 +1269,10 @@ let picOk=false;function loadPic(){let d=null;try{d=localStorage.getItem("jr-pic
   picOk=!!d;if(d)document.documentElement.style.setProperty("--pic",`url("${d}")`);else document.documentElement.style.removeProperty("--pic")}
 loadPic();
 function applyPic(){document.querySelector(".hero").classList.toggle("pic",pic&&picOk)}
-function renderPal(){const cur=document.documentElement.getAttribute("data-palette")||"";const p=$("pal");p.replaceChildren(el("span",null,"색감"));
-  PALS.forEach(([k,n,g])=>{const b=el("button",cur===k?"on":"");b.type="button";b.title=n;b.setAttribute("aria-label",n);b.setAttribute("aria-pressed",cur===k);b.style.setProperty("--dot",g);
-    b.onclick=()=>{if(k)document.documentElement.setAttribute("data-palette",k);else document.documentElement.removeAttribute("data-palette");try{if(k)localStorage.setItem("ui_theme",k);else localStorage.removeItem("ui_theme")}catch(e){}renderPal();toast("색감: "+n)};p.append(b)});
+const PALS=[["","자동"],["light","밝게"],["dark","어둡게"]]; // 화면 밝기만 고른다(옛 색감 목록은 PALS0 에 남김, 쓰지 않음)
+function renderPal(){const R=document.documentElement;R.removeAttribute("data-palette");const cur=R.getAttribute("data-theme")||"";const p=$("pal");p.replaceChildren();
+  PALS.forEach(([k,n])=>{const b=el("button",cur===k?"on":"",n);b.type="button";b.setAttribute("aria-pressed",cur===k);
+    b.onclick=()=>{if(k)R.setAttribute("data-theme",k);else R.removeAttribute("data-theme");try{if(k)localStorage.setItem("jr-mode",k);else localStorage.removeItem("jr-mode")}catch(e){}renderPal()};p.append(b)});
   const t=el("button","pic-tg","그림");t.type="button";t.title="머리 띠 그림 켜기/끄기";t.setAttribute("aria-pressed",pic);
   t.onclick=()=>{pic=!pic;try{localStorage.setItem("jr-pic",pic?"on":"off")}catch(e){}applyPic();renderPal()};if(picOk)p.append(t);applyPic()}
 renderPal();render();
