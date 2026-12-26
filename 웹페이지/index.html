@@ -689,10 +689,30 @@ a.rc-ti[href]::after{content:" ↗";color:var(--muted);font-weight:400}
 .jc-duty b{flex:none;font-size:12.5px;font-weight:800;color:var(--accent-text);background:var(--accent-soft);border-radius:5px;padding:1px 7px}
 .jc-duty .guess{font-size:12px;color:var(--muted)}
 .jc-info{font-size:13.5px;color:var(--text-2)}
-:root[data-theme="light"]:not([data-tone]){--accent:#2f7f86;--accent-text:#2a6f75;--accent-soft:#e2f1f1;--accent-soft-2:#c3e1e2;--btn-bg:#2f7f86;--btn-bg-hover:#286c72}
-:root[data-theme="light"]:not([data-tone]) .seg button.on,:root[data-theme="light"]:not([data-tone]) .rc-st.on{background:#2f7f86;border-color:#2f7f86;color:#fff}
-:root[data-theme="light"]:not([data-tone]) .brand .bx{background:#2f7f86;color:#fff}
-:root[data-theme="light"]:not([data-tone]) .bar>*{background:#2f7f86}
+:root[data-theme="light"]:not([data-tone]){--accent:#2f7f86;--accent-text:#2a6f75;--accent-soft:#e2f1f1;--accent-soft-2:#c3e1e2;--pastel:#d5ecec;--deep:#2a6f75;--btn-bg:#d5ecec;--btn-bg-hover:#c3e1e2;--btn-fg:#2a6f75}
+:root[data-theme="light"]:not([data-tone]) .bar>*{background:#7fb9bd}
+/* 2026-12-26 다섯째 손질: 사용자 "색깔 좀만 더 연하게" — 진한 색 바탕+흰 글자 대신 옅은 파스텔 바탕+진한 같은 계열 글자, 바탕도 한 단계 더 옅게 */
+:root[data-tone="sky"]{--bg:#f7fbfe;--head-bg:#f7fbfe;--detail-bg:#f7fbfe;--tint1:#e4f1fc;--tint2:#f1f7fd;--pastel:#d6e9fa;--deep:#2b6aa3;--accent-text:#2b6aa3}
+:root[data-tone="sakura"]{--bg:#fefafb;--head-bg:#fefafb;--detail-bg:#fefafb;--tint1:#fbeaf0;--tint2:#fdf4f7;--pastel:#f9dde7;--deep:#a4456b;--accent-text:#a4456b}
+:root[data-tone="lavender"]{--bg:#fbfafe;--head-bg:#fbfafe;--detail-bg:#fbfafe;--tint1:#eeeafb;--tint2:#f6f4fd;--pastel:#e5dff8;--deep:#5c48a3;--accent-text:#5c48a3}
+:root[data-tone="emerald"]{--bg:#f7fcfa;--head-bg:#f7fcfa;--detail-bg:#f7fcfa;--tint1:#e2f5ee;--tint2:#f0faf6;--pastel:#d3f0e5;--deep:#1c7461;--accent-text:#1c7461}
+:root[data-tone]{--btn-bg:var(--pastel);--btn-bg-hover:var(--accent-soft-2);--btn-fg:var(--deep)}
+:root[data-tone] .seg button.on,:root[data-tone] .rc-st.on,:root[data-theme="light"]:not([data-tone]) .seg button.on,:root[data-theme="light"]:not([data-tone]) .rc-st.on{background:var(--pastel);border-color:var(--pastel);color:var(--deep);font-weight:700}
+:root[data-tone] .brand .bx,:root[data-theme="light"]:not([data-tone]) .brand .bx{background:var(--pastel);color:var(--deep)}
+.primary{text-shadow:none}
+.listbar2{display:flex;align-items:center;gap:8px;margin:-4px 0 10px;flex-wrap:wrap}
+.listbar2 .sp{flex:1}
+.fz-seg .fz0{font-size:12px}.fz-seg .fz1{font-size:14px}.fz-seg .fz2{font-size:17px}
+.rows{zoom:var(--fz,1)}
+.rows.fold .jc{padding:9px 10px}
+.rows.fold .jc-duty,.rows.fold .jc-info,.rows.fold .jc-main>.tags,.rows.fold .roles,.rows.fold .qk{display:none}
+.rows.fold .jc .jc-ti{font-size:16px;white-space:nowrap}
+.jc-side .ob{font-size:13px;padding:2px 4px}
+.jc-morew{margin-top:8px;padding:12px 14px;border-radius:8px;background:var(--soft);border:1px solid var(--line);cursor:default}
+.jc-more{display:grid;grid-template-columns:76px 1fr;gap:6px 12px;margin:0;font-size:14.5px;line-height:1.5}
+.jc-more dt{color:var(--muted);font-weight:700;font-size:13px;padding-top:1px}
+.jc-more dd{margin:0;color:var(--text)}
+.jc-more-act{display:flex;gap:12px;align-items:center;margin-top:10px}
 .pal .sw{width:16px;height:16px;padding:0;border-radius:50%;border:1px solid #0002;background:var(--c)}
 .pal .sw.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--text)}
 </style>
@@ -775,8 +795,9 @@ const PROF0=(()=>{const q=new URLSearchParams(location.search).get("p")||decodeU
 const S={prof:PROF0,all:[],jobs:[],meta:null,marks:{},checks:{},stage:{},memo:{},seen:{},trash:{},gone:{},raw:{},
   tab:"list",view:"open",track:"all",size:"all",q:"",sort:"size",hidePass:false,memoOnly:false,dutyOnly:false,payUp:false,moreF:false,calBasis:"deadline",calMonth:null,calPick:null,
   db:null,uid:null,preview:false,ready:false,loaded:false,sel:null,open:null,visible:[],app:{},appUnsub:null,appFor:null,confirmEmpty:false};
-try{const v=JSON.parse(localStorage.getItem("jr-ui3")||"{}");Object.assign(S,{tab:v.tab||S.tab,view:v.view||S.view,track:v.track||S.track,size:v.size||S.size,sort:v.sort||S.sort,hidePass:!!v.hidePass,showAll:!!v.showAll,calBasis:v.calBasis||S.calBasis})}catch(e){}
-const saveUI=()=>{try{localStorage.setItem("jr-ui3",JSON.stringify({tab:S.tab,view:S.view,track:S.track,size:S.size,sort:S.sort,hidePass:S.hidePass,showAll:S.showAll,calBasis:S.calBasis}))}catch(e){}};
+try{const v=JSON.parse(localStorage.getItem("jr-ui3")||"{}");Object.assign(S,{tab:v.tab||S.tab,view:v.view||S.view,track:v.track||S.track,size:v.size||S.size,sort:v.sort||S.sort,hidePass:!!v.hidePass,showAll:!!v.showAll,calBasis:v.calBasis||S.calBasis,fold:v.fold==="fold"||v.fold==="open"?v.fold:"",fz:[0.9,1,1.15].includes(v.fz)?v.fz:1})}catch(e){}
+S.opened=S.opened||{}; // 카드별 펼침(이번 방문 동안만)
+const saveUI=()=>{try{localStorage.setItem("jr-ui3",JSON.stringify({tab:S.tab,view:S.view,track:S.track,size:S.size,sort:S.sort,hidePass:S.hidePass,showAll:S.showAll,calBasis:S.calBasis,fold:S.fold,fz:S.fz}))}catch(e){}};
 const STAGES=["서류합격","면접","최종합격","불합격"];
 const canSave=()=>S.preview||(S.db&&S.uid&&S.ready);
 const $=id=>document.getElementById(id);
@@ -926,10 +947,22 @@ function rowCard(j,opt={}){
       const db=el("button","danger","완전히 지우기");db.type="button";db.onclick=e=>{e.stopPropagation();purge([j._id])};qk.append(rb,db)}
     else if(canSave()){["관심","지원","패스"].forEach(k=>{const bt=el("button",null,k);bt.type="button";bt.setAttribute("aria-pressed",S.marks[j._id]===k&&!S.stage[j._id]);bt.onclick=e=>{e.stopPropagation();setStage(j._id,k,true)};qk.append(bt)});
       const tb=el("button","iconbtn del");tb.type="button";tb.title="휴지통으로";tb.setAttribute("aria-label","휴지통으로");tb.append(svg("trash"));tb.onclick=e=>{e.stopPropagation();toTrash(j._id)};qk.append(tb)}
-    sd.append(qk);c.append(sd)}
+    sd.append(qk);c.append(sd);
+    if(!opt.trash){const isOpen=S.fold==="open"||!!S.opened[j._id];const ob=el("button","textbtn ob",isOpen?"접기 ▴":"펼치기 ▾");ob.type="button";ob.setAttribute("aria-expanded",isOpen);
+      ob.onclick=e=>{e.stopPropagation();if(S.fold==="open"){S.fold="";S.opened={};Object.assign(S.opened,Object.fromEntries(S.visible.map(x=>[x,true])));delete S.opened[j._id];saveUI()}else if(S.opened[j._id])delete S.opened[j._id];else S.opened[j._id]=true;render()};sd.append(ob);
+      if(isOpen)m.append(cardMore(j))}}
   c.onclick=()=>openDrawer(j._id);c.onkeydown=e=>{if(e.key==="Enter"&&e.target===c){e.preventDefault();openDrawer(j._id)}};
   return c;
 }
+// 펼친 카드: 상세 창을 열지 않고 핵심을 바로
+function cardMore(j){const d=el("dl","jc-more");const add=(k,v)=>{if(!v)return;d.append(el("dt",null,k),el("dd",null,v))};
+  const du=jobDuty(j);add("업무",du.text?(du.text+(du.guess?" (제목 기준)":"")):"");
+  add("자격",[j.exp&&j.exp!=="확인 불가"?j.exp:"",rcEdu(j.edu),rcEmp(j.emp_type)].filter(Boolean).join(" · "));
+  add("근무지",j.location&&j.location!=="확인 불가"?j.location:"");add("마감",rcDue(j));
+  add("기업",[j.company_full&&j.company_full!==j.company?j.company_full:"",j.group?j.group+" 그룹":"",j.co_tier||"",j.avg_salary?`평균연봉 ${j.avg_salary.toLocaleString()}만(추정)`:"",j.employees?`사원 ${j.employees.toLocaleString()}명`:""].filter(Boolean).join(" · "));
+  add("확인",j.verify||"");add("추천 이유",j.reason||"");
+  const act=el("div","jc-more-act");const mo=el("button","outline","상세 창 열기");mo.type="button";mo.onclick=e=>{e.stopPropagation();openDrawer(j._id)};act.append(mo,linkEl(j));
+  const w=el("div","jc-morew");w.append(d,act);w.onclick=e=>e.stopPropagation();return w}
 // '각 부문별 상시채용(보건관리)' vs 대표 '…(안전관리)' → '보건관리' 처럼 다른 부분만
 function roleName(t,base){t=t||"";let i=0;while(i<t.length&&i<base.length&&t[i]===base[i])i++;let s=t.slice(i).replace(/^[\s|_\-:(·]+|[\s)]+$/g,"");return (s.length>=2?s:t).slice(0,40)}
 function emptyBox(icon,h,p){const e=el("div","empty");e.append(svg(icon),el("h3",null,h),el("p",null,p));return e}
@@ -951,9 +984,13 @@ function renderList(P){
   if(midN){const b=el("button","textbtn","보기");b.type="button";b.title="설정: 나머지 공고도 보기";b.onclick=()=>{S.showAll=true;saveUI();render()};lb.append(b)}
   const sel=document.createElement("select");sel.id="sort";sel.setAttribute("aria-label","정렬");
   [["size","규모순"],["dl","마감 임박순"],["posted","최근 접수 시작순"],["fit","적합도순"],["co","회사 이름순"]].forEach(([k,n])=>{const o=el("option",null,n);o.value=k;o.selected=S.sort===k;sel.append(o)});
-  sel.onchange=()=>{S.sort=sel.value;saveUI();render()};lb.append(sel);s.append(lb);
+  sel.onchange=()=>{S.sort=sel.value;saveUI();render()};
+  // 2026-12-26 사용자 "늘리고 펼치기 기능": 접어 보기(한 줄)·기본·모두 펼치기 + 글씨 작게/보통/크게. 카드마다 '펼치기'도 있음
+  const fs=el("div","seg fold-seg");[["fold","접어 보기"],["","기본"],["open","모두 펼치기"]].forEach(([k,n])=>{const b=el("button",S.fold===k?"on":"",n);b.type="button";b.setAttribute("aria-pressed",S.fold===k);b.onclick=()=>{S.fold=k;if(k!=="open")S.opened={};saveUI();render()};fs.append(b)});
+  const zs=el("div","seg fz-seg");zs.setAttribute("aria-label","글씨 크기");[[0.9,"가"],[1,"가"],[1.15,"가"]].forEach(([k,n],i)=>{const b=el("button",(S.fz===k?"on ":"")+"fz"+i,n);b.type="button";b.title=["글씨 작게","글씨 보통","글씨 크게"][i];b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",S.fz===k);b.onclick=()=>{S.fz=k;saveUI();render()};zs.append(b)});
+  lb.append(sel);s.append(lb);const lb2=el("div","listbar2");lb2.append(fs,el("span","sp"),zs);s.append(lb2);
   if(!rows.length)s.append(emptyBox("search",!S.loaded?"공고를 불러오는 중이에요":S.q?`"${S.q}" 에 맞는 공고가 없어요`:"조건에 맞는 공고가 없어요",S.q?"검색어를 줄이거나 구분·규모를 '전체'로 바꿔 보세요.":"위쪽 조건을 바꿔 보세요. 매일 18:50 PC가 수집한 뒤 채워져요."));
-  else{const list=el("div","rows");let last=-1;
+  else{const list=el("div","rows"+(S.fold==="fold"?" fold":""));list.style.setProperty("--fz",S.fz||1);let last=-1;
     rows.forEach(j=>{const r=rank(j);if(S.sort==="size"&&r!==last){const gh=el("div","grp"+(r===0?" top":""),RANK_NAME[r]);gh.append(el("span","tn",rows.filter(x=>rank(x)===r).length+"건"));list.append(gh);last=r}list.append(rowCard(j))});
     s.append(list);
     const kh=el("div","keyhint");[["/","찾기"],["↑ ↓","이동 (j k)"],["Enter","자세히"],["o","원문 열기"],["i","관심"],["p","패스"],["Del","휴지통"],["Esc","닫기"]].forEach(([k,n])=>{const x=el("span");x.append(el("kbd",null,k)," "+n);kh.append(x)});s.append(kh)}
