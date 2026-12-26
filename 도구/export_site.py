@@ -16,10 +16,22 @@ import 채용레이더 as jr  # noqa: E402  (DATA 폴더·설정 읽기 규칙�
 import relevance as R  # noqa: E402
 sys.path.insert(0, str(ROOT / "도구"))
 
-KEEP_CLOSED_DAYS = 30  # 닫힌 공고도 30일은 남긴다('마감됨' 보기·내 지원 현황 유지)
+KEEP_CLOSED_DAYS = 0  # 2026-12-26 사용자 "마감된 거는 다 지워": 사이트에는 진행 중·마감 전 공고만 (DB 에는 남음). 예전 30일
+# 직무가 다른 공고(2026-12-26 사용자 "정합성"): 교대 운전원·인턴·고졸 시설 운영·측정대행 인력·자재관리·제품 인증 — 실제 목록에서 본 것만
+OFF_TARGET = re.compile(r"[234]\s*교대|교대\s*직|인턴|고졸|운영\s*기술자|측정\s*(?:기술|인력)|자재\s*관리|Compliance\s*Engineer|제품\S*\s*인증", re.I)
+
+
+def off_target(r):
+    """기본 화면에서 뺄 공고인가. ① 제목이 다른 직무 ② 원문 직무 '의심' + 관련도 낮음(두 신호가 겹칠 때만 — 의심 하나만으론 잘못 붙은 게 섞임,
+    롯데웰푸드 안전기획) ③ 원문 직무 '의심' + 시공(건설 현장 안전)"""
+    if OFF_TARGET.search(r.get("title") or ""):
+        return True
+    if r.get("duty") == "의심" and ((r.get("rel_score") or 0) < 0.3 or "시공" in (r.get("duty_flag") or "")):
+        return True
+    return False
 # 우량 중견 기준(사용자 지시 2026-10-08: "어중간한 중견은 빠지고 대기업 위주") — 사람인 기업정보(국민연금 사원수·평균연봉 추정)
 # 2026-12-26 사용자 "조금 더 대기업 위주로": 사원수만 많은 저임금 회사(시설관리·아웃소싱 — 유니에스 8,592명·3,694만, 삼구아이앤씨)와
-# 회사 정보를 못 읽은 회사는 빼고, 큰 회사도 평균연봉 5,500만↑일 때만. 되돌리기: 백업/20261226_160022/ 의 export_site.py
+# 회사 정보를 못 읽은 회사는 빼고, 큰 회사도 평균연봉 5,500만↑일 때만. 되돌리기: 백업/20261226_160022/ 의 export_site.py (마감·직무 거르기 전은 백업/20261226_160817/)
 GOOD_MID = {"employees": 1000, "avg_salary": 7000, "salary_min_employees": 300, "big_min_salary": 5500}  # 작은 회사의 사람인 연봉 추정치는 부정확 → 연봉 기준은 300명↑만
 NORM = lambda s: re.sub(r"\(주\)|㈜|주식회사|\(유\)|유한회사|\s|[()·.,（）\-]", "", s or "").lower()
 GROUP_SHOW = {"에스케이": "SK", "엘지": "LG", "지에스": "GS", "씨제이": "CJ", "케이티": "KT", "엘에스": "LS", "에이치디씨": "HDC", "디엘": "DL", "에쓰-오일": "S-OIL", "케이씨씨": "KCC", "엘엑스": "LX", "에이치엘": "HL", "에스케이디스커버리": "SK디스커버리"}
@@ -98,6 +110,9 @@ def short(v, n=40):
     return re.split(r"\s(?:전형|근무|접수|학력|우대|마감)", v)[0][:n].strip()
 
 
+jr_date = lambda v: bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", v or ""))
+
+
 def main(out=ROOT / "웹페이지" / "data" / "jobs.json"):
     st = jr.load_settings()
     con = sqlite3.connect(jr.DB_PATH)
@@ -109,6 +124,8 @@ def main(out=ROOT / "웹페이지" / "data" / "jobs.json"):
     jobs = []
     for r in con.execute("SELECT * FROM jobs WHERE status='open' OR last_seen>=? ORDER BY first_seen DESC", (cutoff,)):
         r = dict(r)
+        if r["status"] != "open" or (jr_date(r.get("deadline")) and r["deadline"] < t.isoformat()) or off_target(r):
+            continue
         if (r.get("verify") or "").startswith(("중복: ", "다른 회사", "판정 오류")):  # 판정 오류로 정리한 행은 마감 목록에도 안 보임
             continue
         # 예전 수집이 남긴 '공고 아님' 행(회사 소개 페이지의 복지 문구·포털 화면 문장 조각) — 지금 수집기의 공고 판별을 다시 적용 (2026-10-09)

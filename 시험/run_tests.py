@@ -302,11 +302,24 @@ TIER_CASES = [
 ]
 
 
+OFF_CASES = [  # 2026-12-26 실제 목록: (제목, duty, rel_score, duty_flag, 빼야 하나)
+    ("신촌세브란스병원(암병원) 환경기사 모집(4교대)", "확인", .11, "", True),
+    ("2027년 상반기 일반직 채용전환형 인턴 수시채용", "제목만", .12, "", True),
+    ("스템코(주) 12월 환경부문 신입 채용 (환경시설 운영, 고졸)", "제목만", .54, "", True),
+    ("건설 안전시설물설치업 자재관리 담당자 모집합니다", "의심", .05, "", True),
+    ("한국오션플랫폼(주) 안전관리자 채용(경력)", "의심", .58, "시공", True),
+    ("2026년도 12월 롯데웰푸드 안전(안전기획) 경력채용", "의심", .81, "", False),   # 의심 하나만으론 안 뺌
+    ("충주공장 환경안전팀 수시채용 - 소방(과장급)", "제목만", .86, "", False),
+    ("ESH 엔지니어 채용", "확인", .24, "", False),                               # 관련도만 낮은 건 안 뺌(모델이 틀리는 일 많음)
+]
+
+
 def check_tiers():
     sys.path.insert(0, str(ROOT / "도구"))
     import export_site as ex
     mids = ("OO화학",)
-    return [f"등급 {r['company']} → {ex.co_tier(r, s, {}, mids)[0]} (기대 {w})" for r, s, w in TIER_CASES if ex.co_tier(r, s, {}, mids)[0] != w]
+    bad = [f"직무 거르기: {t}" for t, du, sc, fl, want in OFF_CASES if ex.off_target({"title": t, "duty": du, "rel_score": sc, "duty_flag": fl}) != want]
+    return bad + [f"등급 {r['company']} → {ex.co_tier(r, s, {}, mids)[0]} (기대 {w})" for r, s, w in TIER_CASES if ex.co_tier(r, s, {}, mids)[0] != w]
 
 
 # 화면용 중복 합치기 (2026-10-09 실제 사례): (공고 A, 공고 B, 합쳐야 하나)

@@ -742,7 +742,8 @@ const isSeen=j=>!!S.seen[j._id];
 const active=j=>!S.trash[j._id]&&!S.gone[j._id];
 const matchQ=j=>!S.q||((j.company||"")+" "+(j.title||"")).toLowerCase().includes(S.q);
 const FIT={"상":0,"중":1,"하":2};
-const VIEWS={open:["진행 중",j=>!closed(j)],new:["새 공고",isNew],due:["3일 내 마감",isDue],closed:["마감됨",closed]};
+const VIEWS={open:["진행 중",j=>!closed(j)],new:["새 공고",isNew],due:["3일 내 마감",isDue]}; // 마감됨 보기는 뺌(2026-12-26: 마감 공고는 자료에서 지움)
+if(!VIEWS[S.view])S.view="open";
 const LANES=[["관심","관심 있는 공고"],["지원","지원 완료"],["서류합격","서류 합격"],["면접","면접 단계"],["결과","최종 결과"]];
 const laneOf=j=>{const st=S.stage[j._id];if(st==="최종합격"||st==="불합격")return"결과";if(st)return st;const m=S.marks[j._id];return m==="관심"||m==="지원"?m:null};
 const verified=j=>/원문 확인/.test(j.verify||"")&&!/필요|실패/.test(j.verify||"");
