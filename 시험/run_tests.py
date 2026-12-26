@@ -471,6 +471,22 @@ def pipe(co, ti, over=None):
     return ("화면 " + w) if w else sec
 
 
+CONTRACT_CASES = [("계약직 1년, 정규직 전환 가능", True), ("계약직 정규직 전환 가능", True), ("정규직", False), ("정규직 수습기간 3개월", False), ("파견직", True)]
+
+
+def check_contract():
+    sys.path.insert(0, str(ROOT / "도구"))
+    import export_site as ex
+    import 채용레이더 as jr
+    s = jr.load_settings()
+    bad = []
+    for emp, drop in CONTRACT_CASES:
+        w, _ = ex.drop_reason({"id": "t", "company": "OO화학", "title": "환경관리 담당자 채용", "emp_type": emp, "sec": "환경", "duty": "확인", "rel_score": .8, "verify": "", "source": "x", "snippet": "", "exp": "경력무관", "duty_evidence": ""}, s)
+        if (w == "계약직") != drop:
+            bad.append(f"고용형태 {emp} → {w} (기대 {'계약직으로 빠짐' if drop else '남음'})")
+    return bad
+
+
 def check_pipe():
     bad = []
     for co, ti, over, want in PIPE_CASES:
@@ -597,7 +613,7 @@ def check_notify():
 
 
 def main():
-    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall() + check_pipe()
+    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall() + check_pipe() + check_contract()
     for b in bad_co: print("  ✗ 회사명 판정:", b)
     tmp = Path(tempfile.mkdtemp(prefix="jobradar_test_"))
     src = [
