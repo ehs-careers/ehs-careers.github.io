@@ -76,7 +76,36 @@ def form_rank(rank, form, emp):
     return rank
 
 
+# 협력사·하청 신호(2026-12-26 사용자: "삼성전자로 떴는데 실제 삼성전자 공식 채용이 아닐 것") — 실제 목록:
+# '삼성전자'(사람인 기업정보 중소기업·238명·연봉 3,789만), '아산 탕정 삼성디스플레이(內) 환경안전 업무'(중소·151명)
+SUB_TITLE = re.compile(r"[(（]\s*內\s*[)）]|(?:공장|사업장|사업소|캠퍼스|현장|병원)\s*내[\s/)]|협력\s*(?:사|업체)|도급|용역|위탁\s*운영|상주|파견")
+
+
+def sub_reason(r):
+    """대기업 이름으로 올라왔지만 실제로는 협력사·하청일 가능성이 있는 까닭(없으면 ""). 사람인 기업정보는 '공고를 올린 회사'의 정보다."""
+    t = r.get("title") or ""
+    m = SUB_TITLE.search(t)
+    if m:
+        return f"제목에 '{m.group(0).strip()}'"
+    toks, emp = form_tokens(r.get("company_form")), r.get("employees") or 0
+    if toks - {""} and "대기업" not in toks and ("중소기업" in toks or "스타트업" in toks or 0 < emp < 300):
+        kind = "중소기업" if "중소기업" in toks else "스타트업" if "스타트업" in toks else "중견기업"
+        return f"올린 회사 정보가 {kind}" + (f"·{emp:,}명" if emp else "")
+    return ""
+
+
 def co_tier(r, size, groups, mid_names=()):
+    return tier_sub(r, size, groups, mid_names)[:2]
+
+
+def tier_sub(r, size, groups, mid_names=()):
+    """(등급, 그룹, 협력사 의심 까닭). 대기업·우량 중견으로 보일 공고에만 협력사 검사를 한다 — 원래 작은 회사에 '협력사'를 붙이지 않게."""
+    tier, grp = _co_tier(r, size, groups, mid_names)
+    why = sub_reason(r) if tier != "중견·기타" else ""
+    return ("중견·기타" if why else tier), grp, why
+
+
+def _co_tier(r, size, groups, mid_names=()):
     """'대기업' / '우량 중견' / '중견·기타'. 화면은 '중견·기타'를 기본으로 숨긴다(데이터는 남김)."""
     if PROXY_POSTER.search(r.get("company") or ""):
         return "중견·기타", ""
@@ -124,6 +153,8 @@ def main(out=ROOT / "웹페이지" / "data" / "jobs.json"):
     jobs = []
     for r in con.execute("SELECT * FROM jobs WHERE status='open' OR last_seen>=? ORDER BY first_seen DESC", (cutoff,)):
         r = dict(r)
+        if any(x and x in (r.get("company") or "") + (r.get("company_full") or "") for x in st.get("exclude_companies", [])):
+            continue
         if r["status"] != "open" or (jr_date(r.get("deadline")) and r["deadline"] < t.isoformat()) or off_target(r):
             continue
         if (r.get("verify") or "").startswith(("중복: ", "다른 회사", "판정 오류")):  # 판정 오류로 정리한 행은 마감 목록에도 안 보임
@@ -160,11 +191,11 @@ def main(out=ROOT / "웹페이지" / "data" / "jobs.json"):
             size = "중견"
         elif r["size_rank"] == 5 and "중견" in form:
             size = "중견"
-        tier, grp = co_tier(r, size, groups, mids)
+        tier, grp, why = tier_sub(r, size, groups, mids)
         if grp and not re.search(r"대기업", size):
             size = "대기업 계열"  # 공정위 명단으로 확인된 계열사
         jobs.append({
-            "id": r["id"], "sec": sec, "status": r["status"], "co_tier": tier, "group": grp,
+            "id": r["id"], "sec": sec, "status": r["status"], "co_tier": tier, "group": grp, "sub": why,
             "company": r["company"], "company_full": r.get("company_full") or "", "size": size,
             "track": r.get("track") or "경력", "title": r["title"], "exp": short(r.get("exp")), "edu": short(r.get("edu")),
             "emp_type": short(r.get("emp_type"), 60), "location": short(r.get("location"), 80), "posted": r.get("posted") or "",

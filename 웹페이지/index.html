@@ -617,9 +617,38 @@ a.rc-ti[href]::after{content:" ↗";color:var(--muted);font-weight:400}
 .rc-st:hover{background:var(--soft)}
 .rc-st.on{background:var(--accent-soft);border-color:var(--accent-soft-2);color:var(--accent-text);font-weight:600}
 @media (max-width:640px){.tb-in{padding:0 16px}.page{padding:16px 16px 56px}.rc{padding:14px 16px}.rc-dl{grid-template-columns:48px 1fr}}
+
+/* ===== 2026-12-26 둘째 손질: "AI 같다·너무 어둡다" → 따뜻한 종이색 + 먹색 글자. 파란 강조색을 없애고 강조는 먹색·굵기로.
+   색이 들어가는 곳은 마감 임박(적갈색) 하나. 모서리 4px, 숫자 배지는 알약 대신 글자 ===== */
+:root,:root[data-theme="light"]{
+  --bg:#faf9f6;--side:#f3f1ec;--soft:#f3f1ec;--soft-2:#e9e6df;--line:#e4e0d8;--line-2:#d2cdc3;
+  --text:#1b1a18;--text-2:#45423d;--muted:#79746b;--err:#a3361f;--ok:#55663f;--warn:#a2491d;--warn-soft:#f6e9df;
+  --accent:#1b1a18;--accent-hover:#000;--accent-soft:#ebe8e1;--accent-soft-2:#d2cdc3;--accent-text:#1b1a18;
+  --sel:#f0ede6;--mark:#f3e7b8;--btn-fg:#faf9f6;
+  --head-bg:var(--bg);--side-bg:var(--soft);--band-bg:var(--soft);--sel-bg:#f0ede6;--sel-bar:#1b1a18;
+  --btn-bg:#1b1a18;--btn-bg-hover:#000;--on-bg:#ebe8e1;--nav-on:transparent;--glass:#f3f1ec;--glass-2:#f3f1ec;
+  --notice-bg:#f3f1ec;--detail-bg:var(--bg);--thumb:#d2cdc3;color-scheme:light}
+:root[data-theme="dark"]{
+  --bg:#1d1c1a;--side:#252421;--soft:#252421;--soft-2:#2e2c29;--line:#33312d;--line-2:#45423d;
+  --text:#ebe8e2;--text-2:#c4c0b8;--muted:#97928a;--warn:#d9895a;--warn-soft:#3a2a20;--ok:#9db27e;
+  --accent:#ebe8e2;--accent-hover:#fff;--accent-soft:#2e2c29;--accent-soft-2:#45423d;--accent-text:#ebe8e2;
+  --sel:#2a2926;--btn-fg:#1d1c1a;--btn-bg:#ebe8e2;--btn-bg-hover:#fff;--sel-bg:#2a2926;--sel-bar:#ebe8e2;--on-bg:#2e2c29;
+  --head-bg:var(--bg);--side-bg:var(--soft);--glass:#252421;--glass-2:#252421;--notice-bg:#252421;--detail-bg:var(--bg)}
+.brand .bx{background:var(--text);color:var(--bg);border-radius:4px}
+.tabs .cnt,.tabs button .cnt{background:transparent;color:var(--muted);padding:0;font-weight:500;font-size:12px}
+.tabs button.on .cnt{color:var(--text)}
+.seg button,.fbtn,.rc-st,.search,.primary,.outline,.textbtn{border-radius:4px}
+.seg button.on,.rc-st.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+.fbtn[aria-pressed="true"]{background:var(--soft-2);border-color:var(--line-2);color:var(--text)}
+.rc,.box,.jc{border-radius:6px}
+.hero h1{font-weight:700}
+.hero h1 em{color:var(--text);font-style:normal;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.st,.st.new{background:transparent;color:var(--muted)}
+.dd.soon{background:transparent;color:var(--text)}
 </style>
 <script>/* 2026-12-26 사용자 "색이 쨍하다, 담백하지 않다": 알록달록 색감(라벤더·벚꽃 등)은 없애고 자동·밝게·어둡게만. 옛 선택값은 지운다 */
-try{localStorage.removeItem("ui_theme");var m=localStorage.getItem("jr-mode");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-theme",m)}catch(e){}</script>
+/* 같은 날 "너무 어둡다·AI 같다": 기본은 밝은 종이색(윈도가 어둡게여도). 어둡게는 직접 고를 때만 */
+var m="light";try{localStorage.removeItem("ui_theme");if(localStorage.getItem("jr-mode")==="dark")m="dark"}catch(e){}document.documentElement.setAttribute("data-theme",m);</script>
 
 <header class="topbar">
   <div class="tb-in">
@@ -719,7 +748,7 @@ const TOP=["삼성","SK","에스케이","현대","기아","LG","엘지","롯데"
   "한국타이어","한국앤컴퍼니","코오롱","OCI","KCC","KT","S-OIL","에쓰오일","아모레퍼시픽","금호석유","금호아시아나","아시아나","태광산업","세아","에코프로","이랜드","삼천리","동원","KT&G","SM"];
 const topRe=new RegExp("^(?:\\(주\\)|㈜|주식회사)?\\s*(?:"+TOP.map(n=>n.replace(/[-]/g,"\\-")+(/[A-Za-z0-9]$/.test(n)?"(?![A-Za-z])":"")).join("|")+")","i");
 const isTop=j=>topRe.test((j.company||"").trim());
-function rank(j){const b=rank_(j);return b!==6&&b!==3&&isTop(j)?0:b}
+function rank(j){if(j.sub)return 5;const b=rank_(j);return b!==6&&b!==3&&isTop(j)?0:b}
 function rank_(j){
   const z=j.size||"", s=z+" "+(j.company||"");
   if(/헤드헌팅/.test(s))return 6;
@@ -808,6 +837,7 @@ function sorter(a,b){
   return by[S.sort]();
 }
 function badges(j,box){
+  if(j.sub){const b=el("span","st warn","협력사 의심");b.title=j.sub+" — 대기업 공식 채용이 아닐 수 있어요";box.append(b)}
   if(isNew(j)&&isSeen(j))box.append(el("span","st new seen","NEW · 봄"));
   const st=S.stage[j._id]||(S.marks[j._id]==="지원"?"지원":S.marks[j._id]==="관심"?"관심":"");
   if(st)box.append(el("span","st"+(st==="최종합격"?" win":st==="불합격"?" no":st==="관심"?"":" warn"),st));
@@ -1018,7 +1048,7 @@ function renderDrawer(){
   D.replaceChildren();D.dataset.id=j._id;const r=rank(j);const trashed=!!S.trash[j._id];
   const h=el("div","dr-h");const av=el("div","av"+(r===0?" r0":r===1?" r1":""),initial(j.company));const dt=el("div","dt");
   dt.append(el("div","dsub",(j.company||"")+" · "+RANK_NAME[r]+(j.group?` (${j.group} 그룹)`:"")+(j.co_tier==="우량 중견"?" · 우량 중견":"")),el("h2",null,j.title||""));
-  const meta=el("div","dmeta");meta.append(ddChip(j));if(trashed)meta.append(el("span","st no","휴지통에 있음"));if(isNew(j))meta.append(el("span","st new","NEW"));if(j.rec)meta.append(el("span","st","추천"+(j.tg?" · 텔레그램 "+short(j.tg):"")));meta.append(el("span","st",j.track==="신입"?"대기업 신입":"경력"));if(j.fit)meta.append(el("span","st"+(j.fit==="하"?" no":""),"적합도 "+j.fit));dt.append(meta);
+  const meta=el("div","dmeta");meta.append(ddChip(j));if(trashed)meta.append(el("span","st no","휴지통에 있음"));if(isNew(j))meta.append(el("span","st new","NEW"));if(j.sub)meta.append(el("span","st warn","협력사 의심 · "+j.sub));if(j.rec)meta.append(el("span","st","추천"+(j.tg?" · 텔레그램 "+short(j.tg):"")));meta.append(el("span","st",j.track==="신입"?"대기업 신입":"경력"));if(j.fit)meta.append(el("span","st"+(j.fit==="하"?" no":""),"적합도 "+j.fit));dt.append(meta);
   const x=el("button","dr-x");x.type="button";x.id="dr-x";x.setAttribute("aria-label","닫기");x.append(svg("x"));x.onclick=closeDrawer;
   h.append(av,dt,x);D.append(h);
   const b=el("div","dr-b");D.append(b);
@@ -1269,10 +1299,10 @@ let picOk=false;function loadPic(){let d=null;try{d=localStorage.getItem("jr-pic
   picOk=!!d;if(d)document.documentElement.style.setProperty("--pic",`url("${d}")`);else document.documentElement.style.removeProperty("--pic")}
 loadPic();
 function applyPic(){document.querySelector(".hero").classList.toggle("pic",pic&&picOk)}
-const PALS=[["","자동"],["light","밝게"],["dark","어둡게"]]; // 화면 밝기만 고른다(옛 색감 목록은 PALS0 에 남김, 쓰지 않음)
+const PALS=[["light","밝게"],["dark","어둡게"]]; // 화면 밝기만 고른다(옛 색감 목록은 PALS0 에 남김, 쓰지 않음)
 function renderPal(){const R=document.documentElement;R.removeAttribute("data-palette");const cur=R.getAttribute("data-theme")||"";const p=$("pal");p.replaceChildren();
   PALS.forEach(([k,n])=>{const b=el("button",cur===k?"on":"",n);b.type="button";b.setAttribute("aria-pressed",cur===k);
-    b.onclick=()=>{if(k)R.setAttribute("data-theme",k);else R.removeAttribute("data-theme");try{if(k)localStorage.setItem("jr-mode",k);else localStorage.removeItem("jr-mode")}catch(e){}renderPal()};p.append(b)});
+    b.onclick=()=>{R.setAttribute("data-theme",k);try{localStorage.setItem("jr-mode",k)}catch(e){}renderPal()};p.append(b)});
   const t=el("button","pic-tg","그림");t.type="button";t.title="머리 띠 그림 켜기/끄기";t.setAttribute("aria-pressed",pic);
   t.onclick=()=>{pic=!pic;try{localStorage.setItem("jr-pic",pic?"on":"off")}catch(e){}applyPic();renderPal()};if(picOk)p.append(t);applyPic()}
 renderPal();render();
