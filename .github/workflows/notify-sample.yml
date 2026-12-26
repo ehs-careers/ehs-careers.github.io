@@ -2,6 +2,15 @@
 name: notify-sample
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "sample = 예시 1통, full = 지금 추천 전체(사이트 추천 탭과 같은 목록)"
+        default: sample
+        type: choice
+        options: [sample, full]
+      note:
+        description: "full 머리말에 붙일 한 줄(선택)"
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -15,6 +24,7 @@ jobs:
           RADAR_KEY: ${{ secrets.RADAR_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FULL_NOTE: ${{ inputs.note }}
         run: |
           python3 도구/seal.py dec 웹페이지/data/jobs.enc 웹페이지/data/jobs.json
-          python3 도구/notify_telegram.py sample
+          python3 도구/notify_telegram.py "${{ inputs.mode || 'sample' }}"

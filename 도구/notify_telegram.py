@@ -241,7 +241,7 @@ def plan(data, sent, state, now):
         m, week = data["meta"], (t - dt.timedelta(days=6)).isoformat()
         fresh = [j for j in pool if (j.get("firstSeen") or "") >= week]
         soon = sorted((j for j in pool if days_left(j, t) is not None and days_left(j, t) <= 7), key=lambda j: days_left(j, t))
-        pick = new + [j for j in soon if j not in new]
+        pick = pool  # 2026-12-26 사용자 "사이트랑 텔레그램 일치": 주간 요약은 사이트 '추천' 탭과 같은 목록·순서 전체
         head = (f"📋 <b>이번 주 채용 레이더</b>\n새 추천 {len(fresh)}건 · 지금 지원 가능 {len(pool)}건 · 7일 안에 마감 {len(soon)}건\n"
                 f"수집 정상 {m.get('sourcesOk', 0)}/{m.get('sourcesTotal', 0)}곳 ({(m.get('runAt') or '')[5:16].replace('T', ' ')})")
         out.append(("weekly", "\n\n".join([head, *cards(pick, t)]), [x for j in new for x in ids(j)]))
@@ -295,6 +295,18 @@ def run_sample(dry=False, now=None, src=None, sender=send):
     return ok
 
 
+def run_full(dry=False, now=None, src=None, sender=send, note=""):
+    """지금 사이트 '추천' 탭과 똑같은 목록(같은 기준·순서)을 한 통으로. 기준을 바꾼 뒤 맞춰 줄 때 쓴다. 보낸 기록은 바꾸지 않음"""
+    now = now or dt.datetime.now(KST)
+    data = json.loads(Path(src or ROOT / "웹페이지" / "data" / "jobs.json").read_text(encoding="utf-8"))
+    t = now.date()
+    pool = sorted((j for j in data["jobs"] if good(j, t)), key=lambda j: order(j, t))
+    head = f"📌 <b>지금 추천 전체 {len(pool)}건</b> — 사이트 '추천' 탭과 같은 목록·순서" + (f"\n{e(note)}" if note else "")
+    ok = sender("\n\n".join([head, *cards(pool, t)]), False, dry)
+    print("전체 목록 전송", "성공" if ok else "실패")
+    return ok
+
+
 def status_text(ok, past, detail, url):
     """past = 앞선 실행들의 결과(최신부터). 고장은 1·2번째와 그 뒤 4번마다(약 이틀), 복구는 한 번만 알린다."""
     streak = next((i for i, c in enumerate(past) if c == "success"), len(past))
@@ -340,4 +352,6 @@ if __name__ == "__main__":
         sys.exit(0 if send("✅ 채용 레이더 알림이 연결됐습니다.", dry=dry) else 1)
     if mode == "sample":
         sys.exit(0 if run_sample(dry) else 1)
+    if mode == "full":
+        sys.exit(0 if run_full(dry, note=os.environ.get("FULL_NOTE", "")) else 1)
     run_status(dry) if mode == "status" else run_jobs(dry)
