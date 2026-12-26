@@ -502,9 +502,37 @@ def check_region():
     import notify_telegram as N
     bad = []
     for loc, ti, co, grp, want in REGION_CASES:
-        j = {"status": "open", "sec": ["환경"], "title": ti, "co_tier": "대기업", "fit": "상", "duty": "확인", "deadline": "", "location": loc, "company": co, "group": grp}
+        j = {"status": "open", "sec": ["환경"], "title": ti, "co_tier": "대기업", "fit": "상", "duty": "확인", "deadline": "", "location": loc, "company": co, "group": grp,
+             "avg_salary": 9000, "employees": 2000}   # 회사 품질은 통과시켜 지역만 본다
         if N.good(j, dt.date(2026, 12, 26)) != want:
             bad.append(f"추천 지역 {loc or '(근무지 없음)'} {co} {ti} → {'추천' if not want else '빠짐'} (기대 {'추천' if want else '빠짐'})")
+    return bad
+
+
+# 사용자 결정(2026-12-26): 메인은 '진짜 대기업'만 — (회사, 그룹, 등급, 연봉, 사원, 근무지, 제목, 메인에 보여야 하나)
+PRIME_CASES = [("롯데웰푸드", "롯데", "대기업", 6032, 3594, "", "안전기획 경력", True),
+    ("한화오션(주)", "한화", "대기업", 9699, 10232, "경남 거제시", "HSE 경력", True),       # 지방이어도 초대기업
+    ("현대스틸산업㈜", "현대자동차", "대기업", 9292, 213, "서울 종로구", "안전", True),      # 큰 그룹 계열 + 연봉 7,000↑
+    ("한솔제지", "한솔", "대기업", 8000, 1642, "충남 천안시", "안전관리자", True),
+    ("한국하니웰(주)", "", "우량 중견", 9632, 442, "서울 마포구", "Senior HSE Engineer", True),   # 글로벌
+    ("리뉴어스(주)", "", "대기업", 6134, 2220, "경기 파주시", "안전관리자", False),          # 그룹 밖, 연봉 8,000 아래
+    ("(주)아워홈", "한화", "대기업", 5206, 7249, "서울 강서구", "물류센터 안전관리자", False),  # 계열사인데 연봉 7,000 아래
+    ("해비치컨트리클럽㈜", "현대자동차", "대기업", 5710, 159, "경기 남양주시", "회계/안전", False),
+    ("현대성우", "", "대기업", 8978, 97, "", "충주공장 환경안전팀", False),                 # '현대'로 시작해도 범현대 아님
+    ("해태에이치티비(주)", "LG", "대기업", 9088, 600, "충남 천안시", "천안공장 현장직 채용 (폐수 관리)", False),
+    ("에이에스엠케이(주)", "", "우량 중견", 9912, 623, "경기 화성시", "EHS Specialist", False),
+    ("태광산업", "태광", "대기업", 8740, 0, "울산 남구", "안전환경 관리 담당", False),          # 지방 + 초대기업 아님
+    ("OO서치펌", "", "대기업", 0, 0, "서울", "대기업 환경팀", False)]
+
+
+def check_prime():
+    sys.path.insert(0, str(ROOT / "도구"))
+    import notify_telegram as N
+    bad = []
+    for co, grp, tier, sal, emp, loc, ti, want in PRIME_CASES:
+        j = {"company": co, "group": grp, "co_tier": tier, "avg_salary": sal, "employees": emp, "location": loc, "title": ti}
+        if bool(N.prime(j)) != want:
+            bad.append(f"진짜 대기업 판정 {co} {ti} → {'메인' if not want else '숨김'} (기대 {'메인' if want else '숨김'})")
     return bad
 
 
@@ -589,7 +617,7 @@ def check_notify():
     import datetime as dt, contextlib, io
     sys.path.insert(0, str(ROOT / "도구"))
     import notify_telegram as N
-    base = {"status": "open", "sec": ["환경"], "co_tier": "대기업", "fit": "상", "duty": "확인", "deadline": "2026-12-30", "company": "A<사>", "title": "환경안전", "exp": "", "location": "", "link": "https://x.kr/?a=1&b=2", "firstSeen": "2026-12-18"}
+    base = {"status": "open", "sec": ["환경"], "co_tier": "대기업", "fit": "상", "duty": "확인", "deadline": "2026-12-30", "company": "A<사>", "title": "환경안전", "exp": "", "location": "", "link": "https://x.kr/?a=1&b=2", "firstSeen": "2026-12-18", "avg_salary": 9000, "employees": 2000}   # 진짜 대기업 기준 통과용
     J = [dict(base, id=f"n{i}") for i in range(5)] + [dict(base, id="x1", duty="의심"), dict(base, id="x2", deadline="2026-12-01"), dict(base, id="x3", co_tier="중견·기타"), dict(base, id="x4", sec=["안전"]), dict(base, id="x5", status="closed")]
     tmp, got, bad = Path(tempfile.mkdtemp(prefix="jobradar_notify_")), [], []
     src, db = tmp / "j.json", tmp / "r.db"
@@ -634,7 +662,7 @@ def check_notify():
 
 
 def main():
-    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall() + check_pipe() + check_contract() + check_region()
+    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall() + check_pipe() + check_contract() + check_region() + check_prime()
     for b in bad_co: print("  ✗ 회사명 판정:", b)
     tmp = Path(tempfile.mkdtemp(prefix="jobradar_test_"))
     src = [

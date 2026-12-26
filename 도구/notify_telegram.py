@@ -84,11 +84,39 @@ def top_company(j):
     return (j.get("group") or "") in TOP_GROUP or bool(j.get("co_tier") == "대기업" and TOP_NAME.search(j.get("company") or ""))
 
 
+# 사용자 결정(2026-12-26): 메인(목록 기본 화면·추천·텔레그램)은 '진짜 대기업'만. 나머지는 사이트 설정 '나머지 공고도 보기'로.
+# 진짜 대기업 = 대기업(협력사 의심·헤드헌팅 아님) 중 ① 대기업집단 대표 이름을 단 회사(롯데웰푸드·한화오션) ② 큰 그룹 계열사는 평균연봉 7,000만↑
+#   ③ 그룹 밖은 평균연봉 8,000만↑·사원 1,000명↑ ④ 이름난 글로벌 화학·반도체·소재 기업(우량 중견으로 분류돼도)
+# 그리고 충청권 이상이거나 초대기업, 현장직·생산직·운전원이 아닌 것. '현대'는 범현대 실제 계열사 이름만(현대성우 같은 남의 회사 제외).
+BRAND = re.compile(r"^(?:\(주\)|㈜|주식회사)?\s*(?:삼성|SK(?![A-Za-z])|에스케이|현대(?:자동차|모비스|제철|로템|글로비스|위아|트랜시스|케피코|건설|엔지니어링|오일뱅크|엘리베이터|백화점|홈쇼핑|리바트|중공업|미포|삼호|일렉트릭)|기아|LG(?![A-Za-z])|엘지|롯데|포스코|POSCO|한화|HD현대|GS(?![A-Za-z])|지에스|신세계|이마트|CJ(?![A-Za-z])|씨제이|"
+                   r"LS(?![A-Za-z])|엘에스|LX(?![A-Za-z])|두산|DL(?![A-Za-z])|디엘|효성|코오롱|OCI(?![A-Za-z])|오씨아이|KCC(?![A-Za-z])|S-?OIL|에쓰-?오일|금호석유|고려아연|영풍|세아|동원|한국타이어|셀트리온|아모레)", re.I)
+BIG_GROUP = {"삼성", "SK", "현대자동차", "LG", "롯데", "포스코", "한화", "HD현대", "GS", "신세계", "CJ", "LS", "두산", "DL", "효성", "코오롱", "오씨아이", "OCI", "KCC",
+             "영풍", "세아", "금호석유화학", "한국앤컴퍼니그룹(舊 한국타이어)", "에쓰-오일", "S-OIL", "LX", "고려아연", "셀트리온", "동원", "아모레퍼시픽", "한솔", "태광", "유진"}
+GLOBAL = re.compile(r"바스프|BASF|^다우(?:케미칼|코리아)?$|\bDow\b|ASML|머크|Merck|버슘|Versum|에어리퀴드|Air\s*Liquide|린데|Linde|Applied\s*Material|어플라이드|"
+                    r"하니웰|Honeywell|램리서치|Lam\s*Research|KLA|도쿄일렉트론|Tokyo\s*Electron|듀폰|DuPont|3M|지멘스|Siemens|보쉬|Bosch|에드워드|Edwards|인테그리스|Entegris", re.I)
+LOW_JOB = re.compile(r"현장직|생산직|운전원|기능직|오퍼레이터|Operator", re.I)
+AGENCY_CO = re.compile(r"서치|써치|헤드헌|파트너스|스카우트|커리어|에이치알|\bHR\b|피플|맨파워|퍼솔|아데코|헌터|리크루트", re.I)
+
+
+def prime(j):
+    co = j.get("company") or ""
+    if j.get("sub") or "헤드헌팅" in (j.get("size") or "") or AGENCY_CO.search(co) or LOW_JOB.search(j.get("title") or ""):
+        return False
+    sal, emp = j.get("avg_salary") or 0, j.get("employees") or 0
+    if GLOBAL.search(co) and j.get("co_tier") in ("대기업", "우량 중견"):
+        q = True
+    elif j.get("co_tier") != "대기업":
+        q = False
+    else:
+        q = bool(BRAND.search(co)) or ((j.get("group") or "") in BIG_GROUP and sal >= 7000) or (sal >= 8000 and emp >= 1000)
+    return q and (region(j) != "south" or top_company(j))
+
+
 def good(j, t):
     n = days_left(j, t)
     return (j["status"] == "open" and ("환경" in j["sec"] or PROCESS.search(j["title"])) and j["co_tier"] in ("대기업", "우량 중견")
             and j["fit"] == "상" and j["duty"] != "의심" and (n is None or n >= 0)
-            and (region(j) != "south" or top_company(j)))
+            and prime(j))
 
 
 def order(j, t):
@@ -179,6 +207,7 @@ def annotate(data, sent_at, t):
     export_site.py(rec) 와 run_jobs(보낸 뒤 tg) 가 같이 쓴다 — 추천 기준을 바꿀 때는 good()/order() 한 곳만 고친다."""
     for j in data["jobs"]:
         j.pop("rec", None)
+        j["main"] = prime(j)   # 사이트 목록 기본 화면에 보일지(설정 '나머지 공고도 보기'를 켜면 다 보임)
         at = next((sent_at[i] for i in ids(j) if i in sent_at), "")
         if at:
             j["tg"] = at[:10]
