@@ -93,6 +93,14 @@ def top_company(j):
 BRAND = re.compile(r"^(?:\(주\)|㈜|주식회사)?\s*(?:삼성|SK(?![A-Za-z])|에스케이|현대(?:자동차|모비스|제철|로템|글로비스|위아|트랜시스|케피코|건설|엔지니어링|오일뱅크|엘리베이터|백화점|홈쇼핑|리바트|중공업|미포|삼호|일렉트릭)|기아|LG(?![A-Za-z])|엘지|롯데|포스코|POSCO|한화|HD현대|GS(?![A-Za-z])|지에스|신세계|이마트|CJ(?![A-Za-z])|씨제이|"
                    r"LS(?![A-Za-z])|엘에스|두산|DL(?![A-Za-z])|디엘|S-?OIL|에쓰-?오일|금호석유|고려아연)", re.I)
 MID_BRAND = re.compile(r"^(?:\(주\)|㈜|주식회사)?\s*(?:LX(?![A-Za-z])|효성|코오롱|OCI(?![A-Za-z])|오씨아이|KCC(?![A-Za-z])|영풍|세아|동원|한국타이어|셀트리온|아모레|한솔|태광|유진)", re.I)
+# 2026-12-26 사용자 "자회사도 대기업 아니지 않나?" → 그룹 이름을 달아도 주력사(아래 목록)이거나 연봉 7천↑·사원 1천명↑인 곳만. 작은 자회사(포스코와이드·SK에어플러스·현대스틸산업 등)는 뺀다.
+FLAGSHIP = re.compile(r"^(?:삼성(?:전자|SDI|바이오로직스|디스플레이|전기|물산|중공업|E&A|엔지니어링)|SK(?:하이닉스|이노베이션|에너지|온|케미칼|실트론|지오센트릭|엔무브|텔레콤|스페셜티)|"
+                      r"현대자동차|기아|현대(?:모비스|제철|로템|오일뱅크|건설|엘리베이터|글로비스|위아)|HD현대(?:오일뱅크|중공업|일렉트릭|미포|삼호|건설기계)?|HD한국조선해양|"
+                      r"LG(?:화학|에너지솔루션|전자|디스플레이|이노텍|유플러스)|롯데(?:케미칼|정밀화학|에너지머티리얼즈)|한화(?:오션|에어로스페이스|솔루션|토탈에너지스|시스템)|"
+                      r"포스코(?:퓨처엠|인터내셔널|이앤씨)?|POSCO|GS(?:칼텍스|건설|EPS)|지에스칼텍스|두산(?:에너빌리티|밥캣)?|S-?OIL|에쓰-?오일|금호석유(?:화학)?|고려아연|"
+                      r"LS(?:전선|일렉트릭|엠앤엠|MnM)|엘에스(?:전선|일렉트릭|엠앤엠)|CJ제일제당|DL(?:케미칼|이앤씨)|여천NCC|이마트|신세계)$", re.I)
+def flagship(co):
+    return bool(FLAGSHIP.match(re.sub(r"\(주\)|㈜|주식회사|\s", "", co or "")))
 BIG_GROUP = {"삼성", "SK", "현대자동차", "LG", "롯데", "포스코", "한화", "HD현대", "GS", "신세계", "CJ", "LS", "두산", "DL", "에쓰-오일", "S-OIL", "금호석유화학", "고려아연"}
 MID_GROUP = {"효성", "코오롱", "오씨아이", "OCI", "KCC", "영풍", "세아", "한국앤컴퍼니그룹(舊 한국타이어)", "LX", "셀트리온", "동원", "아모레퍼시픽", "한솔", "태광", "유진"}
 GLOBAL = re.compile(r"바스프|BASF|^다우(?:케미칼|코리아)?$|\bDow\b|ASML|머크|Merck|버슘|Versum|에어리퀴드|Air\s*Liquide|린데|Linde|Applied\s*Material|어플라이드|"
@@ -105,6 +113,8 @@ def prime(j):
     co = j.get("company") or ""
     if j.get("sub") or "헤드헌팅" in (j.get("size") or "") or AGENCY_CO.search(co) or LOW_JOB.search(j.get("title") or ""):
         return False
+    if re.search(r"[(\[]\s*[^)\]]{0,20}(?:관계사|협력사|자회사|파트너사|도급사|하청)\s*[)\]]", (j.get("title") or "") + " " + (j.get("snippet") or "")[:80] + " " + (j.get("company_full") or "")):
+        return False   # '[세종전선(LS전선 관계사)]' 처럼 제목이 스스로 본사가 아니라고 밝힌 공고
     sal, emp = j.get("avg_salary") or 0, j.get("employees") or 0
     if GLOBAL.search(co) and j.get("co_tier") in ("대기업", "우량 중견"):
         q = True
@@ -112,12 +122,12 @@ def prime(j):
         q = False
     else:
         g = j.get("group") or ""
-        if BRAND.search(co):
+        if flagship(co):
             q = not (0 < sal < 6000)
-        elif g in BIG_GROUP:
-            q = sal >= 7000
+        elif BRAND.search(co) or g in BIG_GROUP:
+            q = sal >= 7000 and emp >= 1000   # 주력사가 아니면 큰 계열사만(작은 자회사 제외)
         elif MID_BRAND.search(co) or g in MID_GROUP:
-            q = sal >= 8000
+            q = sal >= 8000 and (emp == 0 or emp >= 1000)
         else:
             q = sal >= 8000 and emp >= 1000
     return q and (region(j) != "south" or top_company(j))
