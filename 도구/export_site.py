@@ -27,7 +27,7 @@ OFF_TARGET = re.compile(r"[234]\s*교대|교대\s*직|인턴|고졸|운영\s*기
 ENV_WORK = re.compile(r"화관법|화학\s*물질|유해\s*화학|화평법|K-?REACH|PRTR|통합\s*(?:환경|허가|관리|법)|환경\s*오염\s*시설|대기(?!업|\s*발령)|수질|폐수|하수|폐기물|토양|악취|"
                       r"온실\s*가스|배출권|탄소\s*중립|비산\s*먼지|굴뚝|TMS|방지\s*시설|소음\s*진동|환경\s*(?:관리|인허가|영향|법규|규제|시설|담당|엔지니어|기술|기사|부문|팀|보전|보호|직|안전관리\s*\(환경)|"
                       r"ESG\s*환경|환경\s*\(E\)|[(\[]\s*환경\s*[)\]]|Environment(?!al\s*Health\s*(?:&|and)\s*Safety)", re.I)
-SAFE_WORK = re.compile(r"산업\s*안전|안전\s*[·/&,]?\s*보건|산업\s*보건|보건\s*(?:관리|담당)|(?<![A-Za-z])PSM(?![A-Za-z])|공정\s*안전|위험성\s*평가|중대\s*재해|위험물|산업\s*위생|"
+SAFE_WORK = re.compile(r"안전\s*총괄|산업\s*안전|안전\s*[·/&,]?\s*보건|산업\s*보건|보건\s*(?:관리|담당)|(?<![A-Za-z])PSM(?![A-Za-z])|공정\s*안전|위험성\s*평가|중대\s*재해|위험물|산업\s*위생|"
                        r"안전\s*(?:관리|담당|기획|엔지니어|팀|직)|[(\[]\s*안전\s*[)\]]|Safety|(?<!환경)(?<!환경\s)안전(?:\s*\(|$)", re.I)
 # 제목만으로는 어느 쪽인지 모르는 말 — 원문(직무 근거·요약)에서 실제 업무를 찾는다. 원문에도 없으면 두 분야 모두
 EHS_ANY = re.compile(r"(?<![A-Za-z])(?:EHS|SHE|HSE|ESH|HSSE)Q?(?![A-Za-z])", re.I)
@@ -72,7 +72,14 @@ def off_target(r):
     롯데웰푸드 안전기획) ③ 원문 직무 '의심' + 시공(건설 현장 안전)"""
     if OFF_TARGET.search(r.get("title") or ""):
         return True
-    if r.get("duty") == "의심" and ((r.get("rel_score") or 0) < 0.3 or "시공" in (r.get("duty_flag") or "")):
+    if r.get("duty") == "의심" and "시공" in (r.get("duty_flag") or ""):
+        return True
+    # 그룹 공식 채용 사이트(API)에 올라온 공고는 원문이 안 읽혀 '의심'이 붙어도 제목에 분야가 분명하면 살린다
+    # (2026-12-26 대기업 백테스트: 한화오션 '…제조총괄, 안전총괄 경력사원 채용'이 빠졌음. 자소설닷컴 같은 모음 API 는 해당 없음)
+    official = re.search(r"\(API", r.get("source") or "") and not re.search(r"자소설|사람인|잡코리아", r.get("source") or "")
+    if official and (SAFE_WORK.search(r.get("title") or "") or ENV_WORK.search(r.get("title") or "")):
+        return False
+    if r.get("duty") == "의심" and (r.get("rel_score") or 0) < 0.3:
         return True
     return False
 # 우량 중견 기준(사용자 지시 2026-10-08: "어중간한 중견은 빠지고 대기업 위주") — 사람인 기업정보(국민연금 사원수·평균연봉 추정)

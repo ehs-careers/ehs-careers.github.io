@@ -345,6 +345,12 @@ def check_tiers():
     mids = ("OO화학",)
     bad = [] if ex.split_fields({"title": "환경안전 담당", "company": "OO엔지니어링"}, ["환경", "안전"]) == ["환경", "안전"] else ["분야 나누기: 엔지니어링 회사를 건설사로 봄"]
     bad += [f"분야 나누기: {t} → {ex.split_fields({'title': t, 'duty_evidence': ev}, sec)}" for t, ev, sec, want in SPLIT_CASES if ex.split_fields({"title": t, "duty_evidence": ev}, sec) != want]
+    # 그룹 공식 API 공고: 원문 못 읽어 '의심'이어도 제목에 분야가 있으면 살림 / 모음 API·분야 없는 제목은 그대로 뺌 (2026-12-26 한화오션)
+    for t, src, want in [("NES사업부, AX사업부, 제조총괄, 안전총괄 경력사원 채용", "한화 채용 (API)", False),
+                         ("사내 문화 및 편의 즐겁고 활력 넘치는 업무 환경", "삼성 채용 (API)", True),
+                         ("현장 안전관리자 모집", "자소설닷컴 (API)", True)]:
+        if ex.off_target({"title": t, "duty": "의심", "rel_score": .12, "duty_flag": "", "source": src}) != want:
+            bad.append(f"직무 거르기(공식 API): {t}")
     bad += [f"직무 거르기: {t}" for t, du, sc, fl, want in OFF_CASES if ex.off_target({"title": t, "duty": du, "rel_score": sc, "duty_flag": fl}) != want]
     return bad + [f"등급 {r['company']} → {ex.co_tier(r, s, {}, mids)[0]} (기대 {w})" for r, s, w in TIER_CASES if ex.co_tier(r, s, {}, mids)[0] != w]
 
@@ -427,6 +433,11 @@ BIG_RECALL = [("SK하이닉스", "[SK하이닉스] ESH 경력 채용"), ("SK하�
     ("삼성SDI", "PRTR·K-REACH 화학물질 등록 담당"), ("SK하이닉스", "Safety Engineer (산업안전)")]
 
 
+# 사용자 결정(2026-12-26): 대기업이라도 공장 안 수처리·폐수 설비 '운영직'은 넣지 않는다 (법 대응이 아닌 설비 운영)
+BIG_DROP = [("삼성바이오로직스", "Environmental Engineer (수처리/Utility)"), ("한화토탈에너지스", "환경 수처리 운영 경력"),
+    ("SK실트론", "Utility(폐수처리) 엔지니어"), ("LG화학", "폐수처리장 운영 담당"), ("롯데케미칼", "하수처리 운영직")]
+
+
 def check_big_recall():
     import datetime as dt, re as _re
     import 채용레이더 as jr
@@ -444,6 +455,11 @@ def check_big_recall():
         why2, _ = ex.drop_reason(dict(j, emp_type="정규직", verify="", source="x", snippet=ti), s)
         if why2:
             bad.append(f"대기업 놓침(화면 {why2}): {co} {ti}")
+    for co, ti in BIG_DROP:
+        src = {"name": co, "type": "company", "url": "https://www.saramin.co.kr/zf_user/company-info/view-inner-recruit/csn/x", "company": co}
+        j, _ = jr.judge(src, {"title": ti, "block": ti + " 정규직", "href": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=1", "company": co}, s, dt.date(2026, 10, 11))
+        if j and not ex.drop_reason(dict(j, emp_type="정규직", verify="", source="x", snippet=ti), s)[0]:
+            bad.append(f"수처리·폐수 운영직이 들어옴: {co} {ti}")
     return bad
 
 
