@@ -35,9 +35,10 @@ BOTH_WORDS = re.compile(r"환경\s*[/&·.,]?\s*안전|안전\s*[/&·.,]?\s*환�
 # 건설안전·엔지니어/사무직이 아닌 안전 일: 회사가 건설사이거나 제목이 건설 현장·EPC·소방 단독·보안·재난·식품·제품 인증
 NOT_SAFE = re.compile(r"^(?!.*(?:산업|보건|PSM|공정\s*안전)).*소방|재난|정비\s*안전|항공\s*안전|보안\s*(?:대원|요원)|식재|식품\s*안전|제품\s*안전|Certification|인증|교통|소방\s*(?:안전)?\s*(?:관리자|직)(?!.*(?:산업|보건|환경))", re.I)
 NOT_ENV = re.compile(r"환경\s*위생|위생|미화|치료\s*환경|근무\s*환경", re.I)
-CONSTRUCTION_JOB = re.compile(r"건설\s*안전|현장\s*안전관리|EPC|Construction|공사\s*현장|건설\s*현장", re.I)   # 건설안전 일은 두 분야 다 뺌
-NOT_EITHER = re.compile(r"MIS|경영\s*정보|DT\s*(?:프로|전문가)|(?<![A-Za-z])MD(?![A-Za-z])|Contractor|식재|식품\s*안전", re.I)   # IT·상품기획(MD)·도급 계약
-CONSTRUCTION = re.compile(r"건설(?!기계)|토건|토목|건축|E&C|이앤씨|에코플랜트|엔지니어링")
+CONSTRUCTION_JOB = re.compile(r"건설\s*안전|(?<!생산)(?<!생산 )(?<!제조)(?<!제조 )(?<!공정)(?<!사업)현장\s*안전관리|EPC|Construction|공사\s*현장|건설\s*현장", re.I)   # 건설안전 일은 두 분야 다 뺌
+NOT_EITHER = re.compile(r"(?<![A-Za-z])MIS(?![A-Za-z])|경영\s*정보|DT\s*(?:프로|전문가)|(?<![A-Za-z])MD(?![A-Za-z])|Contractor|식재|식품\s*안전", re.I)   # IT·상품기획(MD)·도급 계약
+CONSTRUCTION = re.compile(r"건설(?!기계)|토건|토목|건축|E&C|이앤씨|에코플랜트")   # 2026-12-26 엔지니어링 뺌: 설비·환경 엔지니어링 회사가 많음
+CERT_OK = re.compile(r"ISO|45001|14001|KOSHA|안전\s*보건\s*경영|환경\s*경영", re.I)   # 경영시스템 인증 업무는 안전·환경 일
 
 
 def split_fields(r, sec):
@@ -48,6 +49,7 @@ def split_fields(r, sec):
     if CONSTRUCTION_JOB.search(t) or NOT_EITHER.search(t):
         return []
     env, safe = bool(ENV_WORK.search(t)), bool(SAFE_WORK.search(t))
+    named = env or safe   # 제목이 분야를 직접 말하면 원래 판정(sec)이 틀렸어도 제목을 따른다
     if BOTH_WORDS.search(t):
         env = safe = True
     elif not env and not safe and EHS_ANY.search(t):
@@ -58,11 +60,11 @@ def split_fields(r, sec):
         env, safe = "환경" in sec, "안전" in sec   # 규칙이 판단할 말이 없으면 원래 판정(아래 제외는 적용)
     if NOT_ENV.search(t):
         env = False
-    if NOT_SAFE.search(t) or CONSTRUCTION.search(co):
+    if (NOT_SAFE.search(t) and not CERT_OK.search(t)) or CONSTRUCTION.search(co):
         safe = False
     if CONSTRUCTION.search(co) and not env:
         return []
-    return [x for x, ok in (("환경", env), ("안전", safe)) if ok and x in sec]
+    return [x for x, ok in (("환경", env), ("안전", safe)) if ok and (x in sec or (named and sec))]
 
 
 def off_target(r):

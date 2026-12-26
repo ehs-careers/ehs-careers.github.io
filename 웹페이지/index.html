@@ -620,7 +620,7 @@ a.rc-ti[href]::after{content:" ↗";color:var(--muted);font-weight:400}
 
 /* ===== 2026-12-26 둘째 손질: "AI 같다·너무 어둡다" → 따뜻한 종이색 + 먹색 글자. 파란 강조색을 없애고 강조는 먹색·굵기로.
    색이 들어가는 곳은 마감 임박(적갈색) 하나. 모서리 4px, 숫자 배지는 알약 대신 글자 ===== */
-:root,:root[data-theme="light"]{
+:root,:root[data-theme="light"],:root[data-theme="light"]:not([data-palette]){
   --bg:#faf9f6;--side:#f3f1ec;--soft:#f3f1ec;--soft-2:#e9e6df;--line:#e4e0d8;--line-2:#d2cdc3;
   --text:#1b1a18;--text-2:#45423d;--muted:#79746b;--err:#a3361f;--ok:#55663f;--warn:#a2491d;--warn-soft:#f6e9df;
   --accent:#1b1a18;--accent-hover:#000;--accent-soft:#ebe8e1;--accent-soft-2:#d2cdc3;--accent-text:#1b1a18;
@@ -628,7 +628,7 @@ a.rc-ti[href]::after{content:" ↗";color:var(--muted);font-weight:400}
   --head-bg:var(--bg);--side-bg:var(--soft);--band-bg:var(--soft);--sel-bg:#f0ede6;--sel-bar:#1b1a18;
   --btn-bg:#1b1a18;--btn-bg-hover:#000;--on-bg:#ebe8e1;--nav-on:transparent;--glass:#f3f1ec;--glass-2:#f3f1ec;
   --notice-bg:#f3f1ec;--detail-bg:var(--bg);--thumb:#d2cdc3;color-scheme:light}
-:root[data-theme="dark"]{
+:root[data-theme="dark"],:root[data-theme="dark"]:not([data-palette]){
   --bg:#1d1c1a;--side:#252421;--soft:#252421;--soft-2:#2e2c29;--line:#33312d;--line-2:#45423d;
   --text:#ebe8e2;--text-2:#c4c0b8;--muted:#97928a;--warn:#d9895a;--warn-soft:#3a2a20;--ok:#9db27e;
   --accent:#ebe8e2;--accent-hover:#fff;--accent-soft:#2e2c29;--accent-soft-2:#45423d;--accent-text:#ebe8e2;
@@ -645,6 +645,15 @@ a.rc-ti[href]::after{content:" ↗";color:var(--muted);font-weight:400}
 .hero h1 em{color:var(--text);font-style:normal;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .st,.st.new{background:transparent;color:var(--muted)}
 .dd.soon{background:transparent;color:var(--text)}
+/* 2026-12-26 Codex 2차 검토: 옛 ':root:not([data-palette])' 규칙이 위 손질을 이기던 것 바로잡기 */
+:root:not([data-palette]) .search{border-radius:4px}
+:root:not([data-palette]) .jc,:root:not([data-palette]) .box,:root:not([data-palette]) .lane,:root:not([data-palette]) .cal{border-radius:6px}
+:root:not([data-palette]) .rows .jc{border-radius:0}
+:root:not([data-palette]) .hero h1{font-weight:700}
+:root:not([data-palette]) .jc .dd.soon{color:var(--text)}
+:root:not([data-palette]) .jc .st.no{display:inline;color:var(--muted);font-weight:500}
+.st.up,.st.win,:root:not([data-palette]) .jc .st.up{color:var(--ok);font-weight:600}
+.rc.sel{outline:2px solid var(--text);outline-offset:-1px}
 </style>
 <script>/* 2026-12-26 사용자 "색이 쨍하다, 담백하지 않다": 알록달록 색감(라벤더·벚꽃 등)은 없애고 자동·밝게·어둡게만. 옛 선택값은 지운다 */
 /* 같은 날 "너무 어둡다·AI 같다": 기본은 밝은 종이색(윈도가 어둡게여도). 어둡게는 직접 고를 때만 */
@@ -763,9 +772,10 @@ const RANK_NAME={0:"주요 대기업",1:"대기업",2:"대기업 계열 · 외�
 const RANK_SHORT={0:"주요 대기업",1:"대기업",2:"계열·외국계",3:"공기업",4:"중견",5:"기타",6:"헤드헌팅"};
 // 대기업·계열이 아닌 곳의 신입 공고는 보지 않는다 (사용자 기준: 신입은 대기업 환경·안전만)
 const smallNewbie=j=>j.track==="신입"&&rank(j)>=3;
-const closed=j=>j.status==="closed"||(isD(j.deadline)&&j.deadline<today());
+const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const closed=j=>j.status==="closed"||(isD(j.deadline)&&(j.deadline<today()||(j.deadline===today()&&/^\d\d:\d\d$/.test(j.deadline_time||"")&&j.deadline_time<nowHM())));
 // 새 공고 = 내가 지난번에 본 수집(S.since) 이후 처음 수집된 공고. 며칠 만에 들어와도 그사이 새로 뜬 것이 다 보인다
-const isNewIn=(j,since)=>!closed(j)&&!!j.firstSeen&&j.firstSeen>since;
+const isNewIn=(j,since)=>!closed(j)&&(S.prevIds?!(S.prevIds.has(j._id)||(j.aliases||[]).some(a=>S.prevIds.has(a))):(!!j.firstSeen&&j.firstSeen>since));
 const isNew=j=>isNewIn(j,S.since||"");
 const isDue=j=>!closed(j)&&isD(j.deadline)&&diff(j.deadline,today())<=3;
 const isInt=j=>["관심","지원"].includes(S.marks[j._id]);
@@ -777,6 +787,7 @@ const FIT={"상":0,"중":1,"하":2};
 const VIEWS={open:["진행 중",j=>!closed(j)],new:["새 공고",isNew],due:["3일 내 마감",isDue]}; // 마감됨 보기는 뺌(2026-12-26: 마감 공고는 자료에서 지움)
 if(!VIEWS[S.view])S.view="open";
 const LANES=[["관심","관심 있는 공고"],["지원","지원 완료"],["서류합격","서류 합격"],["면접","면접 단계"],["결과","최종 결과"]];
+const mineRows=()=>S.jobs.filter(active).filter(matchQ).filter(j=>laneOf(j));
 const laneOf=j=>{const st=S.stage[j._id];if(st==="최종합격"||st==="불합격")return"결과";if(st)return st;const m=S.marks[j._id];return m==="관심"||m==="지원"?m:null};
 const verified=j=>/원문 확인/.test(j.verify||"")&&!/필요|실패/.test(j.verify||"");
 const notRegular=j=>/계약직|인턴|파견|기간제|아르바이트|프리랜서/.test(j.emp_type||"");
@@ -902,7 +913,7 @@ function renderList(P){
   sideBoxes(side);
 }
 function sideBoxes(side){
-  const mine=S.jobs.filter(active).filter(j=>!closed(j)&&laneOf(j));
+  const mine=mineRows();
   const b1=el("div","box");const h1=el("h3",null,"내 지원 현황");const mb=el("button","textbtn","보드 보기");mb.type="button";mb.append(svg("right"));mb.onclick=()=>setTab("mine");h1.append(mb);b1.append(h1);
   const pipe=el("div","pipe");const cnt=Object.fromEntries(LANES.map(l=>[l[0],mine.filter(j=>laneOf(j)===l[0]).length]));const mx=Math.max(1,...Object.values(cnt));
   LANES.forEach(([k])=>{const b=el("button");b.type="button";const bar=el("span","bar");const i=el("i");i.style.width=(cnt[k]/mx*100)+"%";bar.append(i);b.append(el("span",null,k==="결과"?"최종 결과":k),bar,el("b",null,cnt[k]));b.onclick=()=>setTab("mine");pipe.append(b)});
@@ -957,7 +968,7 @@ function shiftMonth(d){const [Y,M]=S.calMonth.split("-").map(Number);const x=new
 
 // ---------- 내 지원 보드
 function renderMine(P){
-  const mine=baseRows().filter(j=>laneOf(j));
+  const mine=mineRows();
   const s=el("div","sec");P.append(s);previewNote(s);
   const h=el("div","sec-h");h.append(el("h2",null,"단계별 보기"),el("span","n tn",mine.length+"건"),el("span","hint","카드를 눌러 단계를 바꾸고 자기소개서·메모를 남겨요"));s.append(h);
   const bd=el("div","board");
@@ -1016,7 +1027,7 @@ function settingsBox(){
   w.append(el("div","muted","비교 기준 회사: 공고마다 연봉·규모를 이 회사와 비교해요. 비워 두면 비교하지 않아요."),f);
   const r=el("div");r.style.cssText="display:flex;flex-wrap:wrap;gap:8px";
   const dl2=(name,obj)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:"application/json"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-  const ex=el("button","outline","백업 내보내기");ex.type="button";ex.onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^jr[:-]|^ui_theme$/.test(k))o[k]=localStorage.getItem(k)}dl2(`radar_backup_${today()}.json`,{kind:"radar-backup",at:new Date().toISOString(),data:o});toast("백업 파일을 받았어요")};
+  const ex=el("button","outline","백업 내보내기");ex.type="button";ex.onclick=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^jr[:-]|^ui_theme$/.test(k)&&k!=="jr-key")o[k]=localStorage.getItem(k)}dl2(`radar_backup_${today()}.json`,{kind:"radar-backup",at:new Date().toISOString(),data:o});toast("백업 파일을 받았어요")};
   const im=el("button","outline","백업 가져오기");im.type="button";im.onclick=()=>{const fi=document.createElement("input");fi.type="file";fi.accept=".json,application/json";fi.onchange=async()=>{try{const o=JSON.parse(await fi.files[0].text());if(o.kind!=="radar-backup")throw 0;Object.entries(o.data).forEach(([k,v])=>localStorage.setItem(k,v));loadMarks();loadPic();try{pic=localStorage.getItem("jr-pic")==="on"}catch(e){}renderPal();toast(`가져왔어요 (${Object.keys(o.data).length}개 항목)`);render()}catch(e){toast("이 파일은 레이더 백업이 아니에요",true)}};fi.click()};
   // 추천 학습: 관심·지원=1, 패스=0. 받은 파일을 수집기 관리자에게 보내면 다음 학습에 반영
   const fb=el("button","outline","추천 학습용 파일");fb.type="button";fb.onclick=()=>{const rows=Object.entries(S.marks).map(([id,m])=>{const j=S.all.find(x=>x._id===id);return j&&{title:j.title,company:j.company,label:m==="패스"?0:1,sec:S.prof}}).filter(Boolean);dl2(`radar_feedback_${S.prof}_${today()}.json`,rows);toast(`${rows.length}건을 담았어요`)};
@@ -1039,7 +1050,7 @@ function openDrawer(id){
   if(!S.seen[id]&&canSave()){S.seen={...S.seen,[id]:today()};saveUser()}
   watchApp(id);render();if(first)$("dr-x")?.focus();
 }
-function closeDrawer(){if(!S.open)return;const id=S.open;S.open=null;watchApp(null);$("drawer").hidden=true;$("scrim").hidden=true;render();document.querySelector(`.jc[data-id="${CSS.escape(id)}"]`)?.focus()}
+function closeDrawer(){if(!S.open)return;const id=S.open;S.open=null;watchApp(null);$("drawer").hidden=true;$("scrim").hidden=true;render();document.querySelector(`.jc[data-id="${CSS.escape(id)}"],.rc[data-id="${CSS.escape(id)}"]`)?.focus();flushApp()}
 function stepDrawer(d){const v=S.visible;const i=v.indexOf(S.open);if(i<0)return;const n=v[i+d];if(n)openDrawer(n)}
 const editing=()=>{const a=document.activeElement;return a&&$("drawer").contains(a)&&/^(TEXTAREA|INPUT)$/.test(a.tagName)};
 function renderDrawer(){
@@ -1133,19 +1144,22 @@ function essaySection(j){
   return s;
 }
 const ensure=(a,i)=>{while(a.items.length<=i)a.items.push({q:"",a:""})};
-let appT=null,appSaving=false,appDirty=null;
+const appT={},appQ=new Set();let appSaving=false;
+function flushApp(){for(const id of Object.keys(appT)){clearTimeout(appT[id]);delete appT[id];saveApp(id)}}
+addEventListener("pagehide",flushApp);document.addEventListener("visibilitychange",()=>{if(document.hidden)flushApp()});
 function editApp(id,fn,rerender){
   const cur=S.app[id]||{appliedAt:"",items:[]};const a={appliedAt:cur.appliedAt||"",items:(cur.items||[]).map(x=>({...x}))};fn(a);S.app={...S.app,[id]:a};
   if(!a.appliedAt){const n=today();a.appliedAt=n;const di=$("ap-date");if(di&&!di.value)di.value=n}
   const st=$("ap-save");if(st)st.textContent=S.preview?"미리보기라 저장하지 않아요":"입력 중…";
   if(rerender){const D=$("drawer");D.dataset.id="";renderDrawer()}
-  clearTimeout(appT);appT=setTimeout(()=>saveApp(id),900);
+  clearTimeout(appT[id]);appT[id]=setTimeout(()=>{delete appT[id];saveApp(id)},900);
 }
 async function saveApp(id){
   if(S.preview||!canSave())return;
-  if(appSaving){appDirty=id;return}
+  appQ.add(id);if(appSaving)return;
   appSaving=true;const st=()=>$("ap-save");
-  try{do{const cur=appDirty||id;appDirty=null;const a=S.app[cur];await S.db.collection("data/users/"+S.uid).doc("app_"+cur).set({appliedAt:a.appliedAt||"",items:a.items||[],updatedAt:new Date().toISOString()})}while(appDirty);
+  try{while(appQ.size){const cur=appQ.values().next().value;appQ.delete(cur);const a=S.app[cur];if(a)await S.db.collection("data/users/"+S.uid).doc("app_"+cur).set({appliedAt:a.appliedAt||"",items:a.items||[],updatedAt:new Date().toISOString()})}
+    keepSnap(true);
     if(st())st().textContent="저장했어요"}
   catch(e){toast("자기소개서를 저장하지 못했어요. 잠시 후 다시 입력해 주세요.",true);if(st())st().textContent="저장 실패"}
   finally{appSaving=false}
@@ -1175,15 +1189,21 @@ function renderProf(){const p=$("prof");p.replaceChildren(...Object.entries(PROF
 // 지난 방문 때 본 수집일: 이번 방문 동안은 고정(S.since), 다음 방문을 위해 지금 수집일을 기억
 function initSince(){const run=S.meta?.runDate||today();let prev=null;try{prev=localStorage.getItem("jr-seenrun")}catch(e){}
   S.since=prev&&prev<=run?(prev===run?(sessionStorage.getItem("jr-since")||prev):prev):new Date(Date.parse(run)-864e5).toISOString().slice(0,10);
-  try{sessionStorage.setItem("jr-since",S.since);localStorage.setItem("jr-seenrun",run)}catch(e){}}
-function allSeen(){S.since=S.meta?.runDate||today();try{sessionStorage.setItem("jr-since",S.since)}catch(e){}render()}
+  try{sessionStorage.setItem("jr-since",S.since);localStorage.setItem("jr-seenrun",run)}catch(e){}
+  // 2026-12-26: 수집 회차(runAt)마다 본 공고 id 를 기억 → 아침·저녁 수집을 따로 구분. 처음 한 번은 옛 날짜 방식
+  const rk=S.meta?.runAt||run,ids=S.all.filter(j=>!j.kept).map(j=>j._id);let st=null;try{st=JSON.parse(localStorage.getItem("jr-seenids")||"null")}catch(e){}
+  if(st&&st.run!==rk){S.prevIds=new Set(st.ids||[]);st={run:rk,ids,prev:st.ids||[]}}else if(st&&st.prev){S.prevIds=new Set(st.prev)}else{S.prevIds=null;st={run:rk,ids,prev:null}}
+  try{localStorage.setItem("jr-seenids",JSON.stringify(st))}catch(e){}}
+function allSeen(){S.since=S.meta?.runDate||today();const ids=S.all.filter(j=>!j.kept).map(j=>j._id);S.prevIds=new Set(ids);
+  try{sessionStorage.setItem("jr-since",S.since);localStorage.setItem("jr-seenids",JSON.stringify({run:S.meta?.runAt||S.since,ids,prev:ids}))}catch(e){}render()}
 function moveAliasMarks(){let ch=false;
   for(const j of S.all)for(const a of (j.aliases||[])){
-    for(const k of ["marks","stage","memo","seen","trash","gone"]){const o=S[k];if(o[a]!=null&&o[j._id]==null){S[k]={...o,[j._id]:o[a]};ch=true}}}
+    for(const k of ["marks","stage","memo","seen","trash","gone","checks"]){const o=S[k];if(o[a]!=null&&o[j._id]==null){S[k]={...o,[j._id]:o[a]};ch=true}}
+    try{const A=LKEY("data/users/me/app_"+a),B=LKEY("data/users/me/app_"+j._id),v=localStorage.getItem(A);if(v!=null&&localStorage.getItem(B)==null)localStorage.setItem(B,v)}catch(e){}}
   if(ch)saveUser()}
 function applyProf(){const want=PROF_NAME[S.prof];S.jobs=S.all.filter(j=>!j.sec||j.sec.includes(want))}
 function renderHead(){renderProf();
-  const base=baseRows();const nNew=base.filter(isNew).length,nDue=base.filter(isDue).length,mine=base.filter(j=>!closed(j)&&laneOf(j)).length;
+  const base=baseRows();const nNew=base.filter(isNew).length,nDue=base.filter(isDue).length,mine=mineRows().length;
   const nTrash=S.jobs.filter(j=>S.trash[j._id]&&!S.gone[j._id]).length;
   const nRec=S.all.filter(j=>j.rec&&!S.gone[j._id]).length;
   const T=[["rec","추천","star",nRec||null,""],["list","목록","list",nNew,""],["cal","달력","cal",null,""],["mine","내 지원 현황","board",mine||null,""],["trash","휴지통","trash",nTrash||null,"mute"],["sites","사이트 바로가기","link",null,""]];
@@ -1223,12 +1243,12 @@ function rcDue(j){if(!isD(j.deadline))return"상시·마감일 없음";const n=d
 function rcDuty(j){let v=(j.duty_evidence||"").replace(/\s+/g," ").trim().replace(/^[ ㆍ·•\-*○■▶]+|[ ㆍ·•\-*○■▶]+$/g,"");const f=x=>x.replace(/[^0-9A-Za-z가-힣]/g,"");
   if(v.length<15||/^(#|모집요강)/.test(v)||f(j.title).includes(f(v))||f(v).includes(f(j.title))||/채용|모집/.test(v))return"";return v.length<=90?v:v.slice(0,88).trimEnd()+"…"}
 function renderRec(P){
-  const rows=S.all.filter(j=>j.rec&&!S.gone[j._id]).sort((a,b)=>a.rec-b.rec);S.visible=rows.map(j=>j._id);
+  const rows=S.all.filter(j=>j.rec&&active(j)&&matchQ(j)).sort((a,b)=>a.rec-b.rec);S.visible=rows.map(j=>j._id);
   if(!rows.length){P.append(emptyBox("star","지금 추천할 공고가 없어요","환경 분야(또는 PSM·공정안전·화학물질) · 대기업·우량 중견 · 적합도 상 · 직무 확인 · 마감 전인 공고가 생기면 여기와 텔레그램에 같이 올라와요."));return}
   const box=el("div","rec");
   const note=el("p","rec-note","추천 기준: 환경 분야(또는 PSM·공정안전·화학물질) · 대기업·우량 중견 · 적합도 상 · 직무 의심 아님 · 마감 전. 텔레그램은 이 중 새로 생긴 것을 하루 한 번 보내요.");
   box.append(note);
-  rows.forEach(j=>{const c=el("article","rc"+(S.marks[j._id]==="패스"?" passed":""));c.dataset.id=j._id;
+  rows.forEach(j=>{const c=el("article","rc"+(S.marks[j._id]==="패스"?" passed":"")+(S.sel===j._id?" sel":""));c.dataset.id=j._id;c.tabIndex=-1;
     const top=el("div","rc-top");const co=el("div","rc-co");co.append(el("b",null,rcName(j)),el("span",null,` (${rcKind(j)})`));top.append(co);
     if(j.tg)top.append(el("span","rc-tg","✓ 텔레그램 "+short(j.tg)));else if(isNew(j))top.append(el("span","rc-tg new","신규"));
     const ti=el("a","rc-ti",j.title);ti.href=safeUrl(j.link);ti.target="_blank";ti.rel="noopener noreferrer";if(!j.link){ti.removeAttribute("href")}
@@ -1246,6 +1266,14 @@ function renderPage(){const P=$("page");P.replaceChildren();S.visible=[];({rec:r
 function render(){renderHead();renderPage();if(S.open)renderDrawer()}
 function setTab(t){S.tab=t;S.sel=null;S.confirmEmpty=false;saveUI();render();window.scrollTo(0,0)}
 
+// ---------- 보관본(2026-12-26): 관심·지원·단계·메모·자소서가 있는 공고는 최소 정보를 저장해 둔다
+const KEEP_F=["company","title","link","deadline","deadline_time","posted","sec","co_tier","track","location","exp","edu","emp_type","firstSeen","company_form","employees","avg_salary","tier","fit"];
+const appIds=()=>{const o=[];try{for(let i=0;i<localStorage.length;i++){const m=/^jr:data\/users\/me\/app_(.+)$/.exec(localStorage.key(i)||"");if(m)o.push(m[1])}}catch(e){}return o};
+function keepSnap(save){const want=new Set([...Object.keys(S.marks).filter(i=>S.marks[i]==="관심"||S.marks[i]==="지원"),...Object.keys(S.stage),...Object.keys(S.memo),...appIds()]);
+  const k={};for(const id of want){const j=S.all.find(x=>x._id===id&&!x.kept);if(j){const o={};KEEP_F.forEach(f=>{if(j[f]!=null&&j[f]!=="")o[f]=j[f]});k[id]=o}else if(S.keep[id])k[id]=S.keep[id]}
+  const ch=JSON.stringify(k)!==JSON.stringify(S.keep);S.keep=k;if(save&&ch)saveUser()}
+function addKept(){const have=new Set();S.all.forEach(j=>{have.add(j._id);(j.aliases||[]).forEach(a=>have.add(a))});
+  for(const [id,o] of Object.entries(S.keep||{}))if(!have.has(id))S.all.push({...o,_id:id,id,status:"closed",kept:true,aliases:[]})}
 // ---------- 저장: 표시 문서 전체를 한 번에 하나씩 쓴다(겹치면 끝난 뒤 최신 상태로 한 번 더). 모르는 필드(raw)는 그대로 보존
 let saving=false,dirty=false;
 async function saveUser(){
@@ -1254,12 +1282,13 @@ async function saveUser(){
   if(!canSave())return;
   if(saving){dirty=true;return}
   saving=true;
-  try{do{dirty=false;await S.db.doc("data/users/"+S.uid+"/marks").set({...S.raw,m:S.marks,c:S.checks,stage:S.stage,memo:S.memo,seen:S.seen,trash:S.trash,gone:S.gone})}while(dirty);if(sv())sv().textContent="저장했어요"}
+  try{do{dirty=false;keepSnap(false);await S.db.doc("data/users/"+S.uid+"/marks").set({...S.raw,m:S.marks,c:S.checks,stage:S.stage,memo:S.memo,seen:S.seen,trash:S.trash,gone:S.gone,keep:S.keep})}while(dirty);if(sv())sv().textContent="저장했어요"}
   catch(e){toast("표시를 저장하지 못했어요. 잠시 후 다시 눌러 주세요.",true);if(sv())sv().textContent="저장 실패 · 다시 시도해 주세요"}
   finally{saving=false}
 }
 async function setStage(id,k){ // 관심 | 지원 | 서류합격 | 면접 | 최종합격 | 불합격 | 패스
   const m={...S.marks},st={...S.stage};
+  if(k==="지원"&&st[id]){toast(`지금 '${st[id]}' 단계예요. 단계는 상세에서 바꿔요`);return}
   if(k==="관심"||k==="패스"||k==="지원"){if(m[id]===k&&!st[id])delete m[id];else m[id]=k;delete st[id]}
   else{if(st[id]===k)delete st[id];else{st[id]=k;m[id]="지원"}}
   S.marks=m;S.stage=st;
@@ -1273,7 +1302,7 @@ $("q").oninput=e=>{S.q=e.target.value.trim().toLowerCase();S.sel=null;if(S.q&&(S
 $("q-clr").onclick=()=>{S.q="";$("q").value="";render();$("q").focus()};
 $("scrim").onclick=closeDrawer;
 function move(d){const v=S.visible;if(!v.length)return;let i=v.indexOf(S.sel);i=i<0?0:Math.max(0,Math.min(v.length-1,i+d));S.sel=v[i];if(S.open)openDrawer(S.sel);else renderPage();
-  const c=document.querySelector(`.jc[data-id="${CSS.escape(S.sel)}"]`);c?.scrollIntoView({block:"nearest"});c?.focus({preventScroll:true})}
+  const c=document.querySelector(`.jc[data-id="${CSS.escape(S.sel)}"],.rc[data-id="${CSS.escape(S.sel)}"]`);c?.scrollIntoView({block:"nearest"});c?.focus({preventScroll:true})}
 document.addEventListener("keydown",e=>{
   const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
   if(e.key==="Escape"){if(typing){if(e.target.id==="q"&&S.q){S.q="";e.target.value="";render()}e.target.blur();return}if(S.open)closeDrawer();return}
@@ -1347,20 +1376,20 @@ function ldoc(path){return{
   set:async v=>{localStorage.setItem(LKEY(path),JSON.stringify(v))}, // 용량 초과 등은 예외 → 기존 '저장 실패' 안내
   onSnapshot(cb){const v=readL(path);cb({exists:v!=null,data:()=>v});return()=>{}}}}
 const localDb={doc:ldoc,collection:p=>({doc:k=>ldoc(p+"/"+k)})};
-function loadMarks(){const d=readL("data/users/me/marks")||{};const{m,c,stage,memo,seen,trash,gone,...rest}=d;
-  S.raw=rest;S.marks=m||{};S.checks=c||{};S.stage=stage||{};S.memo=memo||{};S.seen=seen||{};S.trash=trash||{};S.gone=gone||{}}
+function loadMarks(){const d=readL("data/users/me/marks")||{};const{m,c,stage,memo,seen,trash,gone,keep,...rest}=d;
+  S.raw=rest;S.marks=m||{};S.checks=c||{};S.stage=stage||{};S.memo=memo||{};S.seen=seen||{};S.trash=trash||{};S.gone=gone||{};S.keep=keep||{}}
 (async()=>{
   S.db=localDb;S.uid="me";loadMarks();S.ready=true;
   // 링크를 받은 사람만: 공고 데이터는 암호문(data/jobs.enc), 열쇠는 링크의 # 뒤 k=… (서버로 전송되지 않음) → 이 브라우저에 기억
   const key=getKey();
   if(!key){S.loaded=true;render();$("page").replaceChildren(emptyBox("radar","받은 링크로 열어 주세요","이 페이지는 공유받은 링크로만 볼 수 있어요. 처음 받은 링크(끝에 #k=… 가 붙은 주소)를 한 번 열면 그다음부터는 이 브라우저에서 바로 열려요."));$("h1sub").textContent="열쇠 없음";return}
   try{const d=await openData(key);
-    S.all=(d.jobs||[]).map(j=>({_id:j.id,...j}));S.meta=d.meta||null;initSince();moveAliasMarks();applyProf()}
+    S.all=(d.jobs||[]).map(j=>({_id:j.id,...j}));S.meta=d.meta||null;addKept();initSince();moveAliasMarks();keepSnap(true);applyProf()}
   catch(e){S.loaded=true;render();$("page").replaceChildren(emptyBox("radar","공고 데이터를 불러오지 못했어요",(e&&e.message&&/열쇠/.test(e.message))?e.message:"잠시 후 새로고침해 주세요. 계속 안 되면 수집이 멈췄을 수 있어요."));$("h1sub").textContent="연결 안 됨";return}
   S.loaded=true;
   { const q=new URLSearchParams(location.search),v=q.get("v"),jid=q.get("j");   // 텔레그램 링크: 주소가 저장된 탭보다 우선
-    if(v&&({rec:1,list:1,cal:1,mine:1})[v])S.tab=v;
-    const hit=jid&&S.all.find(j=>j._id===jid||(j.aliases||[]).includes(jid));
+    if(v&&({rec:1,list:1,cal:1,mine:1})[v]){S.tab=v;saveUI()}
+    const hit=jid&&S.all.find(j=>(j._id===jid||(j.aliases||[]).includes(jid))&&!S.gone[j._id]);
     if(hit&&!hit.sec?.includes(PROF_NAME[S.prof])&&!(S.tab==="rec")){S.prof=hit.sec?.includes("환경")?"env":"safety";applyProf()}
     render();if(hit)openDrawer(hit._id);else if(jid)toast("그 공고는 지금 자료에 없어요(마감 뒤 정리됐을 수 있어요)");
     if(v||jid){q.delete("v");q.delete("j");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash)} }

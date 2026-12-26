@@ -331,6 +331,11 @@ SPLIT_CASES = [  # 2026-12-26 환경/안전 나누기 (제목, 원문 근거, �
     ("안전하고 편안한 치료 환경을 책임지는 보안대원을 모집합니다.", "", ["환경", "안전"], []),
     ("반도체 영역 중심 제조 MIS/SHE 영역 DT 프로 전문가 영입", "", ["환경", "안전"], []),
     ("아워홈 안전환경실 식재안전 담당자 채용", "", ["환경", "안전"], []),
+    # 2026-12-26 Codex 2차 검토로 고친 것
+    ("Air Emissions Permit Engineer (대기 인허가)", "", ["환경", "안전"], ["환경"]),   # MIS 가 Emissions 에 걸리면 안 됨
+    ("생산현장 안전관리 담당", "", ["환경", "안전"], ["안전"]),                       # 건설 '현장 안전관리'와 다름
+    ("ISO 45001 인증 운영 안전보건 담당", "", ["환경", "안전"], ["안전"]),           # 경영시스템 인증은 안전 일
+    ("산업안전 담당자 채용", "", ["환경"], ["안전"]),                                # 원래 분야가 틀려도 제목을 따름
 ]
 
 
@@ -338,7 +343,8 @@ def check_tiers():
     sys.path.insert(0, str(ROOT / "도구"))
     import export_site as ex
     mids = ("OO화학",)
-    bad = [f"분야 나누기: {t} → {ex.split_fields({'title': t, 'duty_evidence': ev}, sec)}" for t, ev, sec, want in SPLIT_CASES if ex.split_fields({"title": t, "duty_evidence": ev}, sec) != want]
+    bad = [] if ex.split_fields({"title": "환경안전 담당", "company": "OO엔지니어링"}, ["환경", "안전"]) == ["환경", "안전"] else ["분야 나누기: 엔지니어링 회사를 건설사로 봄"]
+    bad += [f"분야 나누기: {t} → {ex.split_fields({'title': t, 'duty_evidence': ev}, sec)}" for t, ev, sec, want in SPLIT_CASES if ex.split_fields({"title": t, "duty_evidence": ev}, sec) != want]
     bad += [f"직무 거르기: {t}" for t, du, sc, fl, want in OFF_CASES if ex.off_target({"title": t, "duty": du, "rel_score": sc, "duty_flag": fl}) != want]
     return bad + [f"등급 {r['company']} → {ex.co_tier(r, s, {}, mids)[0]} (기대 {w})" for r, s, w in TIER_CASES if ex.co_tier(r, s, {}, mids)[0] != w]
 
