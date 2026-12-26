@@ -3,8 +3,10 @@
 name: collect
 on:
   schedule:
-    - cron: "50 23 * * *"  # UTC 23:50 = KST 08:50 (아침에 올라온 공고를 출근 전에)
-    - cron: "50 9 * * *"   # UTC 09:50 = KST 18:50 (GitHub 사정으로 수십 분 늦을 수 있음)
+    # 2026-12-26: PC 가 꺼져도 제시간 근처에 돌게. GitHub 예약은 3~7시간씩 늦게 오지만 30분마다 걸어 두면 늦게 온 것들이
+    # 끊이지 않고 도착한다 → 08:50·18:50 이 지난 뒤 처음 도착한 한 번만 수집하고 나머지는 gate 가 스스로 취소한다.
+    # 정각은 GitHub 가 가장 붐벼서 더 늦으므로 17·47분.
+    - cron: "17,47 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,23 +16,29 @@ concurrency:
   group: collect
   cancel-in-progress: false
 jobs:
-  # GitHub 예약 실행은 3~7시간씩 늦게 온다(2026-12 실측). 그래서 정시 실행은 PC 예약 작업(JobRadar_수집요청_아침·저녁)이
-  # 08:50·18:50 에 workflow_dispatch 로 요청하고, 늦게 온 예약 실행은 최근 8시간 안에 돈(또는 도는) 실행이 있으면 스스로 취소한다.
-  # PC 가 꺼져 있던 날은 예약 실행이 늦게라도 대신 돈다. 취소된 실행은 고장 알림 셈에서 빠진다(성공·실패·시간 초과만 셈)
+  # GitHub 예약 실행은 3~7시간씩 늦게 온다(2026-12 실측). PC 예약 작업(JobRadar_수집요청_아침·저녁)이 08:50·18:50 에
+  # workflow_dispatch 로 요청하면 그게 먼저 돈다. PC 가 꺼져 있으면 30분마다 걸린 예약 실행 중 정해진 시각 뒤 처음 온 것이 돈다.
+  # 판단: 가장 최근 수집 시각(08:50 또는 18:50 KST) 뒤에 이미 시작한 수집(성공·실패·진행 중)이 있으면 취소.
+  # 취소된 실행은 고장 알림 셈에서 빠진다(성공·실패·시간 초과만 셈). 실패도 한 번으로 셈 → 30분마다 실패 알림이 쏟아지지 않음
   gate:
     runs-on: ubuntu-latest
     permissions:
       actions: write
     steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'schedule'
+        with:
+          sparse-checkout: 도구/collect_gate.py
+          sparse-checkout-cone-mode: false
       - name: 늦게 온 예약 실행이면 건너뛰기
         if: github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          since=$(date -u -d '8 hours ago' +%Y-%m-%dT%H:%M:%SZ)
-          n=$(gh api "repos/${{ github.repository }}/actions/workflows/collect.yml/runs?created=>$since&per_page=20" \
-                --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.conclusion == \"success\" or .status != \"completed\")] | length")
-          echo "최근 8시간 실행: $n"
+          read since label < <(python3 도구/collect_gate.py)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/collect.yml/runs?created=>=$since&per_page=100" \
+                --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.conclusion != \"cancelled\" and .conclusion != \"skipped\")] | length")
+          echo "기준 수집 시각 $label ($since) 뒤 수집: $n"
           if [ "$n" -gt 0 ]; then gh run cancel ${{ github.run_id }} -R ${{ github.repository }}; sleep 60; exit 1; fi
   collect:
     needs: gate
