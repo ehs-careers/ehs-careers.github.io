@@ -1,4 +1,4 @@
-# [깊은 훑기] 주 2회(일·수 새벽 3시) 모음 검색만 깊게 — 오래 열려 있는 대기업 상시 공고(BGF리테일 등)를 잡는다. 매일 수집과 같은 저장 흐름 → site/data/jobs.json 갱신 → 웹 페이지(GitHub Pages) 배포.
+# [깊은 훑기] 주 2회(일·수 새벽 3시) 모음 검색만 깊게 — 오래 열려 있는 대기업 상시 공고(BGF리테일 등)를 잡는다. 매일 수집과 같은 저장 흐름 → 웹페이지/data/jobs.json 갱신 → 웹 페이지(GitHub Pages) 배포.
 # 실패하면 GitHub 이 저장소 주인에게 메일을 보낸다. 수동 실행: Actions 탭 → collect → Run workflow
 name: deep
 on:
@@ -20,10 +20,10 @@ jobs:
       tests: ${{ steps.tests.outcome }}
       health: ${{ steps.health.outcome }}
     env:
-      JOBRADAR_DATA: state        # radar.db(암호문으로) · company_cache.json 을 저장소에 보관 → 어제 목록과 비교
+      JOBRADAR_DATA: 상태        # radar.db(암호문으로) · company_cache.json 을 저장소에 보관 → 어제 목록과 비교
       PYTHONIOENCODING: utf-8
       RADAR_KEY: ${{ secrets.RADAR_KEY }}   # 링크의 #k= 와 같은 열쇠. 저장소에는 암호문만 올라간다
-      JOBRADAR_DEEP: "1"                    # 모음 검색을 깊게(portals/aggregators.py)
+      JOBRADAR_DEEP: "1"                    # 모음 검색을 깊게(수집처/aggregators.py)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,43 +35,43 @@ jobs:
       - name: 어제 목록 풀기
         # 풀기 실패(열쇠 틀림)는 여기서 멈춘다 — 빈 목록으로 계속하면 모든 공고가 '신규'가 되고 기록이 사라진다
         run: |
-          if [ -f state/radar.db.enc ]; then python tools/seal.py dec state/radar.db.enc state/radar.db; else echo "첫 실행: 빈 목록에서 시작"; fi
+          if [ -f 상태/radar.db.enc ]; then python 도구/seal.py dec 상태/radar.db.enc 상태/radar.db; else echo "첫 실행: 빈 목록에서 시작"; fi
       - name: 회귀 테스트 (실패해도 수집은 계속, 마지막에 실패 처리)
         # 관문으로 두면 테스트 자체의 결함이 수집 전체를 멈춘다(2026-10-15~12-19 두 달 중단)
         id: tests
         continue-on-error: true
-        run: python tests/run_tests.py
+        run: python 시험/run_tests.py
       - name: 수집
-        run: mkdir -p state && python job_radar.py --no-notify --no-verify --only "검색" 2>&1 | tee state/log.txt   # 일부 사이트 실패해도 다음 단계 진행
+        run: mkdir -p 상태 && python 채용레이더.py --no-notify --no-verify --only "검색" 2>&1 | tee 상태/log.txt   # 일부 사이트 실패해도 다음 단계 진행
       - name: 웹 데이터 만들기
-        run: python tools/export_site.py
+        run: python 도구/export_site.py
       - name: 건강 검진 (이상하면 마지막에 실패 처리 → GitHub 메일)
         id: health
         continue-on-error: true
-        run: python tools/health_check.py
+        run: python 도구/health_check.py
       - name: 텔레그램 알림 (새 추천 공고·일요일 요약)
         # 보낸 기록을 radar.db 에 적으므로 잠그기 전에. 알림이 실패해도 수집 결과는 저장한다
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python tools/notify_telegram.py jobs
+        run: python 도구/notify_telegram.py jobs
       - name: 잠그기 (공고 데이터는 암호문만 저장·게시)
         run: |
-          python tools/seal.py enc state/radar.db state/radar.db.enc
-          python tools/seal.py enc site/data/jobs.json site/data/jobs.enc
-          rm -f site/data/jobs.json
+          python 도구/seal.py enc 상태/radar.db 상태/radar.db.enc
+          python 도구/seal.py enc 웹페이지/data/jobs.json 웹페이지/data/jobs.enc
+          rm -f 웹페이지/data/jobs.json
       - name: 결과 저장
         run: |
           git config user.name "job-radar-bot"
           git config user.email "job-radar-bot@users.noreply.github.com"
           # 없는 파일이 목록에 있으면 git add 전체가 실패해 아무것도 저장되지 않는다 → 있는 것만 더한다
-          for f in state/radar.db.enc state/company_cache.json site/data/jobs.enc site/data/health.json ml/user_labels.json; do [ -e "$f" ] && git add "$f"; done
+          for f in 상태/radar.db.enc 상태/company_cache.json 웹페이지/data/jobs.enc 웹페이지/data/health.json 관련도학습/user_labels.json; do [ -e "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -m "깊은 훑기 $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M')"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: 웹페이지
       - name: 건강 검진 결과 알림
         if: steps.health.outcome == 'failure' || steps.tests.outcome == 'failure'
         run: echo "이상 — 로그의 '회귀 테스트'·'건강 검진' 단계를 보세요" && exit 1
@@ -104,4 +104,4 @@ jobs:
           HEALTH_OUTCOME: ${{ needs.collect.outputs.health }}
           WORKFLOW_FILE: deep.yml
           GH_TOKEN: ${{ github.token }}
-        run: python3 tools/notify_telegram.py status
+        run: python3 도구/notify_telegram.py status

@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """회귀 테스트: 가짜 채용 페이지 3종(정적 목록 / JS로 그려지는 포털 / 여러 회사가 섞인 검색)에서
 들어와야 할 공고는 들어오고, 빠져야 할 공고는 빠지는지 확인한다. 수집 로직을 고친 뒤 반드시 실행.
-사용: python tests/run_tests.py   (통과 시 exit 0)"""
+사용: python 시험/run_tests.py   (통과 시 exit 0)"""
 import json, os, shutil, sqlite3, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-FX = HERE / "fixtures"
+FX = HERE / "예시자료"
 
 MUST_KEEP = {
     "2026년 사무직 신입사원 채용 (안전환경)",      # 대기업 신입·안전환경
@@ -45,8 +45,8 @@ COMPANY_CASES = [
 
 def check_company():
     sys.path.insert(0, str(ROOT))
-    import job_radar as jr
-    st = json.loads((ROOT / "settings.json").read_text(encoding="utf-8"))
+    import 채용레이더 as jr
+    st = json.loads((ROOT / "설정.json").read_text(encoding="utf-8"))
     bad = []
     for block, co, large in COMPANY_CASES:
         got = jr.find_company(block, st)
@@ -63,7 +63,7 @@ EXP_CASES = {"채용 8 D-6 홈페이지 지원 핵심 정보 경력 경력 5~10�
 
 def check_exp():
     sys.path.insert(0, str(ROOT))
-    import verify_jobs as vj
+    import 공고검증 as vj
     return [f"{t} → {vj.exp_of(t)!r} (기대 {w!r})" for t, w in EXP_CASES.items() if vj.exp_of(t) != w]
 
 
@@ -102,7 +102,7 @@ POSTING_CASES = [
 
 
 def check_posting():
-    import job_radar as jr
+    import 채용레이더 as jr
     bad = []
     for ti, href, block, keep in POSTING_CASES:
         why = jr.not_a_posting({"title": ti, "href": href, "block": block}, {})
@@ -112,7 +112,7 @@ def check_posting():
 
 
 def check_duty():
-    import verify_jobs as vj
+    import 공고검증 as vj
     bad = []
     for ti, body, want, flag in DUTY_CASES:
         v, ev, ex = vj.duty_check(ti, body)
@@ -151,7 +151,7 @@ CANON_CASES = [
 
 def check_parsing():
     import datetime as dt
-    import job_radar as jr
+    import 채용레이더 as jr
     bad = []
     for block, today, want in DEADLINE_CASES:
         got = jr.parse_deadline(block, dt.date.fromisoformat(today))
@@ -167,7 +167,7 @@ def check_merge():
     """merge 규칙: 같은 공고 번호는 기존 행에 합침 / 원문 확인 값은 화면 값으로 안 덮음 / 원문상 마감은 다시 안 엶 /
     실패한 소스의 공고는 7일 규칙으로 안 닫음 (2026-10-08)"""
     import datetime as dt
-    import job_radar as jr
+    import 채용레이더 as jr
     old_path = jr.DB_PATH
     jr.DB_PATH = ":memory:"
     try:
@@ -212,7 +212,7 @@ def check_merge():
     return bad
 
 
-# 분야 판정 (docs/profiles_spec.md 의 사용자 원문 기준): (제목, 회사, 규모 등급, 기대 분야)
+# 분야 판정 (문서/profiles_spec.md 의 사용자 원문 기준): (제목, 회사, 규모 등급, 기대 분야)
 SECTION_CASES = [
     # 2026-10-12 공개 목록 점검 오탐: 영문 약어가 단어 속에 걸림(mESH→ESH), '환경'·'안전'이 일반 낱말, 현장·운영직·대행
     ("다자간 음성통신 인터컴(mesh intercom) 펌웨어 개발", "(주)세나테크놀로지", 4, []),
@@ -300,7 +300,7 @@ TIER_CASES = [
 
 
 def check_tiers():
-    sys.path.insert(0, str(ROOT / "tools"))
+    sys.path.insert(0, str(ROOT / "도구"))
     import export_site as ex
     mids = ("OO화학",)
     return [f"등급 {r['company']} → {ex.co_tier(r, s, {}, mids)[0]} (기대 {w})" for r, s, w in TIER_CASES if ex.co_tier(r, s, {}, mids)[0] != w]
@@ -330,7 +330,7 @@ DUP_CASES = [
 
 
 def check_dups():
-    sys.path.insert(0, str(ROOT / "tools"))
+    sys.path.insert(0, str(ROOT / "도구"))
     import dedup_view as dv
     bad = []
     for (ca, ta), (cb, tb), want in DUP_CASES:
@@ -350,14 +350,14 @@ API_FIELD_CASES = [("경력 | 상시 | 안전/보건/환경 | 울산", True), ("
 
 
 def check_api_field():
-    import job_radar as jr
+    import 채용레이더 as jr
     return [f"직무 목록 {b!r} → {bool(jr.API_FIELD.search(b))} (기대 {w})" for b, w in API_FIELD_CASES if bool(jr.API_FIELD.search(b)) != w]
 
 
 def check_aggregator_block():
     """모음 검색 공고는 본문의 '검색:환경안전' 기록 때문에 통과하면 안 된다 (2026-10-11 실제 사고: 1,350건 유입)"""
     import datetime as dt
-    import job_radar as jr
+    import 채용레이더 as jr
     s = jr.load_settings()
     src = {"type": "api", "name": "t", "url": "https://x", "company": "", "adapter": "aggregators:사람인 대기업·공기업·외국계", "default_rank": 4}
     bad = []
@@ -370,9 +370,9 @@ def check_aggregator_block():
 
 
 def check_sections():
-    sys.path.insert(0, str(ROOT / "ml"))
+    sys.path.insert(0, str(ROOT / "관련도학습"))
     import relevance as R
-    st = json.loads((ROOT / "settings.json").read_text(encoding="utf-8"))
+    st = json.loads((ROOT / "설정.json").read_text(encoding="utf-8"))
     return [f"분야 {t} / {c} → {R.sections({'title': t, 'company': c}, st, rk)} (기대 {w})"
             for t, c, rk, w in SECTION_CASES if R.sections({"title": t, "company": c}, st, rk) != w]
 
@@ -380,7 +380,7 @@ def check_sections():
 def check_breaker():
     """같은 사이트가 연달아 응답 없음 → 쉬었다 두 번까지만 떠 보고 나머지는 건너뛴다 (2026-10-12 아침: 사람인 무응답으로 150초×수십 곳 → 전체 한도 초과)"""
     import asyncio
-    import job_radar as jr
+    import 채용레이더 as jr
     calls, real = [], jr._fetch_page
 
     async def fake(ctx, src, pattern, timeout, debug, static, block_re, res):
@@ -414,7 +414,7 @@ def check_breaker():
 def check_notify():
     """텔레그램 알림: 같은 공고 재발송 금지 · 하루 1번 · 의심·마감·중견기타 제외 · 일요일 요약은 0건이어도 · 전송 실패 시 기록 안 함 · 고장 반복 억제"""
     import datetime as dt, contextlib, io
-    sys.path.insert(0, str(ROOT / "tools"))
+    sys.path.insert(0, str(ROOT / "도구"))
     import notify_telegram as N
     base = {"status": "open", "sec": ["환경"], "co_tier": "대기업", "fit": "상", "duty": "확인", "deadline": "2026-12-30", "company": "A<사>", "title": "환경안전", "exp": "", "location": "", "link": "https://x.kr/?a=1&b=2", "firstSeen": "2026-12-18"}
     J = [dict(base, id=f"n{i}") for i in range(5)] + [dict(base, id="x1", duty="의심"), dict(base, id="x2", deadline="2026-12-01"), dict(base, id="x3", co_tier="중견·기타"), dict(base, id="x4", sec=["안전"]), dict(base, id="x5", status="closed")]
@@ -467,7 +467,7 @@ def main():
     sp.write_text(json.dumps(src, ensure_ascii=False), encoding="utf-8")
     env = dict(os.environ, JOBRADAR_DATA=str(tmp / "data"), PYTHONIOENCODING="utf-8",
                JOBRADAR_TODAY="2026-10-04")  # fixtures 를 만든 날. 고정하지 않으면 마감일이 지나 테스트가 깨지고 수집 전체가 멈춘다(2026-10-15~12-19 실제 사고)
-    r = subprocess.run([sys.executable, str(ROOT / "job_radar.py"), "--sources", str(sp), "--no-notify"],
+    r = subprocess.run([sys.executable, str(ROOT / "채용레이더.py"), "--sources", str(sp), "--no-notify"],
                        cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         print(r.stdout[-2000:], r.stderr[-2000:]); print("FAIL: 수집기 실행 오류"); sys.exit(1)

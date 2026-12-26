@@ -1,21 +1,21 @@
 # -*- coding: utf-8 -*-
-"""분야 규칙 점검: 사람이 하나씩 본 정답지(docs/audit/gold_*.json, PC 전용 — 공개 저장소에 없음)에 지금 규칙을 다시 적용해
-'빼야 하는데 남은 것(오탐)'과 '남아야 하는데 빠진 것(누락)'을 센다. 규칙(settings.json profiles)을 고친 뒤 실행.
-사용: python tools/audit_precision.py [정답지 경로]   (누락이 1건이라도 있으면 exit 1 — 재현율 우선)"""
+"""분야 규칙 점검: 사람이 하나씩 본 정답지(문서/점검/gold_*.json, PC 전용 — 공개 저장소에 없음)에 지금 규칙을 다시 적용해
+'빼야 하는데 남은 것(오탐)'과 '남아야 하는데 빠진 것(누락)'을 센다. 규칙(설정.json profiles)을 고친 뒤 실행.
+사용: python 도구/audit_precision.py [정답지 경로]   (누락이 1건이라도 있으면 exit 1 — 재현율 우선)"""
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "ml"))
+sys.path.insert(0, str(ROOT / "관련도학습"))
 import relevance as R  # noqa: E402
 
 
 def main(paths):
-    st = json.loads((ROOT / "settings.json").read_text(encoding="utf-8"))
-    paths = paths or sorted((ROOT / "docs" / "audit").glob("gold_*.json"))
+    st = json.loads((ROOT / "설정.json").read_text(encoding="utf-8"))
+    paths = paths or sorted((ROOT / "문서" / "점검").glob("gold_*.json"))
     if not paths:
-        print("정답지 없음(docs/audit/gold_*.json)"); return 0
+        print("정답지 없음(문서/점검/gold_*.json)"); return 0
     fp, fn, n = [], [], 0
     for p in paths:
         for it in json.loads(Path(p).read_text(encoding="utf-8"))["items"]:

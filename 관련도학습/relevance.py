@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""직무 관련성 판정: 규칙 v2(넓은 그물) + 학습 모델(오탐 제거). job_radar.py 와 실험 코드가 함께 쓴다."""
+"""직무 관련성 판정: 규칙 v2(넓은 그물) + 학습 모델(오탐 제거). 채용레이더.py 와 실험 코드가 함께 쓴다."""
 import re
 
 
@@ -9,7 +9,7 @@ def text(r):
 
 def build_model():
     # scikit-learn 은 여기서만 불러온다. rule_v2(규칙 판정)는 scikit-learn 없이도 돌아야 하기 때문
-    # (미설치이거나 스마트 앱 컨트롤이 DLL을 막으면 job_radar.py 가 규칙만으로 진행한다).
+    # (미설치이거나 스마트 앱 컨트롤이 DLL을 막으면 채용레이더.py 가 규칙만으로 진행한다).
     from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.pipeline import make_pipeline, make_union
     from sklearn.linear_model import LogisticRegression
@@ -30,7 +30,7 @@ def rule_v2(r, s):
     return bool(_re(s, "rule_v2_include").search(r["title"])) and not _re(s, "rule_v2_exclude").search(r["title"] + " " + r.get("company", ""))
 
 
-# ---------------------------------------------------------------- 분야(환경 / 안전) — settings.profiles, 요구사항 원문은 docs/profiles_spec.md
+# ---------------------------------------------------------------- 분야(환경 / 안전) — settings.profiles, 요구사항 원문은 문서/profiles_spec.md
 def _pre(p, key):
     k = (id(p), key)
     if k not in _cache:

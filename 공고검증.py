@@ -10,7 +10,7 @@
 - 결과: "확인"(본문 근거 있음) / "제목만"(본문이 이미지 등이라 근거 없음, 제목은 환경·안전) / "의심"(제목·본문 모두 약함)
 - 건설현장·시설관리 신호가 보이면 따로 표시(제외 판단은 사람이 하도록 표시만)
 
-사용 (단독):  python verify_jobs.py <입력.json> <출력.json>
+사용 (단독):  python 공고검증.py <입력.json> <출력.json>
 """
 import difflib
 import gzip
@@ -29,7 +29,7 @@ SARAMIN = "https://www.saramin.co.kr"
 
 
 def _get(url, timeout=40, data=None, referer=None):
-    from job_radar import http_get, UA
+    from 채용레이더 import http_get, UA
     if data is None:
         return http_get(url, timeout)
     req = urllib.request.Request(url, data=urllib.parse.urlencode(data).encode(), headers={
@@ -169,7 +169,7 @@ def saramin_detail(rec):
     url = f"{SARAMIN}/zf_user/jobs/relay/view?view_type=list&rec_idx={rec}"
     page = _retry(_get, url)
     out = {"rec_idx": rec, "link": url, "source_site": "사람인"}
-    m = re.search(r"company-info/view\?csn=([A-Za-z0-9%=+/]+)", page)  # 회사 비교(company_info)용 사람인 회사 번호
+    m = re.search(r"company-info/view\?csn=([A-Za-z0-9%=+/]+)", page)  # 회사 비교(회사정보)용 사람인 회사 번호
     if m:
         out["csn"] = urllib.parse.unquote(m.group(1))
     m = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]*)"', page)
@@ -307,7 +307,7 @@ def saramin_find(company, title):
 def saramin_company_find(company, title, sources_path=None):
     """소스 목록에 있는 그 회사의 사람인 회사 페이지에서 같은 공고를 찾는다 (캐치 등에서 온 공고용)."""
     import os
-    p = sources_path or os.path.join(os.path.dirname(os.path.abspath(__file__)), "sources.json")
+    p = sources_path or os.path.join(os.path.dirname(os.path.abspath(__file__)), "수집처목록.json")
     try:
         srcs = json.load(open(p, encoding="utf-8"))
     except Exception:

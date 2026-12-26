@@ -1,5 +1,5 @@
 """공정위 기업집단포털(egroup.go.kr)에서 공시대상기업집단 + 상호출자제한기업집단과
-전체 소속회사 명단을 받아 data/large_groups.json 을 만든다. (표준 라이브러리만 사용)
+전체 소속회사 명단을 받아 자료/large_groups.json 을 만든다. (표준 라이브러리만 사용)
 
 출처 화면: 기업집단포털 > 기업집단 현황 > 지정현황 (/egps/ps/io/kap/appnSttusList.do)
   - 탭3 '자산별 지정현황'  : selectAjaxAssetsAppnSttusList.do  (순위·집단명·동일인·계열회사수·자산총액)
@@ -8,8 +8,8 @@
   - 조회 년월 목록        : /egps/ps/io/ocm/selectYmList.do
 
 매년 5월 1일 지정 후 다시 실행:
-    python tools/build_large_groups.py            # 가장 최근 년월
-    python tools/build_large_groups.py --ym 202605
+    python 도구/build_large_groups.py            # 가장 최근 년월
+    python 도구/build_large_groups.py --ym 202605
 """
 import argparse
 import html
@@ -27,7 +27,7 @@ PAGE = "/egps/ps/io/kap/appnSttusList.do"
 YM_LIST = "/egps/ps/io/ocm/selectYmList.do"
 GROUPS = "/egps/ps/io/kap/selectAjaxAssetsAppnSttusList.do"
 AFFILIATES = "/egps/ps/io/kap/selectAjaxAppnPsitnCmpnySumryList.do"
-OUT = Path(__file__).resolve().parent.parent / "data" / "large_groups.json"
+OUT = Path(__file__).resolve().parent.parent / "자료" / "large_groups.json"
 DELAY = 2.5  # 요청 간 간격(초)
 
 # 공정위 공식 표기는 영문 약칭을 한글로 적는다(에스케이하이닉스). 공고에는 SK하이닉스로 나오므로 별칭을 만든다.

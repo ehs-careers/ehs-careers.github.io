@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """텔레그램 알림 (2026-12-19). 바빠서 사이트를 안 열어도 좋은 공고가 찾아오게 한다.
-  python tools/notify_telegram.py jobs    # 수집 뒤: 새 추천 공고(하루 1번, 최대 3건 표시) + 일요일 요약
-  python tools/notify_telegram.py status  # 실행 끝: 고장·복구 알림 (환경변수 RUN_RESULT 등)
-  python tools/notify_telegram.py test    # 연결 확인
-  python tools/notify_telegram.py sample  # 지금 게시된 자료로 예시 1통 (보낸 기록을 남기지 않음)
+  python 도구/notify_telegram.py jobs    # 수집 뒤: 새 추천 공고(하루 1번, 최대 3건 표시) + 일요일 요약
+  python 도구/notify_telegram.py status  # 실행 끝: 고장·복구 알림 (환경변수 RUN_RESULT 등)
+  python 도구/notify_telegram.py test    # 연결 확인
+  python 도구/notify_telegram.py sample  # 지금 게시된 자료로 예시 1통 (보낸 기록을 남기지 않음)
   --dry : 보내지 않고 화면에만 출력 (공개 저장소 로그에 공고가 남지 않게 클라우드에서는 쓰지 않는다)
 비밀값 TELEGRAM_BOT_TOKEN · TELEGRAM_CHAT_ID 가 없으면 아무것도 하지 않는다. 보낸 공고는 radar.db 의 notified 표에 적어 다시 보내지 않는다."""
 import datetime as dt
@@ -168,9 +168,9 @@ def run_jobs(dry=False, now=None, db=None, src=None, sender=send):
     now = now or dt.datetime.now(KST)
     if db is None:
         sys.path.insert(0, str(ROOT))
-        import job_radar as jr
+        import 채용레이더 as jr
         db = jr.DB_PATH
-    data = json.loads(Path(src or ROOT / "site" / "data" / "jobs.json").read_text(encoding="utf-8"))
+    data = json.loads(Path(src or ROOT / "웹페이지" / "data" / "jobs.json").read_text(encoding="utf-8"))
     con = sqlite3.connect(db)
     con.execute("CREATE TABLE IF NOT EXISTS notified(id TEXT PRIMARY KEY, at TEXT)")
     con.execute("CREATE TABLE IF NOT EXISTS notify_state(k TEXT PRIMARY KEY, v TEXT)")
@@ -194,7 +194,7 @@ def run_jobs(dry=False, now=None, db=None, src=None, sender=send):
 
 def run_sample(dry=False, now=None, src=None, sender=send):
     now = now or dt.datetime.now(KST)
-    data = json.loads(Path(src or ROOT / "site" / "data" / "jobs.json").read_text(encoding="utf-8"))
+    data = json.loads(Path(src or ROOT / "웹페이지" / "data" / "jobs.json").read_text(encoding="utf-8"))
     day = now - dt.timedelta(days=1) if now.weekday() == 6 else now  # 일요일에도 평일 모양으로
     msgs = plan(data, set(), {}, day)
     at = (data["meta"].get("runAt") or "")[:10]

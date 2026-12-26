@@ -6,10 +6,10 @@
 어제까지 본 목록(radar.db)과 비교해 처음 보는 공고만 '신규'로 알려준다.
 
 사용법
-  python job_radar.py            # 수집 → 비교 → 리포트(radar.html) → 알림
-  python job_radar.py --debug    # 사이트별 화면 텍스트를 debug/ 폴더에 저장 (수집이 0건인 사이트 점검용)
-  python job_radar.py --only 사람인   # 이름에 '사람인'이 들어간 소스만 실행
-  python job_radar.py --show     # 수집 없이 마지막 리포트만 열기
+  python 채용레이더.py            # 수집 → 비교 → 리포트(radar.html) → 알림
+  python 채용레이더.py --debug    # 사이트별 화면 텍스트를 debug/ 폴더에 저장 (수집이 0건인 사이트 점검용)
+  python 채용레이더.py --only 사람인   # 이름에 '사람인'이 들어간 소스만 실행
+  python 채용레이더.py --show     # 수집 없이 마지막 리포트만 열기
 """
 import argparse
 import asyncio
@@ -32,7 +32,7 @@ except Exception:
     pass
 
 BASE = Path(__file__).resolve().parent
-sys.path.insert(0, str(BASE / "ml"))
+sys.path.insert(0, str(BASE / "관련도학습"))
 # 자주 바뀌는 파일(DB·리포트·디버그)은 OneDrive 동기화 충돌을 피하려고 PC 로컬 폴더에 쓴다.
 # 코드·설정·학습 데이터는 이 폴더(OneDrive 가능)에 그대로 둔다.
 def _data_dir():
@@ -41,7 +41,7 @@ def _data_dir():
     elif os.name == "nt" and os.environ.get("LOCALAPPDATA"):
         d = Path(os.environ["LOCALAPPDATA"]) / "JobRadar"
     else:
-        d = BASE / "data"
+        d = BASE / "자료"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -65,9 +65,9 @@ def load_json(name):
 
 
 def load_settings():
-    """settings.json + settings.local.json(개인 값: 현재 회사 등 — 공개 저장소에 올리지 않음)을 위쪽 키 단위로 덮어쓴다."""
-    s = load_json("settings.json")
-    local = BASE / "settings.local.json"
+    """설정.json + 설정_PC.json(개인 값: 현재 회사 등 — 공개 저장소에 올리지 않음)을 위쪽 키 단위로 덮어쓴다."""
+    s = load_json("설정.json")
+    local = BASE / "설정_PC.json"
     if local.exists():
         for k, v in json.loads(local.read_text(encoding="utf-8")).items():
             s[k] = {**s[k], **v} if isinstance(v, dict) and isinstance(s.get(k), dict) else v
@@ -209,11 +209,11 @@ async def fetch_source(ctx, src, pattern, timeout, debug, gsem, host_locks, gap,
 
 
 def run_adapter(src):
-    """type 'api' 소스: portals/<모듈>.py 가 사이트 내부 API 로 공고 목록을 준다(대기업 채용 사이트는 JS 화면이라 HTML 로는 못 읽음, 2026-10-08).
-    adapter 'samsung' → portals.samsung.fetch() / 'recruiter' + tenant → fetch(tenant, company) / 'groups:현대자동차그룹' → FETCHERS[키]()"""
+    """type 'api' 소스: 수집처/<모듈>.py 가 사이트 내부 API 로 공고 목록을 준다(대기업 채용 사이트는 JS 화면이라 HTML 로는 못 읽음, 2026-10-08).
+    adapter 'samsung' → 수집처.samsung.fetch() / 'recruiter' + tenant → fetch(tenant, company) / 'groups:현대자동차그룹' → FETCHERS[키]()"""
     import importlib
     mod, _, key = src["adapter"].partition(":")
-    m = importlib.import_module(f"portals.{mod}")
+    m = importlib.import_module(f"수집처.{mod}")
     if key:
         return m.FETCHERS[key]()
     if src.get("tenant"):
@@ -425,11 +425,11 @@ _GROUPS = None
 
 
 def large_group_of(name):
-    """공정위 지정 대기업집단 소속회사 명단(data/large_groups.json)에서 회사명 전체 일치로 그룹명. 없으면 ''."""
+    """공정위 지정 대기업집단 소속회사 명단(자료/large_groups.json)에서 회사명 전체 일치로 그룹명. 없으면 ''."""
     global _GROUPS
     if _GROUPS is None:
         _GROUPS = {}
-        p = BASE / "data" / "large_groups.json"
+        p = BASE / "자료" / "large_groups.json"
         if p.exists():
             norm = lambda s: re.sub(r"\(주\)|㈜|주식회사|\(유\)|유한회사|\s|[()·.,（）\-]", "", s or "").lower()
             for g in json.loads(p.read_text(encoding="utf-8")).get("groups", []):
@@ -573,11 +573,11 @@ def db_open():
         id TEXT PRIMARY KEY, company TEXT, title TEXT, track TEXT, exp TEXT, posted TEXT, deadline TEXT,
         link TEXT, source TEXT, snippet TEXT, first_seen TEXT, last_seen TEXT, status TEXT, mark TEXT DEFAULT '')""")
     for col, typ in (("size_rank", "INTEGER DEFAULT 5"), ("size", "TEXT DEFAULT ''"), ("rel_score", "REAL DEFAULT 0"), ("tier", "TEXT DEFAULT ''"),
-                     # 원문 확인 값 (verify_jobs.py)
+                     # 원문 확인 값 (공고검증.py)
                      ("location", "TEXT DEFAULT ''"), ("edu", "TEXT DEFAULT ''"), ("emp_type", "TEXT DEFAULT ''"), ("deadline_time", "TEXT DEFAULT ''"),
                      ("company_full", "TEXT DEFAULT ''"), ("verify", "TEXT DEFAULT ''"), ("verified_at", "TEXT DEFAULT ''"), ("verify_tried_at", "TEXT DEFAULT ''"),
                      ("duty", "TEXT DEFAULT ''"), ("duty_evidence", "TEXT DEFAULT ''"), ("duty_flag", "TEXT DEFAULT ''"),
-                     # 회사 비교 (company_info.py · 기준: settings.baseline)
+                     # 회사 비교 (회사정보.py · 기준: settings.baseline)
                      ("csn", "TEXT DEFAULT ''"), ("company_form", "TEXT DEFAULT ''"), ("employees", "INTEGER DEFAULT 0"),
                      ("avg_salary", "INTEGER DEFAULT 0"), ("salary_year", "INTEGER DEFAULT 0"), ("cmp_salary", "TEXT DEFAULT ''"), ("cmp_size", "TEXT DEFAULT ''"),
                      # 분야(쉼표 구분: 환경,안전) — settings.profiles
@@ -628,7 +628,7 @@ def resolve_id(con, j):
     """이 공고가 저장될(또는 저장된) 행 id. 기존 id 는 바꾸지 않는다: 공고 번호가 같은 행이 있으면 그 행, 없으면 회사|제목 해시."""
     jid = find_canon_row(con, canon_key(j.get("link", ""))) or job_id(j)
     row = con.execute("SELECT verify FROM jobs WHERE id=?", (jid,)).fetchone()
-    if row and (row[0] or "").startswith("중복: "):  # tools/dedup_radar.py 가 합친 행 → 남긴 행으로
+    if row and (row[0] or "").startswith("중복: "):  # 도구/dedup_radar.py 가 합친 행 → 남긴 행으로
         jid = row[0][4:].strip() or jid
     return jid
 
@@ -693,7 +693,7 @@ def merge(con, jobs, t, failed_sources=()):
     week_ago = (t - dt.timedelta(days=7)).isoformat()
     month_ago = (t - dt.timedelta(days=30)).isoformat()
     # 이번 실행에서 실패한 소스에서만 보던 공고는 '안 보였다'고 할 수 없으므로 7일 규칙에서 뺀다 (30일 넘으면 닫음)
-    # '클라우드 알림' = 예전 claude.ai 웹 레이더에서 옮겨 온 공고(tools/import_web_jobs.py): 수집 대상에 없는 회사라 매일 볼 수 없다 → 마감일·30일로만 닫음
+    # '클라우드 알림' = 예전 claude.ai 웹 레이더에서 옮겨 온 공고(도구/import_web_jobs.py): 수집 대상에 없는 회사라 매일 볼 수 없다 → 마감일·30일로만 닫음
     failed = sorted(set(failed_sources) | {"클라우드 알림"})
     fs = f" AND (source NOT IN ({','.join('?' * len(failed))}) OR last_seen<?)" if failed else ""
     con.execute(f"""UPDATE jobs SET status='closed' WHERE status='open' AND last_seen<? AND last_seen<?{fs}""",
@@ -709,10 +709,10 @@ def merge(con, jobs, t, failed_sources=()):
 def build_report(con, new_ids, health, t):
     rows = [dict(zip([c[0] for c in con.execute("SELECT * FROM jobs LIMIT 0").description], r))
             for r in con.execute("SELECT * FROM jobs ORDER BY first_seen DESC")]
-    shortcuts = [{"name": s["name"], "url": s["url"], "type": s["type"]} for s in load_json("sources.json") if s["type"] in ("portal", "search")]
+    shortcuts = [{"name": s["name"], "url": s["url"], "type": s["type"]} for s in load_json("수집처목록.json") if s["type"] in ("portal", "search")]
     data = {"today": t.isoformat(), "new": new_ids, "jobs": rows, "health": health, "shortcuts": shortcuts,
             "generated": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M")}
-    tpl = (BASE / "report_template.html").read_text(encoding="utf-8")
+    tpl = (BASE / "보고서틀.html").read_text(encoding="utf-8")
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     REPORT.write_text(tpl.replace("/*__DATA__*/null", payload), encoding="utf-8")
 
@@ -752,7 +752,7 @@ def notify(new_jobs, settings):
 def verify_against_source(con, jobs, settings, t):
     """사람인 공고(링크에 rec_idx)는 원문을 열어 기간·근무지·경력·근무형태·마감 여부를 공식 값으로 채운다.
     최근 N일 안에 확인한 공고는 radar.db 의 값을 다시 쓰고, 한 번에 max_per_run 건까지만 새로 연다(사람 속도)."""
-    import verify_jobs as vj
+    import 공고검증 as vj
     cfg = settings.get("verify", {})
     fresh_days, cap = int(cfg.get("recheck_days", 3)), int(cfg.get("max_per_run", 120))
     vj.GAP = float(cfg.get("gap_sec", 4.0))
@@ -808,7 +808,7 @@ def verify_against_source(con, jobs, settings, t):
 def compare_companies(con, jobs, settings):
     """공고 회사를 settings.baseline(사용자의 현재 회사)과 사람인 기업정보(평균연봉·사원수·기업형태)로 비교.
     회사 정보는 company_cache.json 에 30일 보관 → 새로 묻는 회사만 사람인에 요청(한 번에 max_lookups 곳까지)."""
-    import company_info as ci
+    import 회사정보 as ci
     cfg = settings.get("baseline", {})
     jobs = [j for j in jobs if re.match(r"https?://", j.get("link", ""))]  # 테스트용 file:// 공고 등은 비교하지 않는다
     if not jobs:
@@ -920,7 +920,7 @@ def main():
     ap.add_argument("--debug", action="store_true")
     ap.add_argument("--only", default="")
     ap.add_argument("--show", action="store_true")
-    ap.add_argument("--sources", default="sources.json")
+    ap.add_argument("--sources", default="수집처목록.json")
     ap.add_argument("--no-notify", action="store_true")
     ap.add_argument("--no-verify", action="store_true", help="공고 원문 확인(사람인 상세) 건너뛰기")
     a = ap.parse_args()
@@ -940,11 +940,11 @@ def main():
 
 def run_main(a):
     settings = load_settings()
-    fb = list((BASE / "feedback").glob("radar_feedback*.json")) + list((Path.home() / "Downloads").glob("radar_feedback*.json"))
+    fb = list((BASE / "피드백").glob("radar_feedback*.json")) + list((Path.home() / "Downloads").glob("radar_feedback*.json"))
     if fb:
         from relevance import merge_feedback
         n = merge_feedback(fb)
-        done = BASE / "feedback" / "반영완료"; done.mkdir(parents=True, exist_ok=True)
+        done = BASE / "피드백" / "반영완료"; done.mkdir(parents=True, exist_ok=True)
         for p in fb:
             try:
                 p.replace(done / f"{dt.datetime.now(KST):%Y%m%d%H%M%S}_{p.name}")

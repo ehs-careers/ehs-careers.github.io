@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 """메이저 그룹(SK·삼성·현대차·HD현대·LG·한화 …) 채용 사이트의 오늘 공고를 '전부' 받아,
 환경·안전 낱말이 제목·본문 어디든 있는 공고가 수집기 판정(judge + 모델)에서 하나라도 버려지는지 본다.
-사용: python tools/audit_groups.py  → 버려진 공고와 이유를 출력 (사용자 지시 2026-10-09: "메이저 대기업은 하나도 놓치지 않게")"""
+사용: python 도구/audit_groups.py  → 버려진 공고와 이유를 출력 (사용자 지시 2026-10-09: "메이저 대기업은 하나도 놓치지 않게")"""
 import datetime as dt
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "ml"))
-import job_radar as jr  # noqa: E402
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "관련도학습"))
+import 채용레이더 as jr  # noqa: E402
 
 WIDE = re.compile(r"환경|안전|보건|위생|EHS|SHE|HSE|ESH|PSM|화학물질|화관법|위험물|중대재해|소방|방재|온실가스|대기|수질|폐수|폐기물", re.I)
 ADAPTERS = [("SK", "sk", None), ("삼성", "samsung", None), ("LG", "lg", None), ("한화", "hanwha", None),

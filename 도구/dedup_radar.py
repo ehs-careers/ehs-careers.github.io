@@ -6,8 +6,8 @@
 나머지 행은 지우지 않고 status='closed', verify='중복: <남긴 id>' 로 닫는다(되돌리기 쉬움).
 남길 행에는 first_seen(가장 이른 값)·last_seen(가장 늦은 값)·비어 있는 mark/원문 확인 칸을 채운다.
 
-사용: python tools/dedup_radar.py [--db <경로>] [--apply]
-주의: 수집(job_radar.py)이 도는 중에는 --apply 하지 말 것 (run.lock 이 있으면 멈춤).
+사용: python 도구/dedup_radar.py [--db <경로>] [--apply]
+주의: 수집(채용레이더.py)이 도는 중에는 --apply 하지 말 것 (run.lock 이 있으면 멈춤).
 """
 import argparse
 import datetime as dt
@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import job_radar as jr  # noqa: E402  (canon_key 규칙을 수집기와 똑같이 쓰기 위해)
+import 채용레이더 as jr  # noqa: E402  (canon_key 규칙을 수집기와 똑같이 쓰기 위해)
 
 FILL = ("mark", "verify", "verified_at", "location", "edu", "emp_type", "deadline_time", "company_full",
         "duty", "duty_evidence", "duty_flag", "csn", "company_form", "cmp_salary", "cmp_size")

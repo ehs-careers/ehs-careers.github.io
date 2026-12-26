@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """수집 직후 건강 검진: 이상하면 실패(종료 코드 1)로 끝내 GitHub 이 저장소 주인에게 메일을 보내게 한다.
 기준(2026-10-08): ① 정상 소스 비율 60% 미만 ② 사람인 소스가 거의 다 실패(해외 IP 차단 의심) ③ 그룹 채용 API 절반 넘게 실패.
-결과는 site/data/health.json 에도 남겨 웹 화면이 '수집 상태'를 보여 준다."""
+결과는 웹페이지/data/health.json 에도 남겨 웹 화면이 '수집 상태'를 보여 준다."""
 import json
 import sqlite3
 import sys
@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import job_radar as jr  # noqa: E402
+import 채용레이더 as jr  # noqa: E402
 
 
 def main():
@@ -36,8 +36,8 @@ def main():
         problems.append(f"그룹 채용 API {api_ok}/{len(api)}만 정상")
     out = {"runAt": run_at, "ok": ok, "total": total, "saramin": [sar_ok, len(sar)], "api": [api_ok, len(api)],
            "problems": problems, "failed": failed[:80]}
-    (ROOT / "site" / "data").mkdir(parents=True, exist_ok=True)
-    (ROOT / "site" / "data" / "health.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    (ROOT / "웹페이지" / "data").mkdir(parents=True, exist_ok=True)
+    (ROOT / "웹페이지" / "data" / "health.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     print(f"[{run_at}] 정상 {ok}/{total} · 사람인 {sar_ok}/{len(sar)} · 그룹 API {api_ok}/{len(api)}")
     for p in problems:
         print("  ✗", p)

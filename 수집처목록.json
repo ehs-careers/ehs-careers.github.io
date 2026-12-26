@@ -3373,7 +3373,7 @@
   "url": "https://www.samsungcareers.com/",
   "company": "삼성",
   "group": "대기업 계열",
-  "note": "그룹 공식 채용 사이트 내부 API (portals/samsung.py)"
+  "note": "그룹 공식 채용 사이트 내부 API (수집처/samsung.py)"
  },
  {
   "name": "LG 채용 (API)",
@@ -3382,7 +3382,7 @@
   "url": "https://careers.lg.com/",
   "company": "LG",
   "group": "대기업 계열",
-  "note": "그룹 공식 채용 사이트 내부 API (portals/lg.py)"
+  "note": "그룹 공식 채용 사이트 내부 API (수집처/lg.py)"
  },
  {
   "name": "SK 채용 (API · SK하이닉스 포함)",
@@ -3391,7 +3391,7 @@
   "url": "https://www.skcareers.com/",
   "company": "SK",
   "group": "대기업 계열",
-  "note": "그룹 공식 채용 사이트 내부 API (portals/sk.py)"
+  "note": "그룹 공식 채용 사이트 내부 API (수집처/sk.py)"
  },
  {
   "name": "한화 채용 (API)",
@@ -3400,7 +3400,7 @@
   "url": "https://www.hanwhain.com/",
   "company": "한화",
   "group": "대기업 계열",
-  "note": "그룹 공식 채용 사이트 내부 API (portals/hanwha.py)"
+  "note": "그룹 공식 채용 사이트 내부 API (수집처/hanwha.py)"
  },
  {
   "name": "OCI 채용 (그리팅)",
@@ -3409,7 +3409,7 @@
   "tenant": "oci",
   "url": "https://oci.career.greetinghr.com/ko/home",
   "company": "OCI",
-  "note": "greetinghr 채용 페이지 내장 데이터 (portals/greetinghr.py)"
+  "note": "greetinghr 채용 페이지 내장 데이터 (수집처/greetinghr.py)"
  },
  {
   "name": "SPC 채용 (그리팅)",
@@ -3418,7 +3418,7 @@
   "tenant": "sangmidang",
   "url": "https://sangmidang.career.greetinghr.com/ko/home",
   "company": "SPC",
-  "note": "greetinghr 채용 페이지 내장 데이터 (portals/greetinghr.py)"
+  "note": "greetinghr 채용 페이지 내장 데이터 (수집처/greetinghr.py)"
  },
  {
   "name": "사람인 대기업·공기업·외국계 (검색)",
@@ -3427,7 +3427,7 @@
   "url": "https://www.saramin.co.kr/zf_user/search/recruit",
   "company": "",
   "default_rank": 4,
-  "note": "기업형태 필터가 걸린 모음 검색 (portals/aggregators.py) — 대기업 공고가 소기업에 묻히지 않음",
+  "note": "기업형태 필터가 걸린 모음 검색 (수집처/aggregators.py) — 대기업 공고가 소기업에 묻히지 않음",
   "timeout_sec": 1500
  },
  {
@@ -3437,7 +3437,7 @@
   "url": "https://www.saramin.co.kr/zf_user/search/recruit",
   "company": "",
   "default_rank": 4,
-  "note": "기업형태 필터가 걸린 모음 검색 (portals/aggregators.py) — 대기업 공고가 소기업에 묻히지 않음",
+  "note": "기업형태 필터가 걸린 모음 검색 (수집처/aggregators.py) — 대기업 공고가 소기업에 묻히지 않음",
   "timeout_sec": 1500
  },
  {
@@ -3447,7 +3447,7 @@
   "url": "https://www.jobkorea.co.kr/Search/",
   "company": "",
   "default_rank": 4,
-  "note": "기업형태 필터가 걸린 모음 검색 (portals/aggregators.py) — 대기업 공고가 소기업에 묻히지 않음",
+  "note": "기업형태 필터가 걸린 모음 검색 (수집처/aggregators.py) — 대기업 공고가 소기업에 묻히지 않음",
   "timeout_sec": 1500
  },
  {
@@ -3457,7 +3457,7 @@
   "url": "https://jasoseol.com/",
   "company": "",
   "default_rank": 4,
-  "note": "기업형태 필터가 걸린 모음 검색 (portals/aggregators.py) — 대기업 공고가 소기업에 묻히지 않음"
+  "note": "기업형태 필터가 걸린 모음 검색 (수집처/aggregators.py) — 대기업 공고가 소기업에 묻히지 않음"
  },
  {
   "name": "S-OIL 채용 (recruiter)",
@@ -3466,7 +3466,7 @@
   "tenant": "s-oil",
   "url": "https://s-oil.recruiter.co.kr/career/home",
   "company": "S-OIL",
-  "note": "recruiter.co.kr 채용 API (portals/recruiter.py)"
+  "note": "recruiter.co.kr 채용 API (수집처/recruiter.py)"
  },
  {
   "name": "셀트리온 채용 (recruiter)",
@@ -3475,7 +3475,7 @@
   "tenant": "celltrion",
   "url": "https://celltrion.recruiter.co.kr/career/home",
   "company": "셀트리온",
-  "note": "recruiter.co.kr 채용 API (portals/recruiter.py)"
+  "note": "recruiter.co.kr 채용 API (수집처/recruiter.py)"
  },
  {
   "name": "넥센타이어 채용 (recruiter)",
@@ -3484,7 +3484,7 @@
   "tenant": "nexentire",
   "url": "https://nexentire.recruiter.co.kr/career/home",
   "company": "넥센타이어",
-  "note": "recruiter.co.kr 채용 API (portals/recruiter.py)"
+  "note": "recruiter.co.kr 채용 API (수집처/recruiter.py)"
  },
  {
   "name": "한국석유공업 채용 (recruiter)",
@@ -3493,7 +3493,7 @@
   "tenant": "kpgroup",
   "url": "https://kpgroup.recruiter.co.kr/career/home",
   "company": "한국석유공업",
-  "note": "recruiter.co.kr 채용 API (portals/recruiter.py)"
+  "note": "recruiter.co.kr 채용 API (수집처/recruiter.py)"
  },
  {
   "name": "현대자동차 채용 (API)",
@@ -3502,7 +3502,7 @@
   "url": "https://talent.hyundai.com/",
   "company": "현대자동차",
   "group": "대기업 계열",
-  "note": "그룹 공식 채용 사이트 (portals/groups.py)"
+  "note": "그룹 공식 채용 사이트 (수집처/groups.py)"
  },
  {
   "name": "HD현대 채용 (API)",
@@ -3511,7 +3511,7 @@
   "url": "https://recruit.hd.com/",
   "company": "HD현대",
   "group": "대기업 계열",
-  "note": "그룹 공식 채용 사이트 (portals/groups.py)"
+  "note": "그룹 공식 채용 사이트 (수집처/groups.py)"
  },
  {
   "name": "롯데 채용 (API)",
@@ -3520,7 +3520,7 @@
   "url": "https://recruit.lotte.co.kr/",
   "company": "롯데",
   "group": "대기업 계열",
-  "note": "그룹 공식 채용 사이트 (portals/groups.py)"
+  "note": "그룹 공식 채용 사이트 (수집처/groups.py)"
  },
  {
   "name": "CJ 채용 (API)",
@@ -3529,7 +3529,7 @@
   "url": "https://recruit.cj.net/",
   "company": "CJ",
   "group": "대기업 계열",
-  "note": "그룹 공식 채용 사이트 (portals/groups.py)"
+  "note": "그룹 공식 채용 사이트 (수집처/groups.py)"
  },
  {
   "name": "두산 채용 (API)",
@@ -3538,7 +3538,7 @@
   "url": "https://career.doosan.com/",
   "company": "두산",
   "group": "대기업 계열",
-  "note": "그룹 공식 채용 사이트 (portals/groups.py)"
+  "note": "그룹 공식 채용 사이트 (수집처/groups.py)"
  },
  {
   "name": "효성 채용 (API)",
@@ -3547,7 +3547,7 @@
   "url": "https://hyosung.recruiter.co.kr/",
   "company": "효성",
   "group": "대기업 계열",
-  "note": "그룹 공식 채용 사이트 (portals/groups.py)"
+  "note": "그룹 공식 채용 사이트 (수집처/groups.py)"
  },
  {
   "name": "LS 채용 (API)",
@@ -3556,7 +3556,7 @@
   "url": "https://www.lsholdings.com/",
   "company": "LS",
   "group": "대기업 계열",
-  "note": "그룹 공식 채용 사이트 (portals/groups.py)"
+  "note": "그룹 공식 채용 사이트 (수집처/groups.py)"
  },
  {
   "name": "에코프로 채용 (API)",
@@ -3565,7 +3565,7 @@
   "url": "https://ecoprorecruit.co.kr/",
   "company": "에코프로",
   "group": "대기업 계열",
-  "note": "그룹 공식 채용 사이트 (portals/groups.py)"
+  "note": "그룹 공식 채용 사이트 (수집처/groups.py)"
  },
  {
   "name": "고려아연 채용 (API)",
@@ -3574,7 +3574,7 @@
   "url": "https://careers.koreazinc.co.kr/",
   "company": "고려아연",
   "group": "대기업 계열",
-  "note": "그룹 공식 채용 사이트 (portals/groups.py)"
+  "note": "그룹 공식 채용 사이트 (수집처/groups.py)"
  },
  {
   "name": "금호석유화학 채용 (API)",
@@ -3583,7 +3583,7 @@
   "url": "https://recruit.kkpc.com/",
   "company": "금호석유화학",
   "group": "대기업 계열",
-  "note": "그룹 공식 채용 사이트 (portals/groups.py)"
+  "note": "그룹 공식 채용 사이트 (수집처/groups.py)"
  },
  {
   "name": "사람인 전체 (검색 · 대기업 계열사 대조)",

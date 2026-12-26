@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""radar.db → site/data/jobs.json (웹 페이지가 읽는 공고 목록). 수집 직후 매번 실행.
+"""radar.db → 웹페이지/data/jobs.json (웹 페이지가 읽는 공고 목록). 수집 직후 매번 실행.
 필드 이름은 예전 claude.ai 웹 레이더 DB(jobs 컬렉션)와 같게 맞춘다 → 화면 코드는 그대로.
 분야(sec)는 저장값 대신 지금 규칙으로 다시 계산한다: 규칙을 고치면 다음 내보내기부터 바로 반영."""
 import datetime as dt
@@ -11,10 +11,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "ml"))
-import job_radar as jr  # noqa: E402  (DATA 폴더·설정 읽기 규칙을 그대로 쓴다)
+sys.path.insert(0, str(ROOT / "관련도학습"))
+import 채용레이더 as jr  # noqa: E402  (DATA 폴더·설정 읽기 규칙을 그대로 쓴다)
 import relevance as R  # noqa: E402
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "도구"))
 
 KEEP_CLOSED_DAYS = 30  # 닫힌 공고도 30일은 남긴다('마감됨' 보기·내 지원 현황 유지)
 # 우량 중견 기준(사용자 지시 2026-10-08: "어중간한 중견은 빠지고 대기업 위주") — 사람인 기업정보(국민연금 사원수·평균연봉 추정)
@@ -24,8 +24,8 @@ GROUP_SHOW = {"에스케이": "SK", "엘지": "LG", "지에스": "GS", "씨제�
 
 
 def load_large_groups():
-    """공정위 지정 대기업집단 소속회사 명단(data/large_groups.json) → {정규화 회사명: 그룹명}. 없으면 빈 사전."""
-    p = ROOT / "data" / "large_groups.json"
+    """공정위 지정 대기업집단 소속회사 명단(자료/large_groups.json) → {정규화 회사명: 그룹명}. 없으면 빈 사전."""
+    p = ROOT / "자료" / "large_groups.json"
     if not p.exists():
         return {}
     out = {}
@@ -98,7 +98,7 @@ def short(v, n=40):
     return re.split(r"\s(?:전형|근무|접수|학력|우대|마감)", v)[0][:n].strip()
 
 
-def main(out=ROOT / "site" / "data" / "jobs.json"):
+def main(out=ROOT / "웹페이지" / "data" / "jobs.json"):
     st = jr.load_settings()
     con = sqlite3.connect(jr.DB_PATH)
     con.row_factory = sqlite3.Row
@@ -172,7 +172,7 @@ def main(out=ROOT / "site" / "data" / "jobs.json"):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"meta": meta, "jobs": jobs}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"중복 합침 {merged}건")
-    print(f"site 데이터: 공고 {len(jobs)}건 (진행 중 환경 {meta['counts']['환경']} · 안전 {meta['counts']['안전']}) → {out}")
+    print(f"웹페이지 데이터: 공고 {len(jobs)}건 (진행 중 환경 {meta['counts']['환경']} · 안전 {meta['counts']['안전']}) → {out}")
 
 
 if __name__ == "__main__":

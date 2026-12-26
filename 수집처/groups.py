@@ -24,7 +24,7 @@
               ※ 메인 화면용 목록이라 최근 공고 몇 건(관측상 최대 6건)만 옴 — 동시 진행이 많으면 누락 가능.
   LS          위와 같은 appsite 방식: LS MnM(lsmnm) · 가온전선(gaoncable).
               나머지 LS 계열(e1, ls-lnf, lsat, lsitc, lsmtron)은 신형 /career 로 넘어갔고 목록 API 호스트
-              robots 가 전체 금지 → 제외(portals/recruiter.py 참고). lsis 는 DNS 없음.
+              robots 가 전체 금지 → 제외(수집처/recruiter.py 참고). lsis 는 DNS 없음.
   에코프로    GET  ecoprorecruit.co.kr/eco_pro/api/user/apply/list   (JSON) 원문: /eco_pro/page/user/apply_view?target=<id>
   고려아연    GET  careers.koreazinc.co.kr/v1/admin/recruit/recruit-announce/api/getList?rowsPerPage=50&noticeYn=Y&page=N
               → progressStatus != END 만. 원문: /recruit/announceView?recruitNoticeSn=<sn>

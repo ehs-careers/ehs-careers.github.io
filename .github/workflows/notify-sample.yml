@@ -16,5 +16,5 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python3 tools/seal.py dec site/data/jobs.enc site/data/jobs.json
-          python3 tools/notify_telegram.py sample
+          python3 도구/seal.py dec 웹페이지/data/jobs.enc 웹페이지/data/jobs.json
+          python3 도구/notify_telegram.py sample

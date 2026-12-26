@@ -39,7 +39,7 @@ DEEP = os.environ.get("JOBRADAR_DEEP") == "1"
 MAX_REQ_PER_HOST = 700 if DEEP else 240         # 사이트당 상한 — 2026-10-09 누락 점검 후 검색어·깊이 확대(요청 간 4.5초 유지, 사람인 ≈ 12분)
 KST = timezone(timedelta(hours=9))
 
-# 재현율 우선의 넓은 직무 그물 (최종 판정은 ml/relevance.py 가 한다)
+# 재현율 우선의 넓은 직무 그물 (최종 판정은 관련도학습/relevance.py 가 한다)
 EHS_RE = re.compile(r"환경|안전|보건|산업위생|공정안전|PSM|화학물질|화관법|위험물|EHS|HSE|ESH|SHE|HSEQ|온실가스|대기|수질|폐기물|Safety|Environment", re.I)
 
 # 2026-10-09 누락 점검: '안전보건'·'중대재해'로만 잡히는 대기업 공고(한진·BGF리테일·KREAM)가 있어 확대

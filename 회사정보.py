@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""회사 비교: 공고 회사를 사용자의 현재 회사(settings.baseline — 개인 값은 settings.local.json)와 연봉·규모로 비교한다.
+"""회사 비교: 공고 회사를 사용자의 현재 회사(settings.baseline — 개인 값은 설정_PC.json)와 연봉·규모로 비교한다.
 
 출처: 사람인 기업정보
 - 기업형태(1000대기업·대기업·중견 등, NICE평가정보) · 사원수(국민연금)  ← /company-info/view?csn=
@@ -20,7 +20,7 @@ TTL_DAYS = 30
 
 
 def _get(url):
-    from verify_jobs import _retry, _get as g
+    from 공고검증 import _retry, _get as g
     return _retry(g, url)
 
 

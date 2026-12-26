@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 """(1회용 기록, 2026-10-11) 모음 검색 공고가 본문의 '검색:환경안전' 기록 때문에 제목 뒤에 '(환경안전)' 꼬리가 붙어 통과한 행을 정리.
 꼬리를 뗀 원래 제목이 지금 규칙을 통과하지 못하면 '마감'으로 닫는다(지우지 않음 — verify 에 사유, 되돌리려면 status 를 open 으로).
-사용: JOBRADAR_DATA=<radar.db 가 있는 폴더> python tools/fix_20261011_tail.py [--apply]"""
+사용: JOBRADAR_DATA=<radar.db 가 있는 폴더> python 도구/fix_20261011_tail.py [--apply]"""
 import re
 import sqlite3
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "ml"))
-import job_radar as jr  # noqa: E402
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "관련도학습"))
+import 채용레이더 as jr  # noqa: E402
 from relevance import sections_loose  # noqa: E402
 
 TAIL = re.compile(r"\s*\((?:" + jr.API_FIELD.pattern + r")\)\s*$", re.I)

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""(1회용 기록, 2026-10-08) 예전 claude.ai 웹 레이더 DB 의 jobs 중 radar.db 에 없는 공고를 state/radar.db 에 옮긴다.
-그 공고들은 대부분 18:55 클라우드 알림(웹 검색)이 찾은 것 — PC 수집 대상(sources.json)에 없는 회사가 많다.
+"""(1회용 기록, 2026-10-08) 예전 claude.ai 웹 레이더 DB 의 jobs 중 radar.db 에 없는 공고를 상태/radar.db 에 옮긴다.
+그 공고들은 대부분 18:55 클라우드 알림(웹 검색)이 찾은 것 — PC 수집 대상(수집처목록.json)에 없는 회사가 많다.
 id 는 웹 문서 id 그대로 → 웹에서 남긴 관심·지원·휴지통 표시가 새 페이지에서도 그대로 맞는다.
-사용: python tools/import_web_jobs.py <웹 jobs 덤프 폴더(문서마다 {id,data})>  (JOBRADAR_DATA=state)"""
+사용: python 도구/import_web_jobs.py <웹 jobs 덤프 폴더(문서마다 {id,data})>  (JOBRADAR_DATA=상태)"""
 import glob
 import json
 import os
@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import job_radar as jr  # noqa: E402
+import 채용레이더 as jr  # noqa: E402
 
 nco = lambda s: re.sub(r"\(주\)|㈜|주식회사|\s|[()·.,（）]", "", s or "").lower()
 nti = lambda s: re.sub(r"[^0-9a-z가-힣]", "", re.sub(r"\[[^\]]*\]", "", (s or "").lower()))[:30]
