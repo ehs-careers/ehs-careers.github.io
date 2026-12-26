@@ -534,6 +534,87 @@ input[type=search]::-webkit-search-cancel-button{display:none} /* 직접 만든 
   :root:not([data-palette]) .page{padding-top:12px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== 2026-12-26 개편 (Codex 검토 반영): '흰 종이에 잘 편집된 채용 브리핑'. 장식 대신 글자 위계·정렬·여백.
+   되돌리기: 이 블록만 지우면 이전 모양. 기준: 굵기 400/500/600/700, 간격 4px 단위, 그림자·광택·그라데이션 없음 ===== */
+:root{--muted:#687382;--text-2:#48515d;--line:#e5e8ec;--line-2:#d5dae1}
+/* 어두운 화면도 차분한 단색 (예전엔 청록 그라데이션·물결이 되살아났음) */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-palette]){
+  --bg:#151719;--side:#1d2024;--soft:#1d2024;--soft-2:#262a2f;--line:#2c3137;--line-2:#414851;
+  --text:#e8eaed;--text-2:#bcc3cc;--muted:#9ba5b2;--warn:#e0a650;--warn-soft:#33281a;
+  --accent:#8ab4d4;--accent-hover:#a5c6df;--accent-soft:#203240;--accent-soft-2:#2b4457;--accent-text:#a5c6df;
+  --sel:#1f2a33;--mark:#3b3a1f;--btn-fg:#10161b;
+  --sun:linear-gradient(transparent,transparent);--wave:none;--head-bg:var(--bg);--side-bg:var(--soft);--band-bg:var(--soft);
+  --sel-bg:var(--accent-soft);--sel-bar:var(--accent);--btn-bg:var(--accent);--btn-bg-hover:var(--accent-hover);--on-bg:var(--accent-soft);
+  --nav-on:transparent;--glass:#1d2024;--glass-2:#1d2024;--notice-bg:#1d2024;--detail-bg:var(--bg);--glow:rgba(0,0,0,.2);--glow-2:transparent}}
+:root[data-theme="dark"]:not([data-palette]),:root[data-palette="night"]{
+  --bg:#151719;--side:#1d2024;--soft:#1d2024;--soft-2:#262a2f;--line:#2c3137;--line-2:#414851;
+  --text:#e8eaed;--text-2:#bcc3cc;--muted:#9ba5b2;--warn:#e0a650;--warn-soft:#33281a;
+  --accent:#8ab4d4;--accent-hover:#a5c6df;--accent-soft:#203240;--accent-soft-2:#2b4457;--accent-text:#a5c6df;
+  --sel:#1f2a33;--mark:#3b3a1f;--btn-fg:#10161b;
+  --sun:linear-gradient(transparent,transparent);--wave:none;--head-bg:var(--bg);--side-bg:var(--soft);--band-bg:var(--soft);
+  --sel-bg:var(--accent-soft);--sel-bar:var(--accent);--btn-bg:var(--accent);--btn-bg-hover:var(--accent-hover);--on-bg:var(--accent-soft);
+  --nav-on:transparent;--glass:#1d2024;--glass-2:#1d2024;--notice-bg:#1d2024;--detail-bg:var(--bg);--glow:rgba(0,0,0,.2);--glow-2:transparent}
+/* 머리 띠: 단색 56px + 아래 선, 탭은 밑줄로 선택 표시 */
+.topbar{border-bottom:1px solid var(--line)}
+.tb-in{padding:0 24px;min-height:56px;gap:16px}
+.brand{font-weight:700;font-size:16px;letter-spacing:-.025em}
+.brand .bx{width:26px;height:26px;border-radius:6px}
+.tabs{align-self:stretch;display:flex;align-items:stretch;gap:4px;overflow-y:hidden;scrollbar-width:none}
+.tabs button{border-radius:0;padding:0 10px;font-size:14px;font-weight:500;box-shadow:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button:hover{background:transparent;color:var(--text)}
+.tabs button.on{background:transparent;box-shadow:none;font-weight:600;color:var(--text);border-bottom-color:var(--accent)}
+.tabs button .cnt{font-weight:600}
+/* 색감 고르기는 접어 둔다: '색감' 글자에 마우스를 올리면 펼침 */
+.pal{background:transparent;padding:4px 6px;color:var(--muted)}
+.pal button{display:none}
+.pal:hover button,.pal:focus-within button{display:block}
+/* 제목·검색·필터 */
+.hero:not(.pic){padding:20px 0 12px}
+.hero h1{font-size:20px;font-weight:700;letter-spacing:-.025em;line-height:28px}
+.hero .sub{font-size:13px;color:var(--muted)}
+.search{height:40px;border:1px solid var(--line-2);border-radius:8px;box-shadow:none}
+.search input{font-size:15px;font-weight:400}
+.seg{background:transparent;padding:0;gap:4px}
+.seg button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-weight:500}
+.seg button:hover{background:var(--soft)}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent-soft-2);color:var(--accent-text);font-weight:600;box-shadow:none}
+.fbtn{height:32px;border:1px solid var(--line);border-radius:6px;background:transparent;font-weight:500}
+.primary{text-shadow:none;box-shadow:none;font-weight:600}
+.page{padding:24px 24px 64px}
+/* 공고 줄: 상자 대신 아래 선, 제목이 가장 먼저 읽히게 */
+.jc{border-radius:8px;transition:background .12s}
+.jc:hover{box-shadow:none}
+.jc-co{font-size:13px}
+.jc-co b{font-weight:600}
+.jc-ti{font-size:15px;font-weight:600;letter-spacing:-.015em}
+.st{font-weight:500;font-size:12px}
+.st.new{background:transparent;color:var(--accent-text);padding:0;font-weight:600}
+.box{border-radius:10px}
+/* 🎯 추천 (텔레그램과 같은 항목·같은 순서) */
+.rec{max-width:760px;display:flex;flex-direction:column;gap:12px}
+.rec-note{margin:0 0 4px;font-size:13px;color:var(--muted);line-height:20px}
+.rc{border:1px solid var(--line);border-radius:10px;padding:16px 20px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.rc.passed{opacity:.55}
+.rc-top{display:flex;align-items:baseline;gap:8px}
+.rc-co{font-size:14px;color:var(--text-2);flex:1;min-width:0}
+.rc-co b{color:var(--text);font-weight:600}
+.rc-tg{font-size:12px;color:var(--muted);white-space:nowrap}
+.rc-tg.new{color:var(--accent-text);font-weight:600}
+.rc-ti{font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:25px;color:var(--text);text-decoration:none}
+a.rc-ti:hover{text-decoration:underline;text-underline-offset:3px}
+a.rc-ti[href]::after{content:" ↗";color:var(--muted);font-weight:400}
+.rc-dl{display:grid;grid-template-columns:56px 1fr;gap:4px 12px;margin:4px 0 0;font-size:14px;line-height:22px}
+.rc-dl dt{color:var(--muted);font-size:13px}
+.rc-dl dd{margin:0;color:var(--text)}
+.rc-dl dd.soon{color:var(--warn);font-weight:600}
+.rc-dl dd.warn{color:var(--muted)}
+.rc-act{display:flex;align-items:center;gap:4px;margin-top:4px;padding-top:12px;border-top:1px solid var(--line)}
+.rc-act .grow{flex:1}
+.rc-st{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:transparent;font-size:13px;font-weight:500;color:var(--text-2)}
+.rc-st:hover{background:var(--soft)}
+.rc-st.on{background:var(--accent-soft);border-color:var(--accent-soft-2);color:var(--accent-text);font-weight:600}
+@media (max-width:640px){.tb-in{padding:0 16px}.page{padding:16px 16px 56px}.rc{padding:14px 16px}.rc-dl{grid-template-columns:48px 1fr}}
 </style>
 <script>try{var p=localStorage.getItem("ui_theme");if(p)document.documentElement.setAttribute("data-palette",p)}catch(e){}</script>
 
@@ -916,7 +997,7 @@ function settingsBox(){
 }
 
 // ---------- 상세 패널
-const byId=id=>S.jobs.find(j=>j._id===id);
+const byId=id=>S.jobs.find(j=>j._id===id)||S.all.find(j=>j._id===id);
 let memoT=null;
 function openDrawer(id){
   if(!byId(id))return;
@@ -933,7 +1014,7 @@ function renderDrawer(){
   D.replaceChildren();D.dataset.id=j._id;const r=rank(j);const trashed=!!S.trash[j._id];
   const h=el("div","dr-h");const av=el("div","av"+(r===0?" r0":r===1?" r1":""),initial(j.company));const dt=el("div","dt");
   dt.append(el("div","dsub",(j.company||"")+" · "+RANK_NAME[r]+(j.group?` (${j.group} 그룹)`:"")+(j.co_tier==="우량 중견"?" · 우량 중견":"")),el("h2",null,j.title||""));
-  const meta=el("div","dmeta");meta.append(ddChip(j));if(trashed)meta.append(el("span","st no","휴지통에 있음"));if(isNew(j))meta.append(el("span","st new","NEW"));meta.append(el("span","st",j.track==="신입"?"대기업 신입":"경력"));if(j.fit)meta.append(el("span","st"+(j.fit==="하"?" no":""),"적합도 "+j.fit));dt.append(meta);
+  const meta=el("div","dmeta");meta.append(ddChip(j));if(trashed)meta.append(el("span","st no","휴지통에 있음"));if(isNew(j))meta.append(el("span","st new","NEW"));if(j.rec)meta.append(el("span","st","추천"+(j.tg?" · 텔레그램 "+short(j.tg):"")));meta.append(el("span","st",j.track==="신입"?"대기업 신입":"경력"));if(j.fit)meta.append(el("span","st"+(j.fit==="하"?" no":""),"적합도 "+j.fit));dt.append(meta);
   const x=el("button","dr-x");x.type="button";x.id="dr-x";x.setAttribute("aria-label","닫기");x.append(svg("x"));x.onclick=closeDrawer;
   h.append(av,dt,x);D.append(h);
   const b=el("div","dr-b");D.append(b);
@@ -1070,12 +1151,13 @@ function applyProf(){const want=PROF_NAME[S.prof];S.jobs=S.all.filter(j=>!j.sec|
 function renderHead(){renderProf();
   const base=baseRows();const nNew=base.filter(isNew).length,nDue=base.filter(isDue).length,mine=base.filter(j=>!closed(j)&&laneOf(j)).length;
   const nTrash=S.jobs.filter(j=>S.trash[j._id]&&!S.gone[j._id]).length;
-  const T=[["list","목록","list",nNew,""],["cal","달력","cal",null,""],["mine","내 지원 현황","board",mine||null,""],["trash","휴지통","trash",nTrash||null,"mute"],["sites","사이트 바로가기","link",null,""]];
+  const nRec=S.all.filter(j=>j.rec&&!S.gone[j._id]).length;
+  const T=[["rec","추천","star",nRec||null,""],["list","목록","list",nNew,""],["cal","달력","cal",null,""],["mine","내 지원 현황","board",mine||null,""],["trash","휴지통","trash",nTrash||null,"mute"],["sites","사이트 바로가기","link",null,""]];
   $("tabs").replaceChildren(...T.map(([k,n,ic,c,cc])=>{const b=el("button",S.tab===k?"on":"");b.type="button";b.append(svg(ic),n);if(c)b.append(el("span","cnt tn "+cc,c));b.onclick=()=>setTab(k);return b}));
   // 수집 시각(끝난 시각) 표시 + 하루 넘게 갱신이 없으면 경고(하루 2번 수집하므로 26시간 넘으면 멈춘 것)
   const m=S.meta;const at=m?(m.runAt||m.runDate||"").slice(0,16).replace("T"," "):"";const stale=m&&m.runAt&&(Date.now()-Date.parse(m.runAt))>26*36e5;
   const upd=S.preview?"미리보기 데이터":m?`${at} 수집`+(stale?" · ⚠ 수집이 멈춘 것 같아요":""):(S.loaded?"아직 수집 기록 없음":"불러오는 중…");
-  const H={list:["",`새 공고 ${nNew}건 · 3일 안에 마감 ${nDue}건 · ${upd}`],cal:["달력으로 보기",(S.calBasis==="deadline"?"마감일":"접수 시작일")+" 기준으로 공고를 날짜에 놓았어요 · "+upd],mine:["내 지원 현황","관심 → 지원 → 서류 → 면접 → 결과"],trash:["휴지통","지운 공고는 다시 수집돼도 보이지 않아요"],sites:["사이트 바로가기","자동 수집이 안 되는 곳은 여기서 직접 확인해요"]}[S.tab];
+  const H={rec:["오늘의 추천",`텔레그램 알림과 같은 기준 · 같은 순서 · ${nRec}건 · ${upd}`],list:["",`새 공고 ${nNew}건 · 3일 안에 마감 ${nDue}건 · ${upd}`],cal:["달력으로 보기",(S.calBasis==="deadline"?"마감일":"접수 시작일")+" 기준으로 공고를 날짜에 놓았어요 · "+upd],mine:["내 지원 현황","관심 → 지원 → 서류 → 면접 → 결과"],trash:["휴지통","지운 공고는 다시 수집돼도 보이지 않아요"],sites:["사이트 바로가기","자동 수집이 안 되는 곳은 여기서 직접 확인해요"]}[S.tab];
   const h1=$("h1");h1.replaceChildren();if(S.tab==="list"){if(nNew)h1.append((S.since?short(S.since)+" 이후 ":"")+"새 공고 ",el("em",null,nNew+"건"),"이 도착했어요");else h1.append(PROF_NAME[S.prof]+" 채용 공고")}else h1.append(H[0]);
   $("h1sub").textContent=H[1];
   const fb=$("fbar");fb.replaceChildren();
@@ -1094,7 +1176,39 @@ function renderHead(){renderProf();
   }
   $("q-clr").hidden=!S.q;
 }
-function renderPage(){const P=$("page");P.replaceChildren();S.visible=[];({list:renderList,cal:renderCal,mine:renderMine,trash:renderTrash,sites:renderSites})[S.tab](P)}
+// ---------- 추천: 텔레그램 알림과 같은 공고·같은 순서(수집기가 rec 순번을 붙여 보냄 — 기준을 사이트에서 따로 계산하지 않는다)
+// 카드의 항목 순서·문구도 텔레그램(도구/notify_telegram.py line())과 같게: 회사(분류) / 제목 / 마감 / 지역 / 자격 / 기업 / 업무
+const RC_AGENCY=/서치|써치|헤드헌|파트너스|스카우트|커리어|에이치알|\bHR\b|피플|맨파워|퍼솔|아데코|헌터|리크루트/i;
+const rcName=j=>(j.company_full||j.company||"").replace(/\(주\)|㈜|주식회사|\(유\)/g,"").trim();
+const rcKind=j=>j.group?j.group+" 계열":(/헤드헌팅/.test(j.size||"")||RC_AGENCY.test(j.company||""))?"헤드헌팅":j.co_tier;
+const rcPlace=v=>{const xs=(v||"").replace(/\([^)]*\)?/g,"").split(",").map(x=>x.trim()).filter(Boolean);return xs.length?xs[0].split(/\s+/).slice(0,3).join(" ")+(xs.length>1?` 외 ${xs.length-1}곳`:""):""};
+const rcEdu=v=>{for(const[p,n]of[[/무관/,"학력무관"],[/고교|고졸/,"고졸↑"],[/2,3년|초대졸|전문/,"초대졸↑"],[/대졸|4년|대학교|학사/,"대졸↑"],[/석사/,"석사↑"]])if(p.test(v||""))return n;return""};
+const rcEmp=v=>[...new Set((v||"").match(/정규직|계약직|인턴|파견직/g)||[])].join("/");
+function rcDue(j){if(!isD(j.deadline))return"상시·마감일 없음";const n=diff(j.deadline,today()),x=new Date(j.deadline+"T00:00:00Z"),tm=j.deadline_time&&j.deadline_time!=="23:59"?" "+j.deadline_time:"";
+  return `${j.deadline.slice(0,4)!==today().slice(0,4)?j.deadline.slice(0,4)+"/":""}${+j.deadline.slice(5,7)}/${+j.deadline.slice(8)}(${WD[x.getUTCDay()]})${tm} · ${n===0?"오늘 마감":n<0?"마감":"D-"+n}`}
+function rcDuty(j){let v=(j.duty_evidence||"").replace(/\s+/g," ").trim().replace(/^[ ㆍ·•\-*○■▶]+|[ ㆍ·•\-*○■▶]+$/g,"");const f=x=>x.replace(/[^0-9A-Za-z가-힣]/g,"");
+  if(v.length<15||/^(#|모집요강)/.test(v)||f(j.title).includes(f(v))||f(v).includes(f(j.title))||/채용|모집/.test(v))return"";return v.length<=90?v:v.slice(0,88).trimEnd()+"…"}
+function renderRec(P){
+  const rows=S.all.filter(j=>j.rec&&!S.gone[j._id]).sort((a,b)=>a.rec-b.rec);S.visible=rows.map(j=>j._id);
+  if(!rows.length){P.append(emptyBox("star","지금 추천할 공고가 없어요","환경 분야(또는 PSM·공정안전·화학물질) · 대기업·우량 중견 · 적합도 상 · 직무 확인 · 마감 전인 공고가 생기면 여기와 텔레그램에 같이 올라와요."));return}
+  const box=el("div","rec");
+  const note=el("p","rec-note","추천 기준: 환경 분야(또는 PSM·공정안전·화학물질) · 대기업·우량 중견 · 적합도 상 · 직무 의심 아님 · 마감 전. 텔레그램은 이 중 새로 생긴 것을 하루 한 번 보내요.");
+  box.append(note);
+  rows.forEach(j=>{const c=el("article","rc"+(S.marks[j._id]==="패스"?" passed":""));c.dataset.id=j._id;
+    const top=el("div","rc-top");const co=el("div","rc-co");co.append(el("b",null,rcName(j)),el("span",null,` (${rcKind(j)})`));top.append(co);
+    if(j.tg)top.append(el("span","rc-tg","✓ 텔레그램 "+short(j.tg)));else if(isNew(j))top.append(el("span","rc-tg new","신규"));
+    const ti=el("a","rc-ti",j.title);ti.href=safeUrl(j.link);ti.target="_blank";ti.rel="noopener noreferrer";if(!j.link){ti.removeAttribute("href")}
+    const dl=el("dl","rc-dl");const add=(k,v,cls)=>{if(!v)return;dl.append(el("dt",null,k));const d=el("dd",cls||null,v);dl.append(d)};
+    const n=isD(j.deadline)?diff(j.deadline,today()):null;
+    add("마감",rcDue(j),n!=null&&n<=3?"soon":"");add("지역",rcPlace(j.location));
+    add("자격",[j.exp&&j.exp!=="확인 불가"?j.exp:"",rcEdu(j.edu),rcEmp(j.emp_type)].filter(Boolean).join(" · "));
+    if(rcKind(j)!=="헤드헌팅")add("기업",[j.avg_salary?`평균연봉 ${j.avg_salary.toLocaleString()}만(추정)`:"",j.employees?`사원 ${j.employees.toLocaleString()}명`:""].filter(Boolean).join(" · "));
+    add("업무",rcDuty(j));if(/원문 확인 필요/.test(j.verify||""))add("확인","원문 미확인 — 조건은 원문에서 확인","warn");
+    const act=el("div","rc-act");const more=el("button","textbtn","상세 보기");more.type="button";more.onclick=()=>openDrawer(j._id);act.append(more,el("span","grow"));
+    ["관심","지원","패스"].forEach(k=>{const b=el("button","rc-st"+(S.marks[j._id]===k?" on":""),k);b.type="button";b.setAttribute("aria-pressed",S.marks[j._id]===k);b.onclick=()=>setStage(j._id,k);act.append(b)});
+    c.append(top,ti,dl,act);box.append(c)});
+  P.append(box)}
+function renderPage(){const P=$("page");P.replaceChildren();S.visible=[];({rec:renderRec,list:renderList,cal:renderCal,mine:renderMine,trash:renderTrash,sites:renderSites})[S.tab](P)}
 function render(){renderHead();renderPage();if(S.open)renderDrawer()}
 function setTab(t){S.tab=t;S.sel=null;S.confirmEmpty=false;saveUI();render();window.scrollTo(0,0)}
 
@@ -1208,7 +1322,13 @@ function loadMarks(){const d=readL("data/users/me/marks")||{};const{m,c,stage,me
   try{const d=await openData(key);
     S.all=(d.jobs||[]).map(j=>({_id:j.id,...j}));S.meta=d.meta||null;initSince();moveAliasMarks();applyProf()}
   catch(e){S.loaded=true;render();$("page").replaceChildren(emptyBox("radar","공고 데이터를 불러오지 못했어요",(e&&e.message&&/열쇠/.test(e.message))?e.message:"잠시 후 새로고침해 주세요. 계속 안 되면 수집이 멈췄을 수 있어요."));$("h1sub").textContent="연결 안 됨";return}
-  S.loaded=true;render();
+  S.loaded=true;
+  { const q=new URLSearchParams(location.search),v=q.get("v"),jid=q.get("j");   // 텔레그램 링크: 주소가 저장된 탭보다 우선
+    if(v&&({rec:1,list:1,cal:1,mine:1})[v])S.tab=v;
+    const hit=jid&&S.all.find(j=>j._id===jid||(j.aliases||[]).includes(jid));
+    if(hit&&!hit.sec?.includes(PROF_NAME[S.prof])&&!(S.tab==="rec")){S.prof=hit.sec?.includes("환경")?"env":"safety";applyProf()}
+    render();if(hit)openDrawer(hit._id);else if(jid)toast("그 공고는 지금 자료에 없어요(마감 뒤 정리됐을 수 있어요)");
+    if(v||jid){q.delete("v");q.delete("j");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash)} }
   addEventListener("storage",e=>{if(e.key===LKEY("data/users/me/marks")){loadMarks();render()}}); // 다른 탭에서 바꾼 표시
 })();
 </script>

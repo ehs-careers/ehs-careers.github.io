@@ -14,7 +14,26 @@ concurrency:
   group: collect
   cancel-in-progress: false
 jobs:
+  # GitHub 예약 실행은 3~7시간씩 늦게 온다(2026-12 실측). 그래서 정시 실행은 PC 예약 작업(JobRadar_수집요청_아침·저녁)이
+  # 08:50·18:50 에 workflow_dispatch 로 요청하고, 늦게 온 예약 실행은 최근 8시간 안에 돈(또는 도는) 실행이 있으면 스스로 취소한다.
+  # PC 가 꺼져 있던 날은 예약 실행이 늦게라도 대신 돈다. 취소된 실행은 고장 알림 셈에서 빠진다(성공·실패·시간 초과만 셈)
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: 늦게 온 예약 실행이면 건너뛰기
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '8 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/collect.yml/runs?created=>$since&per_page=20" \
+                --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.conclusion == \"success\" or .status != \"completed\")] | length")
+          echo "최근 8시간 실행: $n"
+          if [ "$n" -gt 0 ]; then gh run cancel ${{ github.run_id }} -R ${{ github.repository }}; sleep 60; exit 1; fi
   collect:
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 240
     outputs:
@@ -86,8 +105,8 @@ jobs:
       - id: d
         uses: actions/deploy-pages@v4
   alert:   # 수집·게시가 어떻게 끝났든(시간 초과 포함) 고장·복구를 텔레그램으로
-    needs: [collect, deploy]
-    if: ${{ always() }}
+    needs: [gate, collect, deploy]
+    if: ${{ always() && needs.gate.result == 'success' }}   # 건너뛴 예약 실행(gate 취소)은 알리지 않는다
     runs-on: ubuntu-latest
     permissions:
       contents: read

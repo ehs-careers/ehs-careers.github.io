@@ -169,9 +169,17 @@ def main(out=ROOT / "웹페이지" / "data" / "jobs.json"):
             "new": run[1] if run else 0, "open": run[2] if run else 0,
             "sourcesOk": run[3] if run else 0, "sourcesTotal": run[4] if run else 0,
             "counts": {s: sum(s in j["sec"] and j["status"] == "open" for j in jobs) for s in ("환경", "안전")}}
+    data = {"meta": meta, "jobs": jobs}
+    from notify_telegram import annotate  # 텔레그램 추천과 같은 기준·순서로 rec 순번 (보낸 날짜 tg 는 알림 단계에서)
+    sent_at = {}
+    try:
+        sent_at = dict(con.execute("SELECT id, at FROM notified"))
+    except sqlite3.Error:
+        pass
+    annotate(data, sent_at, t)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"meta": meta, "jobs": jobs}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"중복 합침 {merged}건")
+    out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"중복 합침 {merged}건 · 추천 {meta.get('recCount', 0)}건")
     print(f"웹페이지 데이터: 공고 {len(jobs)}건 (진행 중 환경 {meta['counts']['환경']} · 안전 {meta['counts']['안전']}) → {out}")
 
 

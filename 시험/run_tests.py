@@ -446,6 +446,12 @@ def check_notify():
     want([j["id"] for j in o] == ["tomorrow", "later", "today"], "내일 마감이 맨 앞, 오늘 마감은 뒤")
     many = N.cards([dict(base, id=str(k), title="환경안전 담당자 " * 6) for k in range(30)], t0)
     want("그 밖에 20건" in many[-1] and len("\n\n".join(many)) < 4096, "공고가 많을 때 길이·남은 건수")
+    # 사이트와 텔레그램 일치(2026-12-26): 추천 순번(rec)은 텔레그램과 같은 기준·순서, 보낸 날짜(tg), 사이트 바로 열기 링크
+    d = N.annotate({"meta": {}, "jobs": [dict(J[1]), dict(J[5]), dict(base, id="tomorrow", deadline="2026-12-19"), dict(base, id="al", aliases=["n0"])]}, {"n0": "2026-12-18T20:00"}, t0)
+    rec = {j["id"]: j.get("rec") for j in d["jobs"]}
+    want(rec == {"n1": 2, "x1": None, "tomorrow": 1, "al": 3} and d["meta"]["recCount"] == 3, f"추천 순번이 텔레그램과 다름: {rec}")
+    want(d["jobs"][3].get("tg") == "2026-12-18" and "tg" not in d["jobs"][0], "보낸 날짜(tg)는 보낸 공고(합쳐진 옛 id 포함)에만")
+    want("?p=env&amp;j=d\">사이트에서 보기" in N.line(1, dict(base, id="d"), t0) and "&amp;v=rec\">추천 전체 보기" in many[-1], "사이트 링크(공고 바로 열기·추천 화면)")
     S = lambda ok, past: bool(N.status_text(ok, past, "x", "u"))
     F = ["failure"]
     want([S(False, F * k + ["success"]) for k in range(8)] == [True, True, False, True, False, False, False, True], "고장 반복 알림 간격")

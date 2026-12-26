@@ -14,11 +14,14 @@ import re
 import sqlite3
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://ehs-careers.github.io/?p=env"  # 열쇠(#k=)는 메신저로 보내지 않는다
+REC_URL = SITE + "&v=rec"                       # 사이트의 '🎯 추천' 화면 (텔레그램과 같은 목록·같은 순서)
+job_url = lambda j: f"{SITE}&j={urllib.parse.quote(str(j['id']), safe='')}"        # 사이트에서 그 공고를 바로 연다
 KST = dt.timezone(dt.timedelta(hours=9))
 SHOW, MORE = 3, 7
 PROCESS = re.compile(r"PSM|공정\s*안전|화학물질|화관법", re.I)  # 안전 분야로만 분류돼도 관심 직무
@@ -124,6 +127,7 @@ def line(i, j, t):
             rows.append(f"{icon} {e(v)}")
     if "원문 확인 필요" in (j.get("verify") or ""):
         rows.append("⚠️ 원문 미확인, 조건은 링크에서 확인")
+    rows.append(f'<a href="{e(job_url(j))}">사이트에서 보기</a>')
     return "\n".join(rows)
 
 
@@ -138,8 +142,22 @@ def cards(jobs, t):
             rows.append(f"• <b>{e(name(j))}</b> " + (f'<a href="{e(j["link"])}">{e(ti)}</a>' if j.get("link") else e(ti)) + f" · {e(due(j, t, False))}")
         out.append(f"<b>이어서 {len(rest)}건</b>\n<blockquote expandable>" + "\n".join(rows) + "</blockquote>")
     left = len(jobs) - SHOW - MORE
-    out.append((f"그 밖에 {left}건 더 · " if left > 0 else "") + f'<a href="{SITE}">전체 보기</a>')
+    out.append((f"그 밖에 {left}건 더 · " if left > 0 else "") + f'<a href="{e(REC_URL)}">추천 전체 보기</a>')
     return out
+
+
+def annotate(data, sent_at, t):
+    """사이트와 텔레그램을 같은 목록으로: 추천 공고에 rec=순번(텔레그램과 같은 기준·순서), 보낸 공고에 tg=보낸 날짜를 적는다.
+    export_site.py(rec) 와 run_jobs(보낸 뒤 tg) 가 같이 쓴다 — 추천 기준을 바꿀 때는 good()/order() 한 곳만 고친다."""
+    for j in data["jobs"]:
+        j.pop("rec", None)
+        at = next((sent_at[i] for i in ids(j) if i in sent_at), "")
+        if at:
+            j["tg"] = at[:10]
+    for n, j in enumerate(sorted((j for j in data["jobs"] if good(j, t)), key=lambda j: order(j, t)), 1):
+        j["rec"] = n
+    data["meta"]["recCount"] = sum(1 for j in data["jobs"] if j.get("rec"))
+    return data
 
 
 def ids(j):
@@ -174,7 +192,8 @@ def run_jobs(dry=False, now=None, db=None, src=None, sender=send):
     con = sqlite3.connect(db)
     con.execute("CREATE TABLE IF NOT EXISTS notified(id TEXT PRIMARY KEY, at TEXT)")
     con.execute("CREATE TABLE IF NOT EXISTS notify_state(k TEXT PRIMARY KEY, v TEXT)")
-    sent = {r[0] for r in con.execute("SELECT id FROM notified")}
+    sent_at = dict(con.execute("SELECT id, at FROM notified"))
+    sent = set(sent_at)
     state = dict(con.execute("SELECT k, v FROM notify_state"))
     silent = now.hour >= 22 or now.hour < 8  # 밤에 끝난 수집은 소리 없이
     n = 0
@@ -188,7 +207,11 @@ def run_jobs(dry=False, now=None, db=None, src=None, sender=send):
             if kind == "weekly":
                 con.execute("INSERT OR REPLACE INTO notify_state VALUES('jobs',?)", (now.date().isoformat(),))
             con.commit()
+            sent_at.update({i: now.isoformat(timespec="minutes") for i in done})
     con.close()
+    if src is None and not dry:   # 사이트 자료에 추천 순번·보낸 날짜를 적는다 (잠그기 전에)
+        p = ROOT / "웹페이지" / "data" / "jobs.json"
+        p.write_text(json.dumps(annotate(data, sent_at, now.date()), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"알림 {n}건 처리")
 
 
