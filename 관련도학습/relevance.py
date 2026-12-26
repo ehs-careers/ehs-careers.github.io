@@ -21,9 +21,11 @@ def build_model():
 
 _cache = {}
 def _re(s, key):
-    if key not in _cache:
-        _cache[key] = re.compile(s[key], re.I)
-    return _cache[key]
+    # 정규식 글자 자체로 캐시한다(예전엔 key·id(dict) 로 캐시 → 설정을 다시 읽으면 다른 설정의 규칙이 섞임, 2026-12-26 시험에서 발견)
+    pat = s[key]
+    if pat not in _cache:
+        _cache[pat] = re.compile(pat, re.I)
+    return _cache[pat]
 
 
 def rule_v2(r, s):
@@ -32,10 +34,12 @@ def rule_v2(r, s):
 
 # ---------------------------------------------------------------- 분야(환경 / 안전) — settings.profiles, 요구사항 원문은 문서/profiles_spec.md
 def _pre(p, key):
-    k = (id(p), key)
-    if k not in _cache:
-        _cache[k] = re.compile(p[key], re.I) if p.get(key) else None
-    return _cache[k]
+    pat = p.get(key)
+    if not pat:
+        return None
+    if pat not in _cache:
+        _cache[pat] = re.compile(pat, re.I)
+    return _cache[pat]
 
 
 def _profile_ok(name, p, r, s, rank):

@@ -188,6 +188,39 @@ def short(v, n=40):
 jr_date = lambda v: bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", v or ""))
 
 
+def drop_reason(r, st):
+    """화면에서 빼는 까닭(상태·마감 제외). (까닭, 분야) — 까닭이 None 이면 남는다. 백테스트(도구/backtest_big.py)와 같은 규칙을 쓰려고 뺌 (2026-12-26)"""
+    if any(x and x in (r.get("company") or "") + (r.get("company_full") or "") for x in st.get("exclude_companies", [])):
+        return "제외 회사", None
+    if off_target(r):
+        return "다른 직무(제목·의심)", None
+    if (r.get("verify") or "").startswith(("중복: ", "다른 회사", "판정 오류")):  # 판정 오류로 정리한 행은 마감 목록에도 안 보임
+        return "공고 아님(판정 오류·중복)", None
+    # 예전 수집이 남긴 '공고 아님' 행(회사 소개 페이지의 복지 문구·포털 화면 문장 조각) — 지금 수집기의 공고 판별을 다시 적용 (2026-10-09)
+    if r.get("source") != "클라우드 알림" and not re.search(r"\(API|그리팅|recruiter", r.get("source") or "")                 and jr.not_a_posting({"title": r["title"], "block": r.get("snippet") or "", "href": r.get("link") or ""}, {"type": "company", "url": r.get("link") or ""}):
+        return "공고 아님(포털 문구)", None
+    # 원문 확인으로 고용 형태가 계약직·파견직·기간제·촉탁으로 나온 공고 (사용자 2026-10-09 "계약직은 빼자"; '정규직·계약직' 혼합은 남김)
+    if re.search(r"계약|파견|기간제|촉탁", r.get("emp_type") or "") and "정규" not in (r.get("emp_type") or ""):
+        return "계약직", None
+    # 원문(직무 근거 문장)에 고용형태 계약직이 적힌 공고 — emp_type 칸이 비어 있어도 (2026-10-12 엠지토탈서비스 '계약직 (근무기간 12개월')
+    if re.search(r"고용\s*형태\s*:?\s*(?:계약|파견|기간제|촉탁)", r.get("duty_evidence") or ""):
+        return "계약직(원문)", None
+    # 건설사 공고인데 원문이 건설 현장 안전관리(PJT·현장)인 것 — 제목엔 '현장'이 없어 규칙을 통과 (2026-10-12 KCC건설 상시 채용)
+    if "건설현장" in (r.get("duty_flag") or "") and re.search(st["profiles"]["안전"].get("construction", "^$"), r.get("company") or ""):
+        return "건설현장", None
+    # 경력 하한(settings.max_min_years) — 수집 때는 목록 카드로 거르고, 원문 확인으로 경력 값이 나중에 채워진 공고는 여기서 다시 거른다
+    # (2026-10-12: '10년 ↑'·'12~16년' 공고 10건이 진행 중 목록에 남아 있었음)
+    if (jr.parse_exp(r.get("exp") or "")[1] or 0) > int(st.get("max_min_years", 7)):
+        return "경력 하한 초과", None
+    # 채용 포털 홍보 문구('금호석유화학 환경 오소영 대리' 같은 직원 소개)가 공고로 들어온 것 — 2026-10-09 실례
+    if re.search(r"(?:대리|과장|차장|부장|사원|책임|매니저|프로|님)\s*$", r["title"]) and not re.search(r"채용|모집|공고|경력|신입|인턴|선임", r["title"]):
+        return "직원 소개 문구", None
+    sec = split_fields(r, R.sections({"title": r["title"], "company": r["company"]}, st, r.get("size_rank")))
+    if not sec:
+        return "분야 안 맞음", None
+    return None, sec
+
+
 def main(out=ROOT / "웹페이지" / "data" / "jobs.json"):
     st = jr.load_settings()
     con = sqlite3.connect(jr.DB_PATH)
@@ -199,33 +232,10 @@ def main(out=ROOT / "웹페이지" / "data" / "jobs.json"):
     jobs = []
     for r in con.execute("SELECT * FROM jobs WHERE status='open' OR last_seen>=? ORDER BY first_seen DESC", (cutoff,)):
         r = dict(r)
-        if any(x and x in (r.get("company") or "") + (r.get("company_full") or "") for x in st.get("exclude_companies", [])):
+        if r["status"] != "open" or (jr_date(r.get("deadline")) and r["deadline"] < t.isoformat()):
             continue
-        if r["status"] != "open" or (jr_date(r.get("deadline")) and r["deadline"] < t.isoformat()) or off_target(r):
-            continue
-        if (r.get("verify") or "").startswith(("중복: ", "다른 회사", "판정 오류")):  # 판정 오류로 정리한 행은 마감 목록에도 안 보임
-            continue
-        # 예전 수집이 남긴 '공고 아님' 행(회사 소개 페이지의 복지 문구·포털 화면 문장 조각) — 지금 수집기의 공고 판별을 다시 적용 (2026-10-09)
-        if r.get("source") != "클라우드 알림" and not re.search(r"\(API|그리팅|recruiter", r.get("source") or "")                 and jr.not_a_posting({"title": r["title"], "block": r.get("snippet") or "", "href": r.get("link") or ""}, {"type": "company", "url": r.get("link") or ""}):
-            continue
-        # 원문 확인으로 고용 형태가 계약직·파견직·기간제·촉탁으로 나온 공고 (사용자 2026-10-09 "계약직은 빼자"; '정규직·계약직' 혼합은 남김)
-        if re.search(r"계약|파견|기간제|촉탁", r.get("emp_type") or "") and "정규" not in (r.get("emp_type") or ""):
-            continue
-        # 원문(직무 근거 문장)에 고용형태 계약직이 적힌 공고 — emp_type 칸이 비어 있어도 (2026-10-12 엠지토탈서비스 '계약직 (근무기간 12개월')
-        if re.search(r"고용\s*형태\s*:?\s*(?:계약|파견|기간제|촉탁)", r.get("duty_evidence") or ""):
-            continue
-        # 건설사 공고인데 원문이 건설 현장 안전관리(PJT·현장)인 것 — 제목엔 '현장'이 없어 규칙을 통과 (2026-10-12 KCC건설 상시 채용)
-        if "건설현장" in (r.get("duty_flag") or "") and re.search(st["profiles"]["안전"].get("construction", "^$"), r.get("company") or ""):
-            continue
-        # 경력 하한(settings.max_min_years) — 수집 때는 목록 카드로 거르고, 원문 확인으로 경력 값이 나중에 채워진 공고는 여기서 다시 거른다
-        # (2026-10-12: '10년 ↑'·'12~16년' 공고 10건이 진행 중 목록에 남아 있었음)
-        if (jr.parse_exp(r.get("exp") or "")[1] or 0) > int(st.get("max_min_years", 7)):
-            continue
-        # 채용 포털 홍보 문구('금호석유화학 환경 오소영 대리' 같은 직원 소개)가 공고로 들어온 것 — 2026-10-09 실례
-        if re.search(r"(?:대리|과장|차장|부장|사원|책임|매니저|프로|님)\s*$", r["title"]) and not re.search(r"채용|모집|공고|경력|신입|인턴|선임", r["title"]):
-            continue
-        sec = split_fields(r, R.sections({"title": r["title"], "company": r["company"]}, st, r.get("size_rank")))
-        if not sec:  # 규칙이 바뀌어 어느 분야에도 안 맞는 옛 공고
+        why_drop, sec = drop_reason(r, st)
+        if why_drop:
             continue
         sc = r.get("rel_score") or 0
         # 규모: 회사 목록에 없던 회사는 사람인 기업정보(기업형태)로 올린다 — 모음 검색으로 들어온 대기업 계열사 등

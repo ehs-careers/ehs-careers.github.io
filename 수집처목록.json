@@ -2788,7 +2788,9 @@
   "name": "GS 채용 포털",
   "type": "portal",
   "url": "https://recruit.gscaltex.com",
-  "company": "GS"
+  "company": "GS",
+  "disabled": true,
+  "_disabled_why": "2026-12-26 recruit.gscaltex.com 이 503 오류 페이지로 넘어감(10회 연속 0건). GS칼텍스 공고는 사람인·잡코리아 대기업 검색·자소설닷컴으로 받음"
  },
  {
   "name": "포스코그룹 (캐치)",

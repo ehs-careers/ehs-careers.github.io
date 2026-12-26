@@ -412,6 +412,41 @@ def check_aggregator_block():
     return bad
 
 
+# 2026-12-26 사용자 "SK하이닉스·삼성전자·삼성바이오로직스·현대오일뱅크·S-OIL 같은 진짜 대기업은 경력·신입 모두 놓치지 않게"
+# 대기업 회사 페이지에 이런 제목이 올라오면 후보 → 수집 → 화면까지 다 통과해야 한다 (제목은 실제 공고 형식을 본뜬 것)
+BIG_RECALL = [("SK하이닉스", "[SK하이닉스] ESH 경력 채용"), ("SK하이닉스", "2026 SK하이닉스 신입 Engineer 채용 (ESH/Safety)"),
+    ("삼성전자", "삼성전자 DS부문 환경안전 경력사원 채용"), ("삼성전자", "2026 하반기 3급 신입사원 채용 (환경안전)"),
+    ("삼성바이오로직스", "삼성바이오로직스 EHS팀 경력사원 모집"), ("삼성바이오로직스", "온실가스·탄소중립 담당"),
+    ("HD현대오일뱅크", "HD현대오일뱅크 안전환경 신입사원 채용"), ("HD현대오일뱅크", "대산공장 공정안전(PSM) 경력 채용"),
+    ("S-OIL", "2026 S-OIL 사무직 신입사원 채용 (안전관리)"), ("S-OIL", "S-OIL 환경 엔지니어 경력직"), ("GS칼텍스", "GS칼텍스 여수공장 환경팀 경력 채용"),
+    ("LG화학", "LG화학 여수공장 환경안전 경력"), ("LG화학", "산업위생 담당 경력"), ("LG화학", "위험성평가·중대재해 대응 담당"),
+    ("롯데케미칼", "롯데케미칼 대산공장 PSM 담당"), ("LG에너지솔루션", "LG에너지솔루션 ESH 경력"), ("삼성전기", "삼성전기 환경안전그룹 수질 담당"),
+    ("셀트리온", "셀트리온 EHS팀 환경담당"), ("SK이노베이션", "SK이노베이션 울산CLX 안전보건 신입"), ("SKC", "SKC 울산공장 화학물질관리 담당"),
+    ("삼성디스플레이", "삼성디스플레이 공정안전(PSM) 경력"), ("포스코", "포스코 환경에너지실 대기환경 담당"), ("현대제철", "현대제철 당진 환경관리 경력"),
+    ("LG디스플레이", "LG디스플레이 파주 환경 Engineer"), ("기아", "기아 오토랜드 광명 안전보건 경력"), ("효성화학", "효성화학 용연공장 공정안전 신입"),
+    ("삼성SDI", "PRTR·K-REACH 화학물질 등록 담당"), ("SK하이닉스", "Safety Engineer (산업안전)")]
+
+
+def check_big_recall():
+    import datetime as dt, re as _re
+    import 채용레이더 as jr
+    sys.path.insert(0, str(ROOT / "도구"))
+    import export_site as ex
+    s = jr.load_settings()
+    bad = []
+    for co, ti in BIG_RECALL:
+        src = {"name": co, "type": "company", "url": "https://www.saramin.co.kr/zf_user/company-info/view-inner-recruit/csn/x", "company": co}
+        if not _re.search(s["candidate_pattern"], ti, _re.I):
+            bad.append(f"대기업 놓침(후보 단계): {co} {ti}"); continue
+        j, why = jr.judge(src, {"title": ti, "block": ti + " 정규직", "href": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=1", "company": co}, s, dt.date(2026, 10, 11))
+        if not j:
+            bad.append(f"대기업 놓침(수집 {why}): {co} {ti}"); continue
+        why2, _ = ex.drop_reason(dict(j, emp_type="정규직", verify="", source="x", snippet=ti), s)
+        if why2:
+            bad.append(f"대기업 놓침(화면 {why2}): {co} {ti}")
+    return bad
+
+
 def check_sections():
     sys.path.insert(0, str(ROOT / "관련도학습"))
     import relevance as R
@@ -504,7 +539,7 @@ def check_notify():
 
 
 def main():
-    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker()
+    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall()
     for b in bad_co: print("  ✗ 회사명 판정:", b)
     tmp = Path(tempfile.mkdtemp(prefix="jobradar_test_"))
     src = [
