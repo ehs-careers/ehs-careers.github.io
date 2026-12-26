@@ -410,6 +410,9 @@ def has_name(name, text):
         pat += r"(?![a-z])"
     if re.match(r"[a-z0-9]", name.lower()):
         pat = r"(?<![a-z])" + pat
+    elif len(name) <= 3 or name in ("에스케이", "대림화학"):
+        # 짧은 한글 이름이 다른 회사 이름 속에 든 것 (2026-12-26 실례: '지에스' ⊂ 한국에스지에스(SGS), '다우' ⊂ 구다우케미칼 14명). '한국머크'·'주식회사롯데'는 그대로
+        pat = r"(?:(?<![가-힣])|(?<=한국)|(?<=주식회사)|(?<=칼))" + pat
     return re.search(pat, (text or "").lower()) is not None
 
 
@@ -446,6 +449,38 @@ def large_group_of(name):
     if not _GROUPS:
         return ""
     return _GROUPS.get(_GROUPS["__norm__"](name), "")
+
+
+_LETTER = {"에이": "a", "비": "b", "씨": "c", "디": "d", "이": "e", "에프": "f", "지": "g", "에이치": "h", "아이": "i", "제이": "j", "케이": "k", "엘": "l", "엠": "m",
+           "엔": "n", "앤": "n", "오": "o", "피": "p", "큐": "q", "알": "r", "에스": "s", "에쓰": "s", "티": "t", "유": "u", "브이": "v", "더블유": "w", "엑스": "x", "와이": "y"}
+_LETTER_RE = re.compile("|".join(sorted(_LETTER, key=len, reverse=True)))
+
+
+def _co_key(s):
+    """'엘에스엠앤엠(주)' = 'LS MnM' — 비교용. 양쪽을 똑같이 바꾸므로 '이수→e수' 같은 어색한 결과도 괜찮다"""
+    s = re.sub(r"[(（].*?[)）]|㈜|주식회사|유한회사|유한책임회사|\s|[·.,&\-]", "", s or "").lower()
+    return _LETTER_RE.sub(lambda m: _LETTER[m.group(0)], s)
+
+
+AGENCY_NAME = re.compile(r"서치|써치|헤드헌|파트너스|스카우트|커리어|에이치알|HR|피플|맨파워|퍼솔|아데코|헌터|리크루트|아웃소싱|사람인에이치에스", re.I)
+
+
+def real_company(name, full, title=""):
+    """화면에 쓸 회사 이름. 원문에 적힌 '공고를 올린 회사'가 짐작한 회사와 다르면 원문 쪽이 맞다
+    (2026-12-26 실례: 'LS전선'으로 보이던 공고가 (주)세종전선, '삼성전자'로 보이던 공고가 (주)에스가드·(주)주연에스앤씨)."""
+    full = re.sub(r"\s+", " ", full or "").strip()
+    if not full or not name:
+        return full or name
+    a, b = _co_key(name), _co_key(full)
+    loose = lambda s: _co_key(re.sub(r"그룹|지주|홀딩스|코리아|한국|korea|유한", "", s, flags=re.I))   # 글자 바꾸기 전에 뗀다('지주'의 '지'가 g 로 바뀌므로)
+    if not b or a == b or (loose(name) and loose(name) == loose(full)):
+        return name
+    if AGENCY_NAME.search(full) and not AGENCY_NAME.search(name) and has_name(name, title):
+        return name     # 채용 대행사가 올렸고 제목에 실제 회사가 적힌 공고 (퍼펙트커리어 → 인터플렉스)
+    ga, gb = large_group_of(name), large_group_of(full)
+    if ga and ga == gb and (a in b or b in a):
+        return name if len(a) >= len(b) else full
+    return full
 
 
 def is_large(name, settings):
@@ -772,11 +807,13 @@ def verify_against_source(con, jobs, settings, t):
         seen.add(jid)
         if not re.match(r"https?://", j.get("link", "")):
             continue  # 웹 주소가 아닌 링크(테스트용 file:// 등)는 확인하지 않는다
-        row = con.execute("SELECT verified_at, status, verify_tried_at FROM jobs WHERE id=?", (jid,)).fetchone()
+        row = con.execute("SELECT verified_at, status, verify_tried_at, verify FROM jobs WHERE id=?", (jid,)).fetchone()
         if row and row[0] and row[0] >= since:
             continue  # 최근에 확인함 → DB 값 유지
         if row and row[2] and row[2] >= retry_after and row[2] != row[0]:
-            continue  # 최근에 확인을 시도했다가 실패함 → 7일 뒤 재시도
+            # 예전엔 못 읽던 잡코리아 공고(검색어가 붙은 주소·헤드헌팅 양식)는 이제 읽으므로 기다리지 않는다 (2026-12-26)
+            if not ("jobkorea.co.kr/Recruit/GI_Read" in j.get("link", "") and re.search(r"표준 채용공고 데이터 없음|검색 결과 링크", row[3] or "")):
+                continue  # 최근에 확인을 시도했다가 실패함 → 7일 뒤 재시도
         if opened >= cap:
             continue
         opened += 1
@@ -790,7 +827,7 @@ def verify_against_source(con, jobs, settings, t):
             v, ev, ex = vj.duty_check(j.get("title", ""), "")
             j.update(verify=f"원문 확인 필요 ({how})", duty=v, duty_evidence=ev, duty_flag=ex)
             continue
-        v, ev, ex = vj.duty_check(" ".join(dict.fromkeys(filter(None, [j.get("title", ""), d.get("title_full", "")]))), d.pop("_body", ""))
+        v, ev, ex = vj.duty_check([j.get("title", ""), d.get("title_full", "")], d.pop("_body", ""))
         j.update(csn=d.get("csn", ""), v_start=d.get("start", ""), v_deadline=d.get("deadline", ""), v_exp=d.get("exp", ""), location=d.get("location", ""),
                  edu=d.get("edu", ""), emp_type=d.get("emp_type", ""), deadline_time=d.get("deadline_time", ""),
                  company_full=d.get("company_full", ""), verified_at=t.isoformat(), duty=v, duty_evidence=ev, duty_flag=ex,
@@ -833,6 +870,8 @@ def compare_companies(con, jobs, settings):
         name = j.get("company_full") or j["company"]
         row = con.execute("SELECT csn FROM jobs WHERE id=?", (resolve_id(con, j),)).fetchone()
         csn = j.get("csn") or (row[0] if row else "")
+        if not j.get("csn") and real_company(j["company"], j.get("company_full"), j.get("title", "")) != j["company"]:
+            csn = ""   # 예전에 다른 회사(짐작한 이름)로 찾아 둔 번호 — 한국에스지에스 공고에 GS 사원수·연봉이 붙어 있었다 (2026-12-26)
         if not cache.get(name):
             if asked >= cap:
                 continue

@@ -48,6 +48,9 @@ def split_fields(r, sec):
     """기존 분야(sec)를 실제 업무로 다시 나눈다. 돌려준 목록이 비면 그 공고는 뺀다."""
     t = r.get("title") or ""
     ev = " ".join(filter(None, [r.get("duty_evidence"), r.get("snippet")]))
+    # 근거가 여러 줄이면 '모두' 운영 일일 때만 운영직 — 환경관리 업무 가운데 '폐수처리장 운영'이 한 줄 섞인 공고를 빼지 않게 (2026-12-26)
+    pieces = [x for x in (r.get("duty_evidence") or "").split(" / ") if x]
+    ops_ev = bool(pieces) and all(OPS_WORK.search(x) for x in pieces)
     co = (r.get("company") or "") + " " + (r.get("company_full") or "")
     if CONSTRUCTION_JOB.search(t) or NOT_EITHER.search(t):
         return []
@@ -63,7 +66,7 @@ def split_fields(r, sec):
             env = safe = True   # 'EHS 담당' 처럼 원문에도 단서가 없으면 두 탭에 다 둔다
     elif not env and not safe:
         env, safe = "환경" in sec, "안전" in sec   # 규칙이 판단할 말이 없으면 원래 판정(아래 제외는 적용)
-    if NOT_ENV.search(t) or (OPS_WORK.search(t + " " + ev) and not LAW_WORK.search(t)):
+    if NOT_ENV.search(t) or ((OPS_WORK.search(t + " " + (r.get("snippet") or "")) or ops_ev) and not LAW_WORK.search(t)):
         env = False
     if NOT_SAFE.search(re.sub("인증", " ", t) if CERT_OK.search(t) else t) or CONSTRUCTION.search(co):   # 경영시스템 인증이면 '인증' 낱말만 무시, 다른 제외 사유는 그대로
         safe = False
@@ -253,6 +256,23 @@ def drop_reason(r, st):
     return None, sec
 
 
+def fix_company(r, st):
+    """원문 회사가 짐작한 회사와 다르면 이름·규모를 원문 회사로 바로잡는다(DB 는 그대로). jr.real_company 참고"""
+    # 원문을 아직 못 읽었어도 목록 카드에 이름이 온전히 적혀 있다: '한국에스지에스 ㈜'
+    full = r.get("company_full") or ""
+    if not full and r.get("company") and re.search(r"\(검색\)|잡코리아|사람인|인크루트", r.get("source") or "") and not jr.AGENCY_NAME.search(r["company"]):
+        m = re.search(r"((?:\(주\)|㈜)?[가-힣A-Za-z&]*" + re.escape(r["company"]) + r"[가-힣A-Za-z&]*)\s*(?=㈜|\(주\)|주식회사)", r.get("snippet") or "")
+        full = m.group(1) if m else ""
+    name = jr.real_company(r["company"], full, r.get("title") or "")
+    if name != r["company"]:
+        r["company"], r["company_full"] = name, r.get("company_full") or full
+        r["size_rank"] = jr.size_rank({}, name, st)
+        r["size"] = jr.SIZE_LABEL[r["size_rank"]]
+        if not r.get("verified_at"):   # 다른 회사로 찾아 붙인 연봉·사원수는 버린다
+            r.update(company_form="", employees=0, avg_salary=0, salary_year=0)
+    return r
+
+
 def main(out=ROOT / "웹페이지" / "data" / "jobs.json"):
     st = jr.load_settings()
     con = sqlite3.connect(jr.DB_PATH)
@@ -263,7 +283,7 @@ def main(out=ROOT / "웹페이지" / "data" / "jobs.json"):
     mids = [m for m in st.get("mid_companies", []) if len(m) >= 2]
     jobs = []
     for r in con.execute("SELECT * FROM jobs WHERE status='open' OR last_seen>=? ORDER BY first_seen DESC", (cutoff,)):
-        r = dict(r)
+        r = fix_company(dict(r), st)
         if r["status"] != "open" or (jr_date(r.get("deadline")) and r["deadline"] < t.isoformat()):
             continue
         why_drop, sec = drop_reason(r, st)

@@ -31,6 +31,8 @@ def norm_co(s):
 def co_variants(s):
     """'LS MnM(엘에스엠앤엠)' → {'lsmnm(lsmnm)', 'lsmnm', 'lsmnm'} 처럼 괄호 안·밖 표기를 모두"""
     n = norm_co(s)
+    if re.search(r"버슘|versum|머크|merck", n):
+        return {"머크"}   # 버슘머트리얼즈는 머크 자회사 — 같은 채용을 두 이름으로 올린다 (2026-12-26, 대전 EHS Specialist)
     out = {re.sub(r"[()（）]", "", n)}
     m = re.match(r"^(.*?)[(（](.*?)[)）]$", n)
     if m:

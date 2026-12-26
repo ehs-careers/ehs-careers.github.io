@@ -103,6 +103,8 @@ def exp_of(t):
 DUTY = re.compile(r"환경\s*[/·&.,]?\s*안전|안전\s*[/·&.,]?\s*환경|E\.?H\.?S|H\.?S\.?E|\bSHE\b|\bESH\b|HSSE|환경\s*(?:관리|담당|엔지니어|기술인|시설|인허가|보건|팀|부)|"
                   r"안전\s*(?:관리|보건|담당|팀|부)|보건\s*관리|산업\s*안전|공정\s*안전|PSM|화학\s*물질|화관법|화평법|유해\s*화학|위험물|대기\s*(?:환경|오염|배출)|수질|폐수|폐기물|"
                   r"온실가스|토양|소방|방재|중대재해|위험성\s*평가|작업\s*환경\s*측정|Safety|Environment(?:al)?", re.I)
+WORK = re.compile(r"관리|대응|점검|운영|수립|구축|평가|교육|신고|인허가|감사|심사|개선|측정|기획|총괄|보고|이행|유지|manage|develop|implement|ensure|conduct|support|lead", re.I)
+QUALIFY = re.compile(r"자격증|기사\b|기사[ ,/)]|소지|우대|전공|학과|졸업|이상\s*(?:경험|보유|경력|인)|경력\s*\d|경험자|보유자|지원\s*자격|스킬\s*·")
 SECTION = re.compile(r"(모집\s*분야|모집\s*부문|모집\s*직무|담당\s*업무|주요\s*업무|업무\s*내용|수행\s*업무|직무\s*내용|채용\s*분야|모집\s*요강|Job\s*Description|Responsibilities)", re.I)
 EXCL = re.compile(r"건설\s*현장|공사\s*현장|시공|현장\s*대리인|아파트|공동주택|분양|건축\s*현장|플랜트\s*현장|소방\s*시설\s*(?:관리|점검)|시설\s*관리\s*(?:직|원)|경비|미화|"
                   r"측정\s*분석|분석\s*요원|시료\s*채취|영업|세일즈|컨설팅|컨설턴트")
@@ -116,12 +118,15 @@ def duty_check(title, body):
     """(판정, 근거 문장, 제외 신호) — 판정: 확인 / 제목만 / 의심.
     근거는 본문에서만 찾는다(공고 제목·사이트 머리글 줄은 뺌). 환경·안전 분야 앞에 '(마감)'이 붙어 있으면 따로 알린다."""
     # 제목 판정: '환경(E) 담당', 'ESG 환경', 포털 직무 탭 이름이 그냥 '환경'·'안전'인 경우도 환경·안전 직무로 본다
+    titles = list(dict.fromkeys(filter(None, [title] if isinstance(title, str) else title or [])))
+    title = " ".join(titles)
     title_hit = bool(DUTY.search(title or "") or re.search(r"환경\s*\(\s*E\s*\)|ESG\s*환경|^\s*(?:환경|안전|보건|환경안전|안전환경)\s*$|"
                                                          r"\(\s*(?:[^)]*[·/,]\s*)?(?:환경|안전|보건)(?:\s*[·/,][^)]*)?\s*\)", title or ""))  # '(안전)', '(환경·수질)' 같은 괄호 표기
     body = body or ""
-    if title:
-        body = body.replace(title, " ")
-        body = body.replace(re.sub(r"\s+", " ", title), " ")
+    # 제목을 되풀이한 글자는 근거가 아니다. 수집 제목은 '[회사]' 꼬리표를 떼어 원문과 다를 수 있어 각각 지운다
+    # (2026-12-26: 두 제목을 이어 붙인 채 지우려다 하나도 못 지워, '[현대로템] 보건관리자 모집'이 업무 근거로 보였다)
+    for x in sorted({y for t in titles for y in (t, re.sub(r"\s+", " ", t).strip())}, key=len, reverse=True):
+        body = body.replace(x, " ")
     # 사이트 문구가 든 짧은 '문장'만 뺀다 (한 줄로 이어진 본문의 나머지는 유지)
     parts = re.split(r"(\n|(?<=[.。!?])\s)", body)
     body = "".join(p for p in parts if not (len(p) < 120 and BOILER.search(p)))
@@ -129,19 +134,24 @@ def duty_check(title, body):
     for m in SECTION.finditer(body):
         windows.append(body[m.start(): m.start() + 400])
     scope = "\n".join(windows) if windows else body[:6000]
-    ev, hit = "", None
-    for line in re.split(r"[\n]|(?<=[.。])\s", scope):
-        if len(line.strip()) <= 2:
+    # 근거 줄을 최대 3개 모은다: 맡는 일(관리·대응·점검…)이 적힌 줄을 먼저, 자격·우대 줄은 그다음. 해시태그 줄은 근거가 아니다 (2026-12-26)
+    lines = []
+    for line in re.split(r"[\n]|(?<=[.。])\s|(?=\s[•ㆍ▪■●]\s)", scope):
+        if len(line.strip()) <= 2 or line.strip().startswith("#"):
             continue
         for h in DUTY.finditer(line):  # '(마감)화학물질관리' 처럼 마감된 분야는 건너뛰고 다음 직무어를 본다
             if re.search(r"\(\s*마감\s*\)\s*\S{0,8}$", line[:h.start()]):
                 continue
-            hit = h
-            s = max(0, h.start() - 40)
-            ev = _flat(line[s: h.end() + 60]).strip(" -·•▶■□○◦*:,")
+            x = _flat(line[max(0, h.start() - 40): h.end() + 60]).strip(" -·•ㆍ▪●▶■□○◦*:,")
+            rank = 2 if QUALIFY.search(x) else 0 if WORK.search(x) and len(x) >= 8 else 1
+            if x and not any(x in y for _, _, y in lines):
+                lines.append((rank, len(lines), x))
             break
-        if hit:
-            break
+    top = sorted(lines)[:3]
+    if any(r == 0 for r, _, _ in top):
+        top = [x for x in top if x[0] == 0]
+    hit = bool(top)
+    ev = " / ".join(x[:70] for _, _, x in top) if len(top) > 1 else (top[0][2] if top else "")
     # 제외 신호: 건설현장류는 직무 구간 전체+제목에서(결정적), 영업·측정분석 등은 근거 문장 주변+제목에서만
     # (본문 다른 곳의 '영업' 글자로 정상 EHS 공고에 경고가 붙던 문제)
     near = (ev or "") + " " + (title or "")
@@ -161,7 +171,7 @@ def duty_check(title, body):
         verdict = "제목만"
     else:
         verdict = "의심"
-    return verdict, ev[:140], ex_s
+    return verdict, ev[:215], ex_s
 
 
 # ---------------------------------------------------------------- 사이트별 원문
@@ -204,10 +214,51 @@ def saramin_detail(rec):
     if e:
         out["exp"] = e
     out["edu"] = grab("학력", "근무형태|급여|자격요건")
-    out["emp_type"] = re.split(r"\s*근무형태\s*상세|\s*상세\s*보기|\s*닫기", grab("근무형태", "급여|자격요건|근무지역|직급"))[0].strip()
+    out["emp_type"] = re.split(r"\s*근무형태\s*상세|\s*상세\s*보기|\s*닫기|\s*우대\s*사항|\s*필수\s*사항", grab("근무형태", "급여|자격요건|근무지역|직급"))[0].strip()
     out["location"] = re.sub(r"\s*(?:지도|최저임금계산).*$", "", grab("근무지역", "최저임금계산|지도|조회수|홈페이지|급여"))[:60]
     out["closed"] = bool(re.search(r"접수\s*마감된\s*공고|마감된\s*공고입니다|채용\s*마감", t)) and "남은 기간" not in t
+    # 업무 내용(담당업무·자격)은 별도 상세 화면에 있다. 회사가 그림으로 올린 공고는 글자가 없다 → 근거 '제목만'으로 남는다
+    if not out["closed"]:
+        time.sleep(GAP)
+        try:
+            det = _retry(_get, f"{SARAMIN}/zf_user/jobs/relay/view-detail?rec_idx={rec}&rec_seq=0", tries=2)
+            i = det.find('user_content')
+            det = _text(det[det.find(">", i) + 1:]) if i >= 0 else ""
+            if len(_flat(det)) >= 40:
+                body = det + "\n" + body
+        except Exception:
+            pass
     out["_body"] = body
+    return {k: v for k, v in out.items() if v not in ("", None)}
+
+
+def jobkorea_headhunt(url, page):
+    """잡코리아 헤드헌팅 양식(표준 데이터 없음): og 설명의 경력·학력·마감일 + '채용정보 영역'의 고용형태·근무지"""
+    t = _flat(_text(page))
+    og = re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]*)"', page)
+    ti = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]*)"', page)
+    i = t.find("채용정보 영역")
+    if not og or i < 0:
+        return None
+    og, seg = html.unescape(og.group(1)), re.split(r"헤드헌터 기업인증|본 채용정보는", t[i + 7: i + 6000])[0]
+    out = {"link": url, "source_site": "잡코리아"}
+    m = re.search(r"경력\s*:\s*(?:경력\s*)?([^,]+)", og)
+    if m:
+        v = re.sub(r"이상", " ↑", m.group(1)).strip()
+        out["exp"] = v if re.match(r"신입|무관", v) else "경력 " + v
+    m = re.search(r"학력\s*:\s*([^,]+)", og)
+    out["edu"] = m.group(1).strip() if m else ""
+    m = re.search(r"마감일\s*:\s*(\d{4})\.(\d{2})\.(\d{2})", og)
+    if m:
+        out["deadline"] = "-".join(m.groups())
+    m = re.search(r"고용형태\s*·\s*([^·]+?)\s*·", seg)
+    out["emp_type"] = m.group(1).strip() if m else ""
+    m = re.search(r"근무조건\s*·.*?·\s*([가-힣]{2,4}\s*>\s*[^·]+?)\s*(?:·|지원자격)", seg)
+    out["location"] = re.sub(r"\s*>\s*", " ", re.sub(r"[가-힣]+전지역", "", m.group(1))).strip()[:60] if m else ""
+    out["title_full"] = re.sub(r"\s*\|\s*잡코리아.*$|^[^:]{2,10}\s:\s", "", html.unescape(ti.group(1))).strip() if ti else ""
+    out["_body"] = seg
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+    out["closed"] = bool(out.get("deadline") and out["deadline"] < today)
     return {k: v for k, v in out.items() if v not in ("", None)}
 
 
@@ -229,6 +280,10 @@ EMP = {"FULL_TIME": "정규직", "PART_TIME": "파트타임", "CONTRACTOR": "계
 def jsonld_detail(url):
     page = _retry(_get, url)
     jp = _jsonld_posting(page)
+    if not jp and "GI_Read" in url:
+        hh = jobkorea_headhunt(url, page)
+        if hh:
+            return hh
     if not jp:
         raise RuntimeError("표준 채용공고 데이터 없음")
     host = urllib.parse.urlparse(url).hostname or ""
@@ -339,6 +394,9 @@ BLOCKED = ("catch.co.kr", "indeed.com", "linkareer.com", "linkedin.com", "wanted
 
 def detail_for(link, company="", title="", search=True):
     """링크 → (원문 값 dict, 찾은 방법) 또는 (None, 이유)"""
+    # 잡코리아 공고 주소 뒤에 붙은 검색어(?stext=…)를 떼어야 '검색 결과'로 오해하지 않는다 (2026-12-26: 추천 3건이 이 때문에 원문 미확인)
+    g = re.match(r"(https?://(?:www|m)\.jobkorea\.co\.kr/Recruit/GI_Read/\d+)", link or "")
+    link = g.group(1) if g else link
     host = urllib.parse.urlparse(link or "").hostname or ""
     rec = rec_idx_of(link)
     if rec:
@@ -372,7 +430,7 @@ def verify(job):
         v, ev, ex = duty_check(job.get("title", ""), "")
         return {"verify": f"원문 확인 필요 ({how})", "verified_at": now, "duty": v, "duty_evidence": ev, "duty_flag": ex}
     # 수집된 제목과 원문 공식 제목을 함께 본다 (수집 제목에만 '(안전관리자·환경관리)' 같은 분야가 붙은 경우)
-    v, ev, ex = duty_check(" ".join(dict.fromkeys(filter(None, [job.get("title", ""), d.get("title_full", "")]))), d.pop("_body", ""))
+    v, ev, ex = duty_check([job.get("title", ""), d.get("title_full", "")], d.pop("_body", ""))
     d.update(duty=v, duty_evidence=ev, duty_flag=ex, verified_at=now,
              verify=("마감됨 · " if d.get("closed") else "") + f"{d.get('source_site', '')} 원문 확인 {now[5:].replace('-', '.')} ({how})")
     return d
