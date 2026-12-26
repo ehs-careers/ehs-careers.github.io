@@ -594,7 +594,13 @@ input[type=search]::-webkit-search-cancel-button{display:none} /* 직접 만든 
 .st.new{background:transparent;color:var(--accent-text);padding:0;font-weight:600}
 .box{border-radius:10px}
 /* 🎯 추천 (텔레그램과 같은 항목·같은 순서) */
-.rec{max-width:760px;display:flex;flex-direction:column;gap:12px}
+/* 2026-12-26 사용자 "여백이 너무 많다": 한 줄 760px → 화면 폭을 다 쓰는 카드 격자 */
+.rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(370px,1fr));gap:10px;align-items:start}
+.rec .rec-note{grid-column:1/-1}
+.rec .rc{padding:12px 14px;gap:6px}
+.rec .rc-ti{font-size:15.5px;line-height:22px}
+.rec .rc-dl{gap:2px 10px;line-height:20px;font-size:13.5px;margin-top:2px}
+.rec .rc-act{padding-top:8px;margin-top:2px}
 .rec-note{margin:0 0 4px;font-size:13px;color:var(--muted);line-height:20px}
 .rc{border:1px solid var(--line);border-radius:10px;padding:16px 20px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
 .rc.passed{opacity:.55}
