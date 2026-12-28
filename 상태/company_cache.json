@@ -2760,13 +2760,13 @@
 "해비치호텔앤드리조트": {
 "csn": "cXhSeWdXUDI5eVpXS210aHByNHZqdz09",
 "form": "대기업, 외부감사법인",
-"employees": 1074,
+"employees": 937,
 "salary_year": 2025,
 "avg_salary": 4942,
 "salary_min": 2887,
 "salary_max": 6192,
 "salary_reliability": "매우높음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-28"
 },
 "와이어트": {
 "csn": "OEtNK3YzTFNTTDdDOGpvSWlUbDFtQT09",
@@ -3905,13 +3905,13 @@
 "케이엔솔": {
 "csn": "NE1QaVdKMFBRSnFoREF6cXNpTysyQT09",
 "form": "1000대기업, 중견기업, 코스닥, 주식회사, 외부감사법인, 수출입 기업",
-"employees": 188,
+"employees": 190,
 "salary_year": 2025,
 "avg_salary": 5776,
 "salary_min": 3525,
 "salary_max": 6858,
 "salary_reliability": "매우높음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-28"
 },
 "에이치디씨현대피씨이": {
 "csn": "WjN5a0dwaWVaZTF0ZldaNWk4SDFBdz09",
@@ -11631,5 +11631,40 @@
 "salary_max": 6378,
 "salary_reliability": "보통",
 "fetched": "2026-12-26"
+},
+"여주에너지서비스": {
+"csn": "UmxKTXBJNE8wOUFBTWVPbTl5T00yQT09",
+"employees": 35,
+"salary_year": 2025,
+"avg_salary": 9219,
+"salary_min": 4200,
+"salary_max": 11043,
+"salary_reliability": "보통",
+"fetched": "2026-12-28"
+},
+"동명테크": {
+"csn": "YjdXNEVLZzFMTVZRMU10OVlhL1Zkdz09",
+"employees": 4,
+"salary_year": 2025,
+"avg_salary": 3537,
+"salary_min": 2565,
+"salary_max": 5157,
+"salary_reliability": "매우낮음",
+"fetched": "2026-12-28"
+},
+"엘림써치": {
+"csn": "cU5TU1pJT01OdlpYMk5uVXErNDVYZz09",
+"fetched": "2026-12-28"
+},
+"우전지앤에프": {
+"csn": "U2dtV0cvNWNqTVkrREk0ejgwd1JNQT09",
+"form": "스타트업, 중소기업, 주식회사, 외부감사법인",
+"employees": 85,
+"salary_year": 2025,
+"avg_salary": 5017,
+"salary_min": 3111,
+"salary_max": 6537,
+"salary_reliability": "보통",
+"fetched": "2026-12-28"
 }
 }
