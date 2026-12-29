@@ -1536,13 +1536,13 @@
 "현대그린푸드": {
 "csn": "MlFOUTBmNWE0dThmNEdJUVVCb3U3QT09",
 "form": "대기업, 코스피, 주식회사",
-"employees": 6271,
+"employees": 6143,
 "salary_year": 2025,
 "avg_salary": 4606,
 "salary_min": 2967,
 "salary_max": 5834,
 "salary_reliability": "매우높음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-29"
 },
 "현대스틸산업": {
 "csn": "THMzTUlKeGxoZ2s3c2dkNGJCMFM0dz09",
@@ -11774,6 +11774,23 @@
 },
 "글래드호텔앤리조트글래드강남코엑스센터": {
 "csn": "RzQ4QlczY0Q3SWhlVHo4amhYVUNIUT09",
+"fetched": "2026-12-29"
+},
+"이산": {
+"csn": "VnhFeVcwRTA2Zlc5QUViYlZDVXJodz09",
+"form": "중견기업, 주식회사",
+"employees": 1296,
+"salary_year": 2025,
+"avg_salary": 7118,
+"salary_min": 3368,
+"salary_max": 8229,
+"salary_reliability": "매우높음",
+"fetched": "2026-12-29"
+},
+"네이버": {
+"csn": "SWxVaDVyUmRXSDVlcHZDWk5sbzdJQT09",
+"form": "1000대기업, 대기업, 주식회사",
+"employees": 1906,
 "fetched": "2026-12-29"
 }
 }
