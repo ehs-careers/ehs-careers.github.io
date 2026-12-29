@@ -210,15 +210,15 @@
 "fetched": "2026-12-19"
 },
 "현대": {
-"csn": "eWIvVTNFQnh4T2ErYTI5U3NweUtjQT09",
-"form": "1000대기업, 대기업, 코스피, 외국인 투자기업, 주식회사, 외부감사법인, 수출입 기업",
-"employees": 12123,
+"csn": "dWJXa1RWVjd6ci95MFg0MUZ6a29lQT09",
+"form": "중소기업, 주식회사",
+"employees": 24,
 "salary_year": 2025,
-"avg_salary": 13693,
-"salary_min": 5737,
-"salary_max": 13745,
-"salary_reliability": "매우높음",
-"fetched": "2026-10-04"
+"avg_salary": 6303,
+"salary_min": 3538,
+"salary_max": 6932,
+"salary_reliability": "매우낮음",
+"fetched": "2026-12-29"
 },
 "에코프로": {
 "csn": "dFNpK05pYmZoVzBWU0h5bm91TjJCdz09",
@@ -5836,7 +5836,7 @@
 },
 "현대엔지니어링주": {
 "missing": true,
-"fetched": "2026-10-09"
+"fetched": "2026-12-29"
 },
 "삼성이앤에이주": {
 "missing": true,
@@ -11765,5 +11765,15 @@
 "csn": "b3JsK1cyYmtoWWh0VWJycnNOTzdrQT09",
 "employees": 0,
 "fetched": "2026-12-28"
+},
+"샘표식품": {
+"csn": "NHNCbVFraEFHNmd3UElwVzh0UFZrdz09",
+"form": "중견기업, 코스피",
+"employees": 764,
+"fetched": "2026-12-29"
+},
+"글래드호텔앤리조트글래드강남코엑스센터": {
+"csn": "RzQ4QlczY0Q3SWhlVHo4amhYVUNIUT09",
+"fetched": "2026-12-29"
 }
 }
