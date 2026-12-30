@@ -897,7 +897,8 @@
 "퍼솔코리아": {
 "csn": "eGk1Y2lpcWZ1d0JYTndINTh1Vk8rdz09",
 "form": "중소기업, 외국인 투자기업, 유한회사",
-"fetched": "2026-10-09"
+"employees": 439,
+"fetched": "2026-12-31"
 },
 "쿠팡풀필먼트서비스": {
 "csn": "TlRyK3AvTGRTdlIzaXhIQWZCS242Zz09",
@@ -4317,13 +4318,13 @@
 },
 "린데코리아": {
 "csn": "dFpTN1NmYktBTHJTT2JIY3hTRFVrQT09",
-"employees": 456,
+"employees": 465,
 "salary_year": 2025,
 "avg_salary": 10001,
 "salary_min": 4929,
 "salary_max": 11279,
 "salary_reliability": "매우높음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-31"
 },
 "리치몬트코리아": {
 "csn": "SHFuU1FLYURZdFRvcVZIMVNSdmZjdz09",
@@ -4449,7 +4450,7 @@
 "salary_min": 3694,
 "salary_max": 8337,
 "salary_reliability": "낮음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-31"
 },
 "넥스틸": {
 "csn": "RHB5Y1VhYzh5YVZJKzZrNnd3cXlUQT09",
@@ -4767,13 +4768,13 @@
 "쌍용씨앤비": {
 "csn": "N1R5Ujc4WW42SGIzQm5Pc3VRNEQzUT09",
 "form": "중견기업, 외국인 투자기업, 주식회사",
-"employees": 163,
+"employees": 166,
 "salary_year": 2025,
 "avg_salary": 9201,
 "salary_min": 4598,
 "salary_max": 9375,
 "salary_reliability": "매우높음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-31"
 },
 "모스버거코리아": {
 "csn": "ZTlaTnhaZ2U3clZHa3ZxU3Z6RVZDQT09",
@@ -6933,13 +6934,13 @@
 "넷마블": {
 "csn": "d2pkREpuOFljZE1mRjRnSTA5MGFDdz09",
 "form": "대기업, 코스피, 주식회사",
-"employees": 777,
+"employees": 749,
 "salary_year": 2025,
 "avg_salary": 8733,
 "salary_min": 4081,
 "salary_max": 10716,
 "salary_reliability": "높음",
-"fetched": "2026-10-10"
+"fetched": "2026-12-31"
 },
 "리얼텍코리아": {
 "csn": "SFJrSlNPSGRUL2piRFhVT1JveTltZz09",
@@ -11813,5 +11814,50 @@
 "커넥터스": {
 "csn": "em1sUElmbnVRcXVpVy8yM0JsZjQyQT09",
 "fetched": "2026-12-30"
+},
+"코리아휴먼리스오스시스템": {
+"csn": "bU5SNDIweDRqdjdpVFpWMlpRUVJ6dz09",
+"employees": 270,
+"salary_year": 2025,
+"avg_salary": 3628,
+"salary_min": 2671,
+"salary_max": 4553,
+"salary_reliability": "매우높음",
+"fetched": "2026-12-31"
+},
+"금호타이어": {
+"csn": "eUxqNEx0V1dDeHVrUHpQWS9KTzZTZz09",
+"form": "1000대기업, 대기업, 코스피, 외국인 투자기업, 외부감사법인, 수출입 기업",
+"fetched": "2026-12-31"
+},
+"spc": {
+"missing": true,
+"fetched": "2026-12-31"
+},
+"샤니": {
+"csn": "dG9KUCtkSGdHS09kbER2a3pSaU9JQT09",
+"form": "1000대기업, 중견기업, 외부감사법인, 수출입 기업",
+"employees": 807,
+"salary_year": 2025,
+"avg_salary": 7240,
+"salary_min": 3771,
+"salary_max": 7614,
+"salary_reliability": "매우높음",
+"fetched": "2026-12-31"
+},
+"크라운제과대전공장": {
+"csn": "MGlzamtuaCsxTyszdWM5WGd4V3lpdz09",
+"fetched": "2026-12-31"
+},
+"한일시멘트": {
+"csn": "NzMxYmoyQm5OSTBFL1dtaWdua1NZUT09",
+"form": "중견기업, 코스피, 주식회사",
+"employees": 878,
+"salary_year": 2025,
+"avg_salary": 8456,
+"salary_min": 4003,
+"salary_max": 9441,
+"salary_reliability": "높음",
+"fetched": "2026-12-31"
 }
 }
