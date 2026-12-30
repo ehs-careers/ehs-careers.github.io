@@ -11792,5 +11792,26 @@
 "form": "1000대기업, 대기업, 주식회사",
 "employees": 1906,
 "fetched": "2026-12-29"
+},
+"창명해운": {
+"csn": "cmhJQTlIek51YkFJb01GdXQwYWhUUT09",
+"form": "대기업, 주식회사, 외부감사법인",
+"employees": 21,
+"fetched": "2026-12-30"
+},
+"동희오토": {
+"csn": "eWphRWNnRnJxNmhHYTBwZWI3U2VLZz09",
+"form": "중견기업, 외부감사법인, 수출입 기업",
+"employees": 168,
+"salary_year": 2025,
+"avg_salary": 10078,
+"salary_min": 5104,
+"salary_max": 11463,
+"salary_reliability": "매우높음",
+"fetched": "2026-12-30"
+},
+"커넥터스": {
+"csn": "em1sUElmbnVRcXVpVy8yM0JsZjQyQT09",
+"fetched": "2026-12-30"
 }
 }
