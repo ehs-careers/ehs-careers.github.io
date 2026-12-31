@@ -15,7 +15,7 @@ KO_EN = [("에이치디", "hd"), ("엘에스", "ls"), ("에스케이", "sk"), ("
 EN_KO = [("electric", "일렉트릭"), ("electronics", "일렉트로닉스"), ("chemical", "케미칼"), ("chem", "켐"), ("materials", "머티리얼즈"), ("material", "머티리얼"),
          ("energy", "에너지"), ("solutions", "솔루션"), ("solution", "솔루션"), ("steel", "스틸"), ("motors", "모터스"), ("mobility", "모빌리티"),
          ("display", "디스플레이"), ("innotek", "이노텍"), ("hynix", "하이닉스"), ("bio", "바이오"), ("logistics", "로지스틱스"), ("cable", "전선"),
-         ("mnm", "엠앤엠"), ("e&a", "이앤에이"), ("e&c", "이앤씨"), ("future", "퓨처"), ("glass", "글라스"), ("tire", "타이어"), ("holdings", "홀딩스")]
+         ("mnm", "엠앤엠"), ("e&a", "이앤에이"), ("e&c", "이앤씨"), ("future", "퓨처"), ("glass", "글라스"), ("tire", "타이어"), ("holdings", "홀딩스"), ("naver", "네이버")]
 
 
 def norm_co(s):
@@ -85,6 +85,7 @@ FIELD = ["환경", "안전", "보건", "위생", "소방", "방재", "공정", "
 def tokens(title, company):
     t = re.sub(r"\d{2,4}\s*[./-]\s*\d{1,2}\s*[./-]\s*\d{1,2}.*$", " ", title or "")      # '2026/09/29 ~ …' 같은 날짜 꼬리
     t = re.sub(r"20\d\d\s*년?|\d+\s*월", " ", t)
+    t = re.sub(r"상시\s*(?:지원\s*공고|지원|채용|모집)", " ", t)   # '상시지원공고 (환경관리)' = '상시채용(환경관리)' (2027-01-01 LS MnM 사람인·잡코리아)
     for v in co_variants(company) | {re.sub(r"\(주\)|㈜|주식회사|\s", "", (company or "").split("→")[0])}:
         if len(v) >= 2:
             t = re.sub(re.escape(v), " ", t, flags=re.I)

@@ -114,6 +114,51 @@ CONSTR = re.compile(r"건설\s*현장|공사\s*현장|시공|현장\s*대리인|
 BOILER = re.compile(r"채용정보|인크루트|잡코리아|사람인|채용\s*-\s|로그인|회원가입|스크랩|관심기업|추천\s*공고|AI\s*추천|공유하기|신고하기")
 
 
+# ---- 일하는 형태(2027-01-01 사용자: "우리는 대기업 사무직·정규직 — 현장직·전문직이 아니라") — 원문을 한 건씩 읽고 본 실제 문구만
+# 제목은 '안전환경 정규직 채용'인데 원문은 생산직 공채·시급제(인터플렉스), 고용형태 칸은 정규직인데 원문은 '비정규직(1년 후 전환 심사)'(동원),
+# 보건관리자인데 간호사 면허 필수(위버스), 모집분야가 안전관리원(해비치CC), 공공하수처리시설 운영(리뉴어스 사업소)
+_WF_FIELD = r"(?:모집|채용)\s*(?:분야|부문|직무|직종|직군)|직종|구분"
+WF_FIELD = re.compile(r"(?:생산|현장|기능)\s*직(?:\s*(?:사원|직원))?\s*(?:모집|채용|공채|신입|경력)|(?:" + _WF_FIELD + r")\s*[:：]?\s*[^\n.]{0,24}?(?:생산|현장|기능)\s*직(?![가-힣])|"
+                      r"(?:폐수|하수|수)\s*처리(?:장|시설)\s*운전원|소각\S*\s*운전원")
+WF_HOURLY = re.compile(r"시급\s*(?:제|직|인상|기준)|급여\s*[:：]?\s*시급|시급\s*[:：]?\s*[\d,]{4,}")
+WF_SHIFT = re.compile(r"교대\s*근무\s*가능|[234]\s*조\s*[234]\s*교대|[234]\s*교대\s*(?:근무|\()")
+WF_EMP = re.compile(r"(?:고용|근무)\s*형태\s*[:：]?\s*([^\n]{0,60})")
+WF_NURSE = re.compile(r"간호사\s*(?:면허|자격)\S{0,4}(?:\s*\S{0,6}){0,2}")
+WF_GUARD = re.compile(r"(?:" + _WF_FIELD + r")\s*[:：]?\s*[^\n.]{0,24}?안전\s*관리원")
+WF_SEWAGE = re.compile(r"(?:공공\s*)?하수\s*처리\s*(?:시설|장)\s*(?:공정\s*)?(?:운영|운전)|처리\s*시설\s*(?:공정\s*인자|방류\s*수질)|수질\s*공정\s*(?:운영|운전)")
+WORK_FORMS = ("생산·현장직", "시급제", "교대근무", "비정규직", "정규·계약 혼재", "간호사 면허", "안전관리원", "하수처리시설 운영")   # 자료 만들 때(export_site) 이 낱말로 거른다
+
+
+def work_form(body):
+    """원문 본문에서 읽은 '일하는 형태' 신호 목록(WORK_FORMS 의 낱말). 모집 분야·고용형태 칸처럼 공고가 스스로 밝힌 자리만 본다 —
+    본문 아무 데의 '생산직'(예: '기능직 배치 전 검진 관리')은 업무 설명이라 신호가 아니다."""
+    b = re.sub(r"[ \t\u200b]+", " ", body or "")
+    out = []
+    if WF_FIELD.search(b):
+        out.append("생산·현장직")
+    if WF_HOURLY.search(b):
+        out.append("시급제")
+    if WF_SHIFT.search(b):
+        out.append("교대근무")
+    for m in WF_EMP.finditer(b):
+        head = re.split(r"급여|근무\s*(?:일|시|지)|모집|\s[•ㆍ]", m.group(1))[0]
+        if re.match(r"\s*(?:비정규|계약|기간제|파견|촉탁)", head):   # '비정규직'에도 '정규직' 글자가 있으므로 먼저 본다
+            out.append("비정규직")
+            break
+        if re.match(r"\s*정규", head) and re.search(r"계약|기간제|파견|촉탁", head):
+            out.append("정규·계약 혼재")
+            break
+    for m in WF_NURSE.finditer(b):
+        if "우대" not in m.group(0) and "우대" not in b[max(0, m.start() - 12): m.start()]:
+            out.append("간호사 면허")
+            break
+    if WF_GUARD.search(b):
+        out.append("안전관리원")
+    if WF_SEWAGE.search(b):
+        out.append("하수처리시설 운영")
+    return out
+
+
 def duty_check(title, body):
     """(판정, 근거 문장, 제외 신호) — 판정: 확인 / 제목만 / 의심.
     근거는 본문에서만 찾는다(공고 제목·사이트 머리글 줄은 뺌). 환경·안전 분야 앞에 '(마감)'이 붙어 있으면 따로 알린다."""
@@ -123,6 +168,7 @@ def duty_check(title, body):
     title_hit = bool(DUTY.search(title or "") or re.search(r"환경\s*\(\s*E\s*\)|ESG\s*환경|^\s*(?:환경|안전|보건|환경안전|안전환경)\s*$|"
                                                          r"\(\s*(?:[^)]*[·/,]\s*)?(?:환경|안전|보건)(?:\s*[·/,][^)]*)?\s*\)", title or ""))  # '(안전)', '(환경·수질)' 같은 괄호 표기
     body = body or ""
+    forms = work_form(body)   # 일하는 형태 신호는 본문 전체에서(아래에서 본문을 다듬기 전에)
     # 제목을 되풀이한 글자는 근거가 아니다. 수집 제목은 '[회사]' 꼬리표를 떼어 원문과 다를 수 있어 각각 지운다
     # (2026-12-26: 두 제목을 이어 붙인 채 지우려다 하나도 못 지워, '[현대로템] 보건관리자 모집'이 업무 근거로 보였다)
     for x in sorted({y for t in titles for y in (t, re.sub(r"\s+", " ", t).strip())}, key=len, reverse=True):
@@ -163,6 +209,8 @@ def duty_check(title, body):
     closed_parts = [m.group(0) for m in re.finditer(r"\(\s*마감\s*\)\s*[^,(\n]{0,20}", fl) if DUTY.search(m.group(0))]
     if closed_parts:
         ex_s = ("환경·안전 분야 마감: " + ", ".join(dict.fromkeys(p.strip() for p in closed_parts))[:60] + (" · " + ex_s if ex_s else "")).strip(" ·")
+    if forms:
+        ex_s = " · ".join(forms + ([ex_s] if ex_s else []))
     if constr_safety:
         verdict = "의심"  # 건설현장 안전관리자 유형 (사용자 기준 제외 대상)
     elif hit:
@@ -216,7 +264,7 @@ def saramin_detail(rec):
     out["edu"] = grab("학력", "근무형태|급여|자격요건")
     out["emp_type"] = re.split(r"\s*근무형태\s*상세|\s*상세\s*보기|\s*닫기|\s*우대\s*사항|\s*필수\s*사항", grab("근무형태", "급여|자격요건|근무지역|직급"))[0].strip()
     out["location"] = re.sub(r"\s*(?:지도|최저임금계산).*$", "", grab("근무지역", "최저임금계산|지도|조회수|홈페이지|급여"))[:60]
-    out["closed"] = bool(re.search(r"접수\s*마감된\s*공고|마감된\s*공고입니다|채용\s*마감", t)) and "남은 기간" not in t
+    out["closed"] = bool(re.search(r"접수\s*마감된\s*공고|마감된\s*공고입니다|채용\s*마감|마감되었습니다\.?\s*시작일\s*\d{4}", t)) and "남은 기간" not in t   # '접수기간 및 방법 마감되었습니다. 시작일 …' (2027-01-01 조기 마감 6건)
     # 업무 내용(담당업무·자격)은 별도 상세 화면에 있다. 회사가 그림으로 올린 공고는 글자가 없다 → 근거 '제목만'으로 남는다
     if not out["closed"]:
         time.sleep(GAP)
@@ -330,7 +378,8 @@ def jsonld_detail(url):
     desc = _text(jp.get("description", ""))
     out["_body"] = body + "\n" + desc
     today = datetime.now(KST).strftime("%Y-%m-%d")
-    out["closed"] = bool(out.get("deadline") and out["deadline"] < today) or bool(re.search(r"접수\s*마감|마감된\s*공고|채용이\s*마감", t[:3000]))
+    out["closed"] = bool(out.get("deadline") and out["deadline"] < today) or bool(re.search(r"접수\s*마감|마감된\s*공고|채용이\s*마감", t[:3000])) \
+        or bool(re.search(r"마감되었습니다\.?\s*시작일\s*\d{4}", t))   # 잡코리아 조기 마감(마감일은 남았는데 닫힘 — 2027-01-01 아모텍·해비치CC)
     return {k: v for k, v in out.items() if v not in ("", None)}
 
 

@@ -14,11 +14,35 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "관련도학습"))
 import 채용레이더 as jr  # noqa: E402  (DATA 폴더·설정 읽기 규칙을 그대로 쓴다)
 import relevance as R  # noqa: E402
+import 공고검증 as vj  # noqa: E402  (원문에서 읽은 일하는 형태 낱말 WORK_FORMS)
 sys.path.insert(0, str(ROOT / "도구"))
 
 KEEP_CLOSED_DAYS = 0  # 2026-12-26 사용자 "마감된 거는 다 지워": 사이트에는 진행 중·마감 전 공고만 (DB 에는 남음). 예전 30일
 # 직무가 다른 공고(2026-12-26 사용자 "정합성"): 교대 운전원·인턴·고졸 시설 운영·측정대행 인력·자재관리·제품 인증 — 실제 목록에서 본 것만
-OFF_TARGET = re.compile(r"[234]\s*교대|교대\s*직|인턴|고졸|운영\s*기술자|측정\s*(?:기술|인력)|자재\s*관리|Compliance\s*Engineer|제품\S*\s*인증", re.I)
+OFF_TARGET = re.compile(r"[234]\s*교대|교대\s*직|인턴|고졸|운영\s*기술자|측정\s*(?:기술|인력)|자재\s*관리|Compliance\s*Engineer|제품\S*\s*인증|"
+                        # 2027-01-01 사용자 "우리는 대기업 사무직·정규직 — 현장직·전문직이 아니라": 원문을 한 건씩 읽고 확인한 제목들
+                        # (SM스틸 '환경안전팀 현장직' = 폐수처리장 운전원 2교대, 리뉴어스 사업소 '기술직·환경직·직렬' = 하수처리시설 운영,
+                        #  이산 '환경설계부' = 소각시설 설계, SGS 'EHS 심사원' = 인증 심사 전문직, '시급직')
+                        r"현장\s*직|생산\s*직|기능\s*직|기술\s*직|직렬|환경직(?!무)|초급\s*기술자|운전원|시급|심사원|(?:환경|안전)\s*설계|설계\s*직|"
+                        r"환경\s*안전\s*관리사", re.I)   # '환경안전관리사' = 반도체 현장 안전감시(에스가드·주연에스앤씨, 월 250만·3개월 계약)
+# 원문이 스스로 밝힌 '일하는 형태'(공고검증.work_form 이 duty_flag 에 적는 낱말) 가운데 사무직·정규직이 아닌 것
+FORM_DROP = ("생산·현장직", "시급제", "교대근무", "비정규직", "간호사 면허", "안전관리원")
+# 총무·회계·인사와 묶은 겸직 공고(케이엔더블유 '총무·안전 담당자' — 원문 업무 대부분이 채용·급여·4대보험, 해비치CC '회계/안전').
+# '총무팀 환경안전파트 안전관리자'(한섬)처럼 소속 부서 이름일 뿐인 것은 겸직이 아니다. 빼지 않고 '중견·기타'로 내린다(기본 화면에서만 숨김)
+SIDE_JOB = re.compile(r"(?:총무|회계|노무|구매|(?<![A-Za-z])GA(?![A-Za-z])|Admin(?!istrator)|(?<![가-힣])인사(?=\s*[,/·&(]))(?!\s*(?:팀|부(?!문)|그룹|실|파트|지원\s*팀))", re.I)
+
+
+MULTI_FIELD = re.compile(r"각\s*부문|부문\s*별|전\s*부문|각\s*분야")
+
+
+def work_forms(r):
+    return {w for w in vj.WORK_FORMS if w in (r.get("duty_flag") or "")}
+
+
+def side_job(r):
+    """겸직 까닭(없으면 "")"""
+    m = SIDE_JOB.search(r.get("title") or "")
+    return f"제목에 '{m.group(0)}' — 총무·회계 겸직일 수 있어요" if m else ""
 
 
 # ---- 환경 / 안전 나누기 (2026-12-26 사용자: "명확하게 나눠줘. 건설안전 빼고. 환경은 화관법·통합법·대기법·수질법 같은 실제 업무,
@@ -224,6 +248,13 @@ def drop_reason(r, st):
         return "제외 회사", None
     if off_target(r):
         return "다른 직무(제목·의심)", None
+    forms = work_forms(r)
+    if MULTI_FIELD.search(r.get("title") or ""):   # 여러 부문을 한 공고로 뽑으면 '2교대'가 제조 부문 조건일 수 있다(한국후지필름: EHS 는 교대 아님)
+        forms = forms - {"교대근무", "생산·현장직", "시급제"}
+    if forms & set(FORM_DROP):
+        return "사무직·정규직 아님(원문)", None
+    if "하수처리시설 운영" in forms and not SAFE_WORK.search(r.get("title") or ""):   # 처리장의 '안전' 담당은 남긴다(넥스트워터 청주하수 안전관리)
+        return "처리시설 운영직(원문)", None
     if (r.get("verify") or "").startswith(("중복: ", "다른 회사", "판정 오류")):  # 판정 오류로 정리한 행은 마감 목록에도 안 보임
         return "공고 아님(판정 오류·중복)", None
     # 예전 수집이 남긴 '공고 아님' 행(회사 소개 페이지의 복지 문구·포털 화면 문장 조각) — 지금 수집기의 공고 판별을 다시 적용 (2026-10-09)
@@ -300,12 +331,16 @@ def main(out=ROOT / "웹페이지" / "data" / "jobs.json"):
         elif r["size_rank"] == 5 and "중견" in form:
             size = "중견"
         tier, grp, why = tier_sub(r, size, groups, mids)
+        side = side_job(r)
+        if side:
+            tier = "중견·기타"
         if grp and not re.search(r"대기업", size):
             size = "대기업 계열"  # 공정위 명단으로 확인된 계열사
+        # track: 원문 경력 칸이 '신입'이면 신입 공고(LS파워솔루션 HSE팀이 '경력'으로 보였음)
         jobs.append({
-            "id": r["id"], "sec": sec, "status": r["status"], "co_tier": tier, "group": grp, "sub": why,
+            "id": r["id"], "sec": sec, "status": r["status"], "co_tier": tier, "group": grp, "sub": why, "side": side,
             "company": r["company"], "company_full": r.get("company_full") or "", "size": size,
-            "track": r.get("track") or "경력", "title": r["title"], "exp": short(r.get("exp")), "edu": short(r.get("edu")),
+            "track": "신입" if re.match(r"\s*신입(?!\s*[·/,]\s*경력)", r.get("exp") or "") else (r.get("track") or "경력"),   "title": r["title"], "exp": short(r.get("exp")), "edu": short(r.get("edu")),
             "emp_type": short(r.get("emp_type"), 60), "location": short(r.get("location"), 80), "posted": r.get("posted") or "",
             "deadline": r.get("deadline") or "", "deadline_time": r.get("deadline_time") or "",
             "link": r["link"] if re.match(r"https?://", r.get("link") or "") else "",  # http(s) 만 내보낸다(보안)

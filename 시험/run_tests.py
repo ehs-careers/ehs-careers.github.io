@@ -383,6 +383,8 @@ def check_tiers():
 
 # 화면용 중복 합치기 (2026-10-09 실제 사례): (공고 A, 공고 B, 합쳐야 하나)
 DUP_CASES = [
+    (("LS MnM", "각 부문별 상시지원공고 (환경관리)"), ("엘에스엠앤엠", "각 부문별 상시채용(환경관리)"), True),   # 2027-01-01 사람인·잡코리아 같은 공고
+    (("㈜NAVER", "산업보건 담당 (경력)"), ("네이버(주)", "산업보건 담당 (경력)"), True),
     (("에이치디현대삼호㈜", "크레인 안전관리 경력사원 채용"), ("HD현대삼호", "크레인 안전관리 경력사원 채용"), True),
     (("쿠팡풀필먼트서비스(유)", "물류센터 EHS(안전, 보건, 소방, 환경)"), ("쿠팡풀필먼트서비스(쿠팡CFS)", "[쿠팡CFS] 물류센터 EHS(안전, 보건, 소방, 환경)"), True),
     (("㈜글로벌스카우트", "반도채 소재 대기업 계열사 가스 안전관리자 경력직 채용중"), ("㈜글로벌스카우트", "반도채 소재 대기업 계열사 가스 안전관리자 경력직 채용"), True),
@@ -471,13 +473,21 @@ PIPE_CASES = [("삼성전자", "환경 인허가 신입사원 채용", {}, True)
     ("LG화학", "통합법 대응 담당자 채용", {}, True), ("LG화학", "통합허가 담당 경력사원 모집", {}, True), ("SK이노베이션", "배출권거래제 담당자 모집", {}, True),
     ("SK하이닉스", "반도체 FAB 현장 안전관리 경력 채용", {}, True), ("S-OIL", "정유공장 현장 안전관리 담당", {}, True),
     ("삼성전자", "산업안전 및 소방안전관리자 채용", {}, True), ("삼성전자", "소방안전관리자 및 산업안전 담당자 채용", {}, True),
-    ("삼성바이오로직스", "Environmental Compliance 매니저", {}, True), ("LG화학", "공정안전 PSM 책임", {}, True), ("지에스", "EHS 심사원", {}, True),
+    ("삼성바이오로직스", "Environmental Compliance 매니저", {}, True), ("LG화학", "공정안전 PSM 책임", {}, True), ("지에스", "EHS 심사원", {}, False),   # 2027-01-01 사용자: 심사원은 전문직 — 뺀다
     ("OO제조", "ISO 45001 산업안전보건 경영시스템 담당", {}, True),
     ("삼성전자", "수질관리 담당자 채용", {"duty_evidence": "공장 수질 점검 및 약품 투입, 설비 일상점검"}, False),   # 운영직
     ("외부운영서비스", "환경관리 담당자 채용", {"source": "원티드(API)", "duty": "의심", "rel_score": .01}, False),  # 공식 그룹 API 아님
     ("OO제조", "ISO 9001 제품안전관리 담당자", {}, False), ("OO건설", "아파트 신축 현장 안전관리", {}, False),
     ("OO엔지니어링", "안전관리 담당자 경력 채용", {"duty_flag": "건설현장", "duty_evidence": "플랜트 신축 현장 안전관리"}, False),
-    ("금호석유화학", "금호석유화학 환경 오소영 대리", {}, False)]   # 직원 소개 문구
+    ("금호석유화학", "금호석유화학 환경 오소영 대리", {}, False),   # 직원 소개 문구
+    # 2027-01-01 사용자 "우리는 대기업 사무직·정규직 — 현장직·전문직이 아니라" (원문을 한 건씩 읽고 확인한 실제 공고)
+    ("에스엠스틸", "군산공장 환경안전팀 현장직 채용공고", {}, False), ("리뉴어스", "제천사업소 기술직(환경,전기,기계,안전) 채용", {}, False),
+    ("리뉴어스", "울진사업소 환경/전기 직렬 채용", {}, False), ("리뉴어스", "양산바이오 초급기술자(안전) 정규직 채용", {}, False),
+    ("인터플렉스", "제품관리-안전환경 정규직 채용", {"duty_flag": "생산·현장직 · 시급제 · 정규·계약 혼재"}, False),
+    ("동원", "공장 안전/환경담당 경력직 모집", {"duty_flag": "비정규직"}, False), ("위버스컴퍼니", "보건관리자 채용", {"duty_flag": "정규·계약 혼재 · 간호사 면허"}, False),
+    ("솔브레인", "ESH 엔지니어 채용", {"duty_flag": "정규·계약 혼재"}, True),   # 혼재는 표시만 하고 남긴다
+    ("리뉴어스", "안성사업소 환경관리 담당 채용", {"duty_flag": "하수처리시설 운영"}, False), ("넥스트워터", "청주하수 안전관리 경력 채용", {"duty_flag": "하수처리시설 운영"}, True),
+    ("한섬", "총무팀 환경안전파트 안전관리자 경력채용", {}, True), ("현대제철", "환경안전팀 환경관리 담당 경력 채용", {}, True)]
 
 
 def pipe(co, ti, over=None):
@@ -571,6 +581,34 @@ def check_prime():
         j = {"company": co, "group": grp, "co_tier": tier, "avg_salary": sal, "employees": emp, "location": loc, "title": ti}
         if bool(N.prime(j)) != want:
             bad.append(f"진짜 대기업 판정 {co} {ti} → {'메인' if not want else '숨김'} (기대 {'메인' if want else '숨김'})")
+    return bad
+
+
+# 원문에서 읽는 '일하는 형태' (2027-01-01, 실제 공고 원문 문구) — (본문, 기대 신호)
+FORM_CASES = [("모집분야 완제품창고 안전환경팀 생산직 모집 📋 주요업무 • PCB 전공정 … 입사후 10개월 이후 시급인상 지급", ["생산·현장직", "시급제"]),
+    ("근무조건 ㆍ근무형태 : 비정규직 (1년 후 정규직 전환 심사 진행) ㆍ근무일시 : 주 5일", ["비정규직"]),
+    ("근무조건 • 고용형태 : 정규직 (수습 3개월), 계약직 12개월(정규직 전환 가능, 기간제) • 급여 : 면접 후 결정", ["정규·계약 혼재"]),
+    ("근무조건 • 고용형태 : 정규직 (수습 3개월) • 급여 : 면접 후 결정 • 근무지 : 충북", []),
+    ("자격요건 [필수 자격요건] • 간호사 면허증 소지자 • 경력 무관", ["간호사 면허"]), ("우대사항 • 간호사 면허 소지자 우대", []),
+    ("모집요강 모집분야 회계, 안전관리원 모집인원 ○ 명 고용형태 정규직 (수습 3개월) 급여 회사 내규에 따름", ["안전관리원"]),
+    ("주요업무 • 영월공공하수처리시설 공정 운영 - 수처리운영, 수질관리 및 보고서 작성", ["하수처리시설 운영"]),
+    ("지원자격 ㆍ경력 : 5년 이상 ㆍ교대근무 가능자(2교대 07:00~15:00, 15:00~23:00) 담당업무 ㆍ 폐수처리장(4종) 시설 운영", ["교대근무"]),
+    ("주요업무 - 임직원 건강검진, 기능직 배치전 검진 관리 - 생산직 근로자 안전교육 - 폐수처리시설 운영 관리 및 인허가", [])]   # 업무 설명 속 낱말은 신호가 아님
+SIDE_CASES = [("케이엔더블유 총무·안전 담당자 경력 채용 공고", True), ("운영지원팀 회계/안전 정규직 채용", True), ("AMO그룹 총무(EHS) 경력 채용", True),
+    ("Safety & GA Specialist (대리-과장급)", True), ("인사,노무(HR) / 총무/안전보건관리/구매", True),
+    ("총무팀 환경안전파트 안전관리자 경력채용(2~4년)", False), ("인사총무팀 보건관리자 채용", False), ("리뉴어스(주) hynix용인사업소 안전보건직 채용", False),
+    ("HSE Administrator (창고 안전관리 담당자) 정규직", False), ("(주)대현 총무부 안전관리자 직원 채용", False), ("환경안전 부문 경력직 채용", False)]
+
+
+def check_forms():
+    sys.path.insert(0, str(ROOT / "도구"))
+    import export_site as ex
+    import 공고검증 as vj
+    bad = [f"일하는 형태: {b[:30]}… → {vj.work_form(b)} (기대 {w})" for b, w in FORM_CASES if vj.work_form(b) != w]
+    bad += [f"겸직 판정: {t} → {bool(ex.side_job({'title': t}))} (기대 {w})" for t, w in SIDE_CASES if bool(ex.side_job({"title": t})) != w]
+    v, ev, fl = vj.duty_check("안전환경 정규직 채용", FORM_CASES[0][0])
+    if not fl.startswith("생산·현장직 · 시급제"):
+        bad.append(f"직무 확인이 일하는 형태를 주의 칸에 적지 않음: {fl}")
     return bad
 
 
@@ -700,7 +738,7 @@ def check_notify():
 
 
 def main():
-    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall() + check_pipe() + check_contract() + check_region() + check_prime()
+    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall() + check_pipe() + check_contract() + check_region() + check_prime() + check_forms()
     for b in bad_co: print("  ✗ 회사명 판정:", b)
     tmp = Path(tempfile.mkdtemp(prefix="jobradar_test_"))
     src = [
