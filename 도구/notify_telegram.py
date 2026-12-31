@@ -330,12 +330,13 @@ def run_full(dry=False, now=None, src=None, sender=send, note=""):
 
 
 def status_text(ok, past, detail, url):
-    """past = 앞선 실행들의 결과(최신부터). 고장은 1·2번째와 그 뒤 4번마다(약 이틀), 복구는 한 번만 알린다."""
+    """past = 앞선 실행들의 결과(최신부터). 고장은 2번 연속부터(1번은 사람인 일시 무응답이 대부분 — 2026-12-31 사용자),
+    그 뒤 4번마다(약 이틀). 복구는 고장을 알린 적이 있을 때(2번 이상 실패 뒤)만 한 번."""
     streak = next((i for i, c in enumerate(past) if c == "success"), len(past))
     if ok:
-        return f"🟢 <b>채용 레이더 복구</b>\n{streak}번 실패한 뒤 정상으로 돌아왔습니다." if streak else ""
+        return f"🟢 <b>채용 레이더 복구</b>\n{streak}번 실패한 뒤 정상으로 돌아왔습니다." if streak >= 2 else ""
     k = streak + 1
-    if k > 2 and k % 4:
+    if k < 2 or (k > 2 and k % 4):
         return ""
     return (f"🔴 <b>채용 레이더 이상</b> ({k}번 연속)\n{e(detail)}\n새 공고가 빠질 수 있습니다.\n"
             f'<a href="{e(url)}">실행 기록</a>')

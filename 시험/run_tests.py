@@ -693,8 +693,8 @@ def check_notify():
     want("?p=env&amp;j=d\">사이트에서 보기" in N.line(1, dict(base, id="d"), t0) and "&amp;v=rec\">추천 전체 보기" in many[-1], "사이트 링크(공고 바로 열기·추천 화면)")
     S = lambda ok, past: bool(N.status_text(ok, past, "x", "u"))
     F = ["failure"]
-    want([S(False, F * k + ["success"]) for k in range(8)] == [True, True, False, True, False, False, False, True], "고장 반복 알림 간격")
-    want(S(True, F) and not S(True, ["success"]) and not S(True, []), "복구 알림")
+    want([S(False, F * k + ["success"]) for k in range(8)] == [False, True, False, True, False, False, False, True], "고장 알림은 2번 연속부터, 그 뒤 4번마다")
+    want(S(True, F * 2 + ["success"]) and not S(True, F + ["success"]) and not S(True, ["success"]) and not S(True, []), "복구 알림(알린 고장만)")
     shutil.rmtree(tmp, ignore_errors=True)
     return bad
 
