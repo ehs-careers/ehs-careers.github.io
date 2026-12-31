@@ -487,15 +487,8 @@
 "fetched": "2026-10-04"
 },
 "영풍": {
-"csn": "SjlPVmlTcHo4UlJ3bDdqK0xzR1Fadz09",
-"form": "1000대기업, 대기업, 코스피, 주식회사, 외부감사법인, 수출입 기업",
-"employees": 723,
-"salary_year": 2025,
-"avg_salary": 6389,
-"salary_min": 3402,
-"salary_max": 7288,
-"salary_reliability": "매우높음",
-"fetched": "2026-10-04"
+"csn": "Q3Y5ZDF2Y2UxcldBZ3VnOUhOdWRkQT09",
+"fetched": "2026-12-31"
 },
 "이수페타시스": {
 "csn": "akIrcmxneXhIZkxzTWtzOHN2Y1h2Zz09",
@@ -604,7 +597,7 @@
 "csn": "VjFQNTZTNVY0bndJc1E5TmVvcTcyQT09",
 "form": "중소기업, 주식회사",
 "employees": 3,
-"fetched": "2026-10-04"
+"fetched": "2026-12-31"
 },
 "반석써치": {
 "csn": "RFovUjJwNmRVMjNrUC83LzVRNkVmdz09",
@@ -7940,13 +7933,13 @@
 "프로에스콤": {
 "csn": "Rk9WNTcrREROa0lsaGxiR3pBS0szUT09",
 "form": "중견기업, 주식회사, 외부감사법인",
-"employees": 5002,
+"employees": 4953,
 "salary_year": 2025,
 "avg_salary": 4153,
 "salary_min": 2805,
 "salary_max": 4943,
 "salary_reliability": "매우높음",
-"fetched": "2026-10-10"
+"fetched": "2026-12-31"
 },
 "에코월": {
 "csn": "L2hGZFVDQUNVc0lRa3pycWZRc0grdz09",
@@ -9532,7 +9525,7 @@
 "씨앤에이코리아": {
 "csn": "QXBSNUVjb0tnSlJqNFZ2MWxyVEVkQT09",
 "form": "중소기업, 주식회사",
-"fetched": "2026-10-11"
+"fetched": "2026-12-31"
 },
 "헌터스그룹": {
 "csn": "TS9xRzFRRjFycTVZbSt6a1l1SmU5QT09",
@@ -11879,6 +11872,10 @@
 "salary_min": 3565,
 "salary_max": 6328,
 "salary_reliability": "매우높음",
+"fetched": "2026-12-31"
+},
+"naver": {
+"missing": true,
 "fetched": "2026-12-31"
 }
 }
