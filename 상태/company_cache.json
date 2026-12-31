@@ -1564,7 +1564,7 @@
 "글로벌스카우트": {
 "csn": "L2pZUjZxbzF5bTJoSS8yT29EejJqQT09",
 "form": "중소기업, 주식회사",
-"fetched": "2026-10-09"
+"fetched": "2026-12-31"
 },
 "피플앤박": {
 "csn": "bGpkUFBWelRVb0VHTDZuV0ptOEpkZz09",
@@ -4255,13 +4255,13 @@
 "현대엔지니어링": {
 "csn": "bkFYUmcwTDByMFE2NEdLMXBQOFVadz09",
 "form": "1000대기업, 대기업, 외부감사법인, 수출입 기업",
-"employees": 5986,
+"employees": 5911,
 "salary_year": 2025,
 "avg_salary": 9837,
 "salary_min": 4505,
 "salary_max": 11459,
 "salary_reliability": "매우낮음",
-"fetched": "2026-10-09"
+"fetched": "2026-12-31"
 },
 "대동하이렉스": {
 "csn": "SVZpb2hhSktZc0xnOWJTaWtWRWhiUT09",
@@ -11858,6 +11858,27 @@
 "salary_min": 4003,
 "salary_max": 9441,
 "salary_reliability": "높음",
+"fetched": "2026-12-31"
+},
+"희성폴리머": {
+"csn": "bzJrSXIzRXV4MEJzOHBvMWlPcWhDUT09",
+"employees": 125,
+"salary_year": 2025,
+"avg_salary": 8708,
+"salary_min": 4352,
+"salary_max": 9081,
+"salary_reliability": "보통",
+"fetched": "2026-12-31"
+},
+"혜성프로비젼": {
+"csn": "QVo2UEw3YTRSNnFZVzZlWEltVlhVZz09",
+"form": "중견기업, 주식회사",
+"employees": 244,
+"salary_year": 2025,
+"avg_salary": 5824,
+"salary_min": 3565,
+"salary_max": 6328,
+"salary_reliability": "매우높음",
 "fetched": "2026-12-31"
 }
 }
