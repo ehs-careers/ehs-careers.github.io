@@ -737,8 +737,128 @@ def check_notify():
     return bad
 
 
+def check_unseen():
+    """목록에서 사라진 열린 공고는 원문을 열어 마감이면 닫는다 / 열려 있으면 살려 둔다 / 못 읽으면 닫지 않는다 / 오늘 본 공고·바로 못 여는 링크는 건드리지 않는다 / 연달아 3번 실패하면 그만둔다 (2027-01-01)"""
+    import datetime as dt
+    import 채용레이더 as jr
+    import 공고검증 as vj
+    old_path = jr.DB_PATH
+    jr.DB_PATH = ":memory:"
+    try:
+        con = jr.db_open()
+    finally:
+        jr.DB_PATH = old_path
+    t = dt.date(2026, 10, 8)
+    ts, old = t.isoformat(), "2026-10-06"
+    sm = "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx="
+    cols = "id,company,title,track,link,source,first_seen,last_seen,status,verify,verified_at,deadline"
+    rows = [("u-closed", "A", "환경", "경력", sm + "1", "S", old, old, "open", "사람인 원문 확인 10.05", "2026-10-05", "2026-10-30"),
+            ("u-past", "A", "안전", "경력", sm + "2", "S", old, old, "open", "", "", "상시"),
+            ("u-open", "A", "보건", "경력", sm + "3", "S", old, old, "open", "", "", "2026-10-30"),
+            ("u-err", "A", "PSM", "경력", sm + "4", "S", old, old, "open", "", "", ""),
+            ("u-seen", "A", "EHS", "경력", sm + "5", "S", old, ts, "open", "", "", ""),
+            ("u-search", "A", "SHE", "경력", "https://www.saramin.co.kr/zf_user/search?searchword=x", "S", old, old, "open", "", "", ""),
+            ("u-today", "A", "HSE", "경력", sm + "7", "S", old, old, "open", "사람인 원문 확인 10.08", ts, "")]
+    con.executemany(f"INSERT INTO jobs({cols}) VALUES({','.join('?' * 12)})", rows)
+    ans = {"1": {"closed": True, "source_site": "사람인"}, "2": {"deadline": "2026-10-07", "source_site": "사람인"}, "3": {"deadline": "2026-11-15", "source_site": "사람인"}}
+    calls, real, real_sleep = [], vj.detail_for, jr.time.sleep
+
+    def fake(link, company="", title="", search=True):
+        k = link.rsplit("=", 1)[-1]
+        calls.append((k, search))
+        if k not in ans:
+            raise RuntimeError("HTTP 500")
+        return dict(ans[k]), "링크"
+    vj.detail_for, jr.time.sleep = fake, lambda s: None
+    bad = []
+    try:
+        import contextlib, io
+        with contextlib.redirect_stdout(io.StringIO()):
+            tried, closed = jr.recheck_unseen(con, {"verify": {"gap_sec": 0}}, t)
+            first = {c[0] for c in calls}
+            again = jr.recheck_unseen(con, {"verify": {"gap_sec": 0}}, t)
+            for i in range(10, 16):   # 사이트 무응답: 6건이 있어도 3번 실패하면 그만
+                con.execute(f"INSERT INTO jobs({cols}) VALUES({','.join('?' * 12)})", (f"u-dead{i}", "B", f"환경{i}", "경력", sm + str(i), "S", old, "2026-10-07", "open", "", "", ""))
+            n0 = len(calls)
+            jr.recheck_unseen(con, {"verify": {"gap_sec": 0}}, t)
+            dead_calls = len(calls) - n0
+            calls.clear()
+            jr.recheck_unseen(con, {"verify": {"gap_sec": 0, "unseen_max_per_run": 1}}, dt.date(2026, 10, 9))
+            capped = len(calls)
+    finally:
+        vj.detail_for, jr.time.sleep = real, real_sleep
+    got = {r[0]: r[1:] for r in con.execute("SELECT id, status, verify, verified_at, deadline FROM jobs")}
+    seen_on = dict(con.execute("SELECT id, last_seen FROM jobs"))
+    if seen_on["u-open"] != ts or seen_on["u-err"] != old or seen_on["u-closed"] != old:
+        bad.append(f"안 보인 공고 확인: 원문이 열려 있는 공고만 본 날을 오늘로(7일 규칙에 안 닫히게) — {seen_on['u-open']}, {seen_on['u-err']}, {seen_on['u-closed']}")
+    if (tried, closed) != (4, 2):
+        bad.append(f"안 보인 공고 확인: 시도·마감 수 {tried, closed} (기대 4, 2)")
+    if got["u-closed"][0] != "closed" or not got["u-closed"][1].startswith("마감됨") or got["u-past"][0] != "closed":
+        bad.append(f"안 보인 공고 확인: 원문이 마감·마감일 지남인데 안 닫힘 {got['u-closed'][:2]} {got['u-past'][:2]}")
+    if got["u-open"] != ("open", got["u-open"][1], ts, "2026-11-15") or "열려 있음" not in got["u-open"][1]:
+        bad.append(f"안 보인 공고 확인: 열려 있는 공고 처리 {got['u-open']}")
+    if got["u-err"][0] != "open" or got["u-err"][2]:
+        bad.append(f"안 보인 공고 확인: 원문을 못 읽었는데 닫거나 확인한 것으로 적음 {got['u-err']}")
+    if any(got[k][0] != "open" for k in ("u-seen", "u-search", "u-today")) or first != {"1", "2", "3", "4"} or any(c[1] for c in calls):   # 사람인 검색(search=True)으로 넘어가면 안 된다
+        bad.append("안 보인 공고 확인: 오늘 본 공고·검색 링크·오늘 확인한 공고를 건드림")
+    if again[0] != 0:
+        bad.append(f"안 보인 공고 확인: 같은 날 다시 돌렸더니 {again[0]}건 시도(기대 0 — 실패한 것도 하루 1번)")
+    if dead_calls != 3:
+        bad.append(f"안 보인 공고 확인: 연달아 실패인데 {dead_calls}번 시도(기대 3)")
+    if capped != 1:
+        bad.append(f"안 보인 공고 확인: 한도 1인데 {capped}번 시도")
+    OPEN = [("https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=list&rec_idx=9", True), ("https://www.jobkorea.co.kr/Recruit/GI_Read/123?stext=환경", True),
+            ("https://www.saramin.co.kr/zf_user/search?searchword=x", False), ("https://www.wanted.co.kr/wd/1", False), ("", False), ("file:///x.html", False)]
+    bad += [f"바로 열 수 있는 링크 판정: {u} → {vj.openable(u)} (기대 {w})" for u, w in OPEN if vj.openable(u) != w]
+    return bad
+
+
+def check_export(tmp, env):
+    """연기 시험: 수집이 만든 DB 로 export_site.main() 을 끝까지 돌린다(진짜 jobs.json 이 아니라 임시 파일로).
+    2027-01-01: 줄 하나가 주석에 먹혀 main() 이 KeyError 로 죽었는데, 시험은 drop_reason 같은 함수만 불러서 PASS 였다.
+    마감·마감일 지남·계약직·교대근무 행을 넣어 '빼는 길'과 '지난 공고 보관(archive)' 길도 지나가게 한다."""
+    db, out = tmp / "data" / "radar.db", tmp / "jobs_export.json"
+    con = sqlite3.connect(db); con.row_factory = sqlite3.Row
+    base = con.execute("select * from jobs where title=?", ("공정안전(PSM) 담당 경력사원",)).fetchone()
+    if not base:
+        con.close(); return ["내보내기 시험: 기준 공고(공정안전 PSM)가 DB 에 없음"]
+    base = dict(base)
+    extra = {"_c": dict(status="closed", title="공정안전(PSM) 담당 경력사원 (닫힘)"), "_d": dict(deadline="2026-10-01", title="공정안전(PSM) 담당 경력사원 (기한 지남)"),
+             "_k": dict(emp_type="계약직", title="공정안전(PSM) 담당 경력사원 (2차)"), "_s": dict(duty_flag="교대근무", title="공정안전(PSM) 담당 경력사원 (3차)")}   # 제목은 멀쩡하게 — 고용형태·일하는 형태 규칙 하나로만 빠지도록
+    for suf, over in extra.items():
+        row = dict(base, id=base["id"] + suf, link=(base["link"] or "") + suf, **over)
+        con.execute(f"insert into jobs ({','.join(row)}) values ({','.join('?' * len(row))})", list(row.values()))
+    con.commit(); con.close()
+    code = "import sys; sys.path.insert(0, sys.argv[1]); import export_site as ex; from pathlib import Path; ex.main(Path(sys.argv[2]))"
+    r = subprocess.run([sys.executable, "-c", code, str(ROOT / "도구"), str(out)], cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0 or not out.exists():
+        return ["내보내기(export_site.main) 실행 오류: " + (r.stderr.strip().splitlines() or ["(오류 글 없음)"])[-1]]
+    try:
+        d = json.loads(out.read_text(encoding="utf-8"))
+        jobs, meta = d["jobs"], d["meta"]
+    except (ValueError, KeyError) as e:
+        return [f"내보내기 결과를 못 읽음: {e!r}"]
+    bad, titles = [], {j.get("title") for j in jobs}
+    if titles != MUST_KEEP:
+        bad.append(f"내보내기 공고 목록이 다름: 빠짐 {sorted(MUST_KEEP - titles)} · 더 들어옴 {sorted(titles - MUST_KEEP)}")
+    ids = {j.get("id") for j in jobs} | {a for j in jobs for a in j.get("aliases", [])}   # 합쳐져 들어온 것도 잡는다
+    for suf, what in (("_k", "계약직"), ("_s", "교대근무"), ("_c", "닫힌 공고"), ("_d", "마감일 지난 공고")):
+        if base["id"] + suf in ids:
+            bad.append(f"내보내기에 빠져야 할 공고가 들어옴: {what}")
+    need = {"id", "sec", "status", "co_tier", "company", "title", "track", "size", "deadline", "link", "fit", "verify", "firstSeen", "lastSeen"}
+    for j in jobs:
+        if need - set(j) or not j.get("sec"):
+            bad.append(f"내보내기 공고에 빠진 칸: {j.get('title')} {sorted(need - set(j))}"); break
+    arch = {a.get("id") for a in meta.get("archive", [])}
+    if arch != {base["id"] + "_c", base["id"] + "_d"}:
+        bad.append(f"내보내기 지난 공고 보관(archive)이 다름: {sorted(arch)}")
+    if meta.get("runDate") != "2026-10-04" or meta.get("counts", {}).get("안전") != 7 or not meta.get("recCount"):
+        bad.append(f"내보내기 요약(meta)이 다름: runDate {meta.get('runDate')} · counts {meta.get('counts')} · recCount {meta.get('recCount')}")
+    return bad
+
+
 def main():
-    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall() + check_pipe() + check_contract() + check_region() + check_prime() + check_forms()
+    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall() + check_pipe() + check_contract() + check_region() + check_prime() + check_forms() + check_unseen()
     for b in bad_co: print("  ✗ 회사명 판정:", b)
     tmp = Path(tempfile.mkdtemp(prefix="jobradar_test_"))
     src = [
@@ -762,8 +882,10 @@ def main():
     print(f"수집된 공고 {len(got)}건")
     for t in miss: print("  ✗ 들어와야 하는데 빠짐:", t)
     for t in wrong: print("  ✗ 빠져야 하는데 들어옴:", t)
+    bad_ex = check_export(tmp, env)
+    for b in bad_ex: print("  ✗", b)
     shutil.rmtree(tmp, ignore_errors=True)
-    if miss or wrong or bad_co:
+    if miss or wrong or bad_co or bad_ex:
         print("FAIL"); sys.exit(1)
     print("PASS: 회귀 테스트 통과")
 

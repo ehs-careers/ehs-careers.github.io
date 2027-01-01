@@ -441,6 +441,14 @@ DIRECT = ("jobkorea.co.kr", "incruit.com")          # 원문을 직접 읽는 �
 BLOCKED = ("catch.co.kr", "indeed.com", "linkareer.com", "linkedin.com", "wanted.co.kr")  # 막힘·로그인 → 사람인에서 다시 찾기
 
 
+def openable(link):
+    """공고 원문을 바로 열 수 있는 링크인가(요청 없이 판단). detail_for 의 '링크' 길과 같은 기준"""
+    g = re.match(r"(https?://(?:www|m)\.jobkorea\.co\.kr/Recruit/GI_Read/\d+)", link or "")
+    link = g.group(1) if g else (link or "")
+    host = urllib.parse.urlparse(link).hostname or ""
+    return bool(rec_idx_of(link)) or (any(h in host for h in DIRECT) and not re.search(r"/Search|searchword|stext=|kw=", link))
+
+
 def detail_for(link, company="", title="", search=True):
     """링크 → (원문 값 dict, 찾은 방법) 또는 (None, 이유)"""
     # 잡코리아 공고 주소 뒤에 붙은 검색어(?stext=…)를 떼어야 '검색 결과'로 오해하지 않는다 (2026-12-26: 추천 3건이 이 때문에 원문 미확인)

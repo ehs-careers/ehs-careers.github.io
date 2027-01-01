@@ -846,6 +846,58 @@ def verify_against_source(con, jobs, settings, t):
     print(f"  공고 원문 확인: 새로 {opened}건 (한도 {cap})")
 
 
+def recheck_unseen(con, settings, t):
+    """이번 수집 목록에 안 보인 열린 공고의 원문을 바로 열어, 마감이면 닫는다 (2027-01-01).
+    목록에 보이는 공고는 verify_against_source 가 recheck_days 마다 다시 확인하지만, 목록에서 사라진 공고(대개 조기 마감)는
+    아무도 다시 열어 보지 않아 7일 규칙까지 열린 것으로 남았다. merge() 뒤에 부른다(last_seen 이 오늘이 아닌 행 = 안 보인 공고).
+    원문이 열려 있으면 last_seen 을 오늘로 적어 7일 규칙에 닫히지 않게 살려 둔다(사용자 2027-01-01 "살려둬. 마감 되면 사라지게" —
+    실측 12건 중 10건이 검색 결과에서 밀려났을 뿐 열려 있었다). 그런 공고는 날마다 다시 열어 보고, 마감이 되면 그때 닫는다.
+    원문을 못 읽으면 닫지도 살리지도 않는다(교훈 4 — 7일 규칙에 맡김). 하루 1번(실패 포함)·한 번에 unseen_max_per_run 건·
+    연달아 3번 실패하면 그만둔다(사람인 무응답 때 시간 낭비 방지). 오래 확인 안 한 것부터 — 한도를 넘어도 돌아가며 확인된다."""
+    import 공고검증 as vj
+    cfg = settings.get("verify", {})
+    cap = int(cfg.get("unseen_max_per_run", 60))
+    vj.GAP = float(cfg.get("gap_sec", 4.0))
+    ts = t.isoformat()
+    rows = con.execute("""SELECT id, company, title, link FROM jobs WHERE status='open' AND last_seen<?
+                          AND COALESCE(verified_at,'')<? AND COALESCE(verify_tried_at,'')<?
+                          ORDER BY MAX(COALESCE(verified_at,''), COALESCE(verify_tried_at,'')), last_seen DESC, id""", (ts, ts, ts)).fetchall()
+    tried = closed = alive = fails = 0
+    for jid, co, ti, link in rows:
+        if tried >= cap or fails >= 3:
+            break
+        if not vj.openable(link):
+            continue   # 검색 결과 링크·막힌 사이트: 원문을 바로 못 연다 → 7일 규칙에 맡긴다
+        tried += 1
+        try:
+            d, how = vj.detail_for(link, search=False)
+        except Exception as e:
+            fails += 1
+            con.execute("UPDATE jobs SET verify_tried_at=? WHERE id=?", (ts, jid))   # 못 읽는 공고가 날마다 맨 앞을 차지하지 않게
+            con.commit()
+            print(f"  안 보인 공고 원문 확인 실패: {_nm(co)} | {str(e)[:80]}")
+            continue
+        if not d:
+            continue
+        fails = 0
+        site = d.get("source_site", "")
+        past = bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", d.get("deadline", "")) and d["deadline"] < ts)
+        if d.get("closed") or past:
+            closed += 1
+            con.execute("UPDATE jobs SET status='closed', verify=?, verified_at=?, verify_tried_at=? WHERE id=?",
+                        (f"마감됨 · {site} 원문 확인 {t:%m.%d} (목록에서 사라져 다시 확인)", ts, ts, jid))
+            print(f"  목록에서 사라진 공고 마감 확인: {_nm(co)} | {_nm((ti or '')[:40])}")
+        else:
+            alive += 1
+            con.execute("""UPDATE jobs SET last_seen=?, verify=?, verified_at=?, verify_tried_at=?, deadline=COALESCE(NULLIF(?, ''), deadline),
+                           deadline_time=COALESCE(NULLIF(?, ''), deadline_time) WHERE id=?""",
+                        (ts, f"{site} 원문 확인 {t:%m.%d} (목록에 안 보여 다시 확인 — 열려 있음)", ts, ts, d.get("deadline", ""), d.get("deadline_time", ""), jid))
+        con.commit()
+        time.sleep(vj.GAP)
+    print(f"  안 보인 열린 공고 원문 확인: {tried}건 (한도 {cap}, 대상 {len(rows)}) → 마감 {closed}건 · 열려 있어 살려 둠 {alive}건")
+    return tried, closed
+
+
 # ---------------------------------------------------------------- 회사 비교 (현재 회사 대비 연봉·규모)
 def compare_companies(con, jobs, settings):
     """공고 회사를 settings.baseline(사용자의 현재 회사)과 사람인 기업정보(평균연봉·사원수·기업형태)로 비교.
@@ -1046,6 +1098,11 @@ def run_main(a):
         verify_against_source(con, jobs, settings, t)
         compare_companies(con, jobs, settings)
     new_ids = merge(con, jobs, t, failed_sources=[h["name"] for h in health if not h["ok"]])
+    if not a.no_verify and not a.only and settings.get("verify", {}).get("enabled", True):   # 일부만 모은 실행(--only)에서는 나머지가 다 '안 보인' 것이 되므로 하지 않는다
+        try:
+            recheck_unseen(con, settings, t)
+        except Exception as e:   # 덤으로 하는 확인이 수집 결과 저장을 막지 않게
+            print("  ⚠ 안 보인 공고 원문 확인을 건너뜀:", type(e).__name__, str(e)[:120])
     open_cnt = con.execute("SELECT COUNT(*) FROM jobs WHERE status='open'").fetchone()[0]
     ok_cnt = sum(h["ok"] and not h["suspicious"] for h in health)
     con.execute("INSERT OR REPLACE INTO runs VALUES(?,?,?,?,?,?)",
