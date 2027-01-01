@@ -3,7 +3,8 @@
 <meta name="referrer" content="no-referrer">
 <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>채용 레이더</title><link rel="icon" type="image/png" sizes="32x32" href="cat32.png"><link rel="apple-touch-icon" href="cat128.png"></head><body>
+<title>채용 레이더</title><link rel="icon" type="image/png" sizes="32x32" href="cat32.png"><link rel="apple-touch-icon" href="cat180.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="채용 레이더"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffffff"></head><body>
 
 <style>
 /* 짜임: 왼쪽 메뉴(보기·구분·규모·바로가기) | 머리 띠(제목·큰 검색·필터, 아래 잔물결) + 목록 | 끌기 경계 | 상세. 860px 이하는 목록/상세 한 칸씩.
@@ -387,6 +388,10 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
 .empty svg{width:48px;height:48px;stroke-width:1.3;color:var(--line-2)}
 .empty h3{margin:0;font-size:16px;color:var(--text-2);font-weight:800}
 .empty p{margin:0;max-width:32em;font-size:13px}
+.keyrow{display:flex;gap:8px;width:min(100%,30em);margin-top:10px}
+.keyrow input{flex:1;min-width:0;height:40px;border:0;border-radius:12px;padding:0 12px;background:var(--bg);box-shadow:0 0 0 .5px rgba(0,0,0,.18);font-size:16px}
+.keyrow input:focus{outline:1.5px solid var(--accent)}
+.keyrow button{height:40px;flex:none}
 .keyhint{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
 kbd{font-family:inherit;font-size:11px;font-weight:700;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg);color:var(--text-2)}
 
@@ -978,6 +983,12 @@ function cardMore(j){const d=el("dl","jc-more");const add=(k,v)=>{if(!v)return;d
   const w=el("div","jc-morew");w.append(d,act);w.onclick=e=>e.stopPropagation();return w}
 // '각 부문별 상시채용(보건관리)' vs 대표 '…(안전관리)' → '보건관리' 처럼 다른 부분만
 function roleName(t,base){t=t||"";let i=0;while(i<t.length&&i<base.length&&t[i]===base[i])i++;let s=t.slice(i).replace(/^[\s|_\-:(·]+|[\s)]+$/g,"");return (s.length>=2?s:t).slice(0,40)}
+// 열쇠가 없을 때: 받은 링크(또는 열쇠)를 붙여 넣어 연다. 홈 화면에 추가한 앱은 저장소가 브라우저와 따로라 처음 한 번 필요하다 (2027-01-01)
+function keyRow(){const r=el("div","keyrow"),i=el("input"),b=el("button",null,"열기");i.type="text";i.placeholder="받은 링크를 여기에 붙여 넣기";i.autocapitalize="off";i.autocomplete="off";i.spellcheck=false;i.setAttribute("aria-label","받은 링크 붙여 넣기");
+  const go=()=>{const v=i.value.trim(),n=v.indexOf("#");const k=n>=0?new URLSearchParams(v.slice(n+1)).get("k"):(/^https?:/i.test(v)?"":v);
+    if(!k){i.value="";i.placeholder="끝에 #k=… 가 붙은 링크여야 해요";return}
+    try{localStorage.setItem("jr-key",k)}catch(e){i.value="";i.placeholder="이 브라우저가 저장을 막고 있어요";return}location.reload()};
+  b.onclick=go;i.onkeydown=e=>{if(e.key==="Enter")go()};r.append(i,b);return r}
 function emptyBox(icon,h,p){const e=el("div","empty");e.append(svg(icon),el("h3",null,h),el("p",null,p));return e}
 function previewNote(box){if(S.preview){const n=el("div","notice");n.append(el("b",null,"미리보기 데이터 "),"claude.ai 밖에서 열려 예시 공고를 보여 줘요. 여기서 누른 표시는 저장되지 않아요.");box.append(n)}}
 
@@ -1504,10 +1515,10 @@ function loadMarks(){const d=readL("data/users/me/marks")||{};const{m,c,stage,me
   S.db=localDb;S.uid="me";loadMarks();S.ready=true;
   // 링크를 받은 사람만: 공고 데이터는 암호문(data/jobs.enc), 열쇠는 링크의 # 뒤 k=… (서버로 전송되지 않음) → 이 브라우저에 기억
   const key=getKey();
-  if(!key){S.loaded=true;render();$("page").replaceChildren(emptyBox("radar","받은 링크로 열어 주세요","이 페이지는 공유받은 링크로만 볼 수 있어요. 처음 받은 링크(끝에 #k=… 가 붙은 주소)를 한 번 열면 그다음부터는 이 브라우저에서 바로 열려요."));$("h1sub").textContent="열쇠 없음";return}
+  if(!key){S.loaded=true;render();$("page").replaceChildren(emptyBox("radar","받은 링크로 열어 주세요","이 페이지는 공유받은 링크로만 볼 수 있어요. 처음 받은 링크(끝에 #k=… 가 붙은 주소)를 한 번 열면 그다음부터는 이 브라우저에서 바로 열려요. 홈 화면에 추가한 앱이라면 받은 링크를 아래에 한 번 붙여 넣어 주세요."));$("page").firstChild.append(keyRow());$("h1sub").textContent="열쇠 없음";return}
   try{const d=await openData(key);
     S.all=(d.jobs||[]).map(j=>({_id:j.id,...j}));S.meta=d.meta||null;addKept();initSince();moveAliasMarks();keepSnap(true);applyProf()}
-  catch(e){S.loaded=true;render();$("page").replaceChildren(emptyBox("radar","공고 데이터를 불러오지 못했어요",(e&&e.message&&/열쇠/.test(e.message))?e.message:"잠시 후 새로고침해 주세요. 계속 안 되면 수집이 멈췄을 수 있어요."));$("h1sub").textContent="연결 안 됨";return}
+  catch(e){S.loaded=true;render();$("page").replaceChildren(emptyBox("radar","공고 데이터를 불러오지 못했어요",(e&&e.message&&/열쇠/.test(e.message))?e.message:"잠시 후 새로고침해 주세요. 계속 안 되면 수집이 멈췄을 수 있어요."));if(e&&e.message&&/열쇠/.test(e.message))$("page").firstChild.append(keyRow());$("h1sub").textContent="연결 안 됨";return}
   S.loaded=true;
   { const q=new URLSearchParams(location.search),v=q.get("v"),jid=q.get("j");   // 텔레그램 링크: 주소가 저장된 탭보다 우선
     if(v&&({rec:1,list:1,cal:1,mine:1})[v]){S.tab=v;saveUI()}

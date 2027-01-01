@@ -32,6 +32,9 @@ FORM_DROP = ("생산·현장직", "시급제", "교대근무", "비정규직", "
 SIDE_JOB = re.compile(r"(?:총무|회계|노무|구매|(?<![A-Za-z])GA(?![A-Za-z])|Admin(?!istrator)|(?<![가-힣])인사(?=\s*[,/·&(]))(?!\s*(?:팀|부(?!문)|그룹|실|파트|지원\s*팀))", re.I)
 
 
+# 상시 인재풀·상시 채용 공고 — 뽑을 자리가 정해지지 않은 등록 창구 (사용자 2027-01-01 "어차피 안 뽑겠다는 것과 같다"). 제목으로만 본다:
+# 마감일이 '상시(채용 시 마감)'인 실제 자리 공고와 마감일이 있는 '수시 채용'은 남긴다
+TALENT_POOL = re.compile(r"인재\s*(?:풀|등록|뱅크|DB)|(?<![A-Za-z])pool(?![A-Za-z])|풀\s*등록|상시\s*(?:채용|지원|모집|인재)", re.I)
 MULTI_FIELD = re.compile(r"각\s*부문|부문\s*별|전\s*부문|각\s*분야")
 
 
@@ -248,6 +251,8 @@ def drop_reason(r, st):
         return "제외 회사", None
     if off_target(r):
         return "다른 직무(제목·의심)", None
+    if TALENT_POOL.search(r.get("title") or ""):
+        return "상시 인재풀", None
     forms = work_forms(r)
     if MULTI_FIELD.search(r.get("title") or ""):   # 여러 부문을 한 공고로 뽑으면 '2교대'가 제조 부문 조건일 수 있다(한국후지필름: EHS 는 교대 아님)
         forms = forms - {"교대근무", "생산·현장직", "시급제"}

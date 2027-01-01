@@ -824,7 +824,8 @@ def check_export(tmp, env):
         con.close(); return ["내보내기 시험: 기준 공고(공정안전 PSM)가 DB 에 없음"]
     base = dict(base)
     extra = {"_c": dict(status="closed", title="공정안전(PSM) 담당 경력사원 (닫힘)"), "_d": dict(deadline="2026-10-01", title="공정안전(PSM) 담당 경력사원 (기한 지남)"),
-             "_k": dict(emp_type="계약직", title="공정안전(PSM) 담당 경력사원 (2차)"), "_s": dict(duty_flag="교대근무", title="공정안전(PSM) 담당 경력사원 (3차)")}   # 제목은 멀쩡하게 — 고용형태·일하는 형태 규칙 하나로만 빠지도록
+             "_k": dict(emp_type="계약직", title="공정안전(PSM) 담당 경력사원 (2차)"), "_s": dict(duty_flag="교대근무", title="공정안전(PSM) 담당 경력사원 (3차)"),
+             "_p": dict(title="상시 인재등록 Pool(공정안전)"), "_q": dict(title="경력사원 상시채용 (공정안전)")}   # 제목은 멀쩡하게 — 고용형태·일하는 형태 규칙 하나로만 빠지도록
     for suf, over in extra.items():
         row = dict(base, id=base["id"] + suf, link=(base["link"] or "") + suf, **over)
         con.execute(f"insert into jobs ({','.join(row)}) values ({','.join('?' * len(row))})", list(row.values()))
@@ -842,7 +843,7 @@ def check_export(tmp, env):
     if titles != MUST_KEEP:
         bad.append(f"내보내기 공고 목록이 다름: 빠짐 {sorted(MUST_KEEP - titles)} · 더 들어옴 {sorted(titles - MUST_KEEP)}")
     ids = {j.get("id") for j in jobs} | {a for j in jobs for a in j.get("aliases", [])}   # 합쳐져 들어온 것도 잡는다
-    for suf, what in (("_k", "계약직"), ("_s", "교대근무"), ("_c", "닫힌 공고"), ("_d", "마감일 지난 공고")):
+    for suf, what in (("_k", "계약직"), ("_s", "교대근무"), ("_p", "상시 인재풀"), ("_q", "상시 채용"), ("_c", "닫힌 공고"), ("_d", "마감일 지난 공고")):
         if base["id"] + suf in ids:
             bad.append(f"내보내기에 빠져야 할 공고가 들어옴: {what}")
     need = {"id", "sec", "status", "co_tier", "company", "title", "track", "size", "deadline", "link", "fit", "verify", "firstSeen", "lastSeen"}
