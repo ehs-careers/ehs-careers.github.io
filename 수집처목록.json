@@ -3810,6 +3810,24 @@
   "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
  },
  {
+  "name": "애경케미칼 채용 (applyin)",
+  "type": "api",
+  "adapter": "applyin",
+  "tenant": "aekyungchemical",
+  "url": "https://aekyungchemical.applyin.co.kr/jobs",
+  "company": "애경케미칼",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "씨텍 채용 (applyin)",
+  "type": "api",
+  "adapter": "applyin",
+  "tenant": "seetec",
+  "url": "https://seetec.applyin.co.kr/jobs",
+  "company": "씨텍",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
   "name": "현대자동차 채용 (API)",
   "type": "api",
   "adapter": "groups:현대자동차",

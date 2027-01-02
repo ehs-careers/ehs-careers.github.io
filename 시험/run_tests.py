@@ -941,6 +941,13 @@ def check_routes():
     con.close()
     if rc.extra_lines({"failing": f, "newHosts": nh}) == [] or rc.extra_lines({}) != []:
         bad.append("요약 덧붙는 줄")
+    # applyin 목록: 접수 끝난 공고는 빼고, 접수기간이 block 에 들어가 마감일로 읽힌다
+    from 수집처 import applyin
+    ap = applyin.parse({"data": [{"id": 1, "title": "[경력] 울산공장 '환경안전' 담당 모집", "start": "2026-10-01 00:00:00", "end": "2026-10-20 23:59:59", "categories": [{"text": "경력"}]},
+                                 {"id": 2, "title": "지난 공고", "start": "2026-09-01 00:00:00", "end": "2026-09-10 23:59:59", "categories": []}]},
+                       "aekyungchemical", "애경케미칼", dt.datetime(2026, 10, 4))
+    if [x["href"] for x in ap] != ["https://aekyungchemical.applyin.co.kr/jobs/1"] or "~ 2026.10.20" not in ap[0]["block"]:
+        bad.append(f"applyin 목록: {ap}")
     # 화면 읽기(포털)의 마감일은 그 공고 글자에서 먼저 — 옆 공고의 '상시채용'에 끌리지 않는다
     import importlib as _il
     _jr = _il.import_module("채용레이더")
