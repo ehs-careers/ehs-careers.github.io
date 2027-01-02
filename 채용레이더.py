@@ -545,7 +545,12 @@ HEADHUNT_BIG = re.compile(r"(?:서치|써치|헤드헌|파트너스|스카우트
 
 def judge(src, item, settings, t):
     title, block = item["title"], item["block"]
-    from relevance import sections_loose, sections
+    from relevance import sections_loose, sections, judge_title
+    jasoseol = str(src.get("adapter", "")).endswith("자소설닷컴")
+    shown_title = title
+    if jasoseol:   # '공고 제목 | 직무': 판정은 직무로 (2027-01-02 백테스트 — 묶음 공고 제목의 '연구원'·'영업'·'인턴'이 환경·안전 직무를 떨어뜨림)
+        title = judge_title(title, block, settings)
+    js_big = jasoseol and "기업형태:대기업" in block   # 자소설닷컴이 대기업으로 분류한 회사 — 우리 목록에 없는 이름(삼양그룹·도레이첨단소재·코닝정밀소재)도 대기업으로
     if src.get("type") == "api" and not str(src.get("adapter", "")).startswith("aggregators:")             and not sections_loose({"title": title, "company": src.get("company", "")}, settings):
         # 그룹 채용 사이트: '경력사원 상시채용'처럼 제목엔 분야가 없고 직무 목록에만 '환경안전'이 있는 공고 (2026-10-09, OCI 사례)
         # 모음 검색(사람인·잡코리아)은 제외 — 본문에 붙은 '검색:환경안전'(검색에 쓴 낱말)을 직무로 읽어 1,350건이 잘못 들어왔다(2026-10-11)
@@ -574,7 +579,7 @@ def judge(src, item, settings, t):
     exp, min_years, newbie_only = parse_exp(block)
     if min_years is not None and min_years > int(settings["max_min_years"]):
         return None, f"경력 하한 {min_years}년"
-    if newbie_only and not is_large(company, settings):
+    if newbie_only and not (is_large(company, settings) or js_big):
         return None, "중견기업 신입"
     deadline = parse_deadline(block, t)
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", deadline or "") and deadline < t.isoformat():
@@ -582,6 +587,8 @@ def judge(src, item, settings, t):
     if re.search(r"마감\s*된|접수\s*마감|채용\s*마감|모집\s*마감|closed", block, re.I) and not re.search(r"마감\s*(?:일|임박|D)", block):
         return None, "마감 표시"
     rank = size_rank(src, company, settings)
+    if js_big and rank > 2:
+        rank = 2
     if src.get("default_rank") and rank == 5:  # 기업형태 필터(대기업·매출1000대·중견…)가 걸린 모음 검색: 목록에 없는 회사는 '중견 이상'으로만.
         rank = int(src["default_rank"])         # 진짜 대기업 여부는 사람인 기업정보(company_form)로 export 때 올린다 — 필터 묶음이 넓어 '대기업'으로 단정 못 함
     if re.search(r"공사|공단|공공기관|진흥원|안전원", company):
@@ -594,7 +601,7 @@ def judge(src, item, settings, t):
         "size_rank": rank,
         "size": SIZE_LABEL[rank],
         "company": company,
-        "title": normalize_title(title),
+        "title": normalize_title(shown_title),
         "track": "신입" if newbie_only else "경력",
         "exp": exp,
         "posted": parse_posted(block, t),

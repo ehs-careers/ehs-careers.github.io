@@ -19,11 +19,11 @@ sys.path.insert(0, str(ROOT / "도구"))
 
 KEEP_CLOSED_DAYS = 0  # 2026-12-26 사용자 "마감된 거는 다 지워": 사이트에는 진행 중·마감 전 공고만 (DB 에는 남음). 예전 30일
 # 직무가 다른 공고(2026-12-26 사용자 "정합성"): 교대 운전원·인턴·고졸 시설 운영·측정대행 인력·자재관리·제품 인증 — 실제 목록에서 본 것만
-OFF_TARGET = re.compile(r"[234]\s*교대|교대\s*직|인턴|고졸|운영\s*기술자|측정\s*(?:기술|인력)|자재\s*관리|Compliance\s*Engineer|제품\S*\s*인증|"
+OFF_TARGET = re.compile(r"[234]\s*교대|교대\s*직|고졸|운영\s*기술자|측정\s*(?:기술|인력)|자재\s*관리|Compliance\s*Engineer|제품\S*\s*인증|"
                         # 2027-01-01 사용자 "우리는 대기업 사무직·정규직 — 현장직·전문직이 아니라": 원문을 한 건씩 읽고 확인한 제목들
                         # (SM스틸 '환경안전팀 현장직' = 폐수처리장 운전원 2교대, 리뉴어스 사업소 '기술직·환경직·직렬' = 하수처리시설 운영,
                         #  이산 '환경설계부' = 소각시설 설계, SGS 'EHS 심사원' = 인증 심사 전문직, '시급직')
-                        r"현장\s*직|생산\s*직|기능\s*직|기술\s*직|직렬|환경직(?!무)|초급\s*기술자|운전원|시급|심사원|(?:환경|안전)\s*설계|설계\s*직|"
+                        r"현장\s*직|생산\s*직|기능\s*직|기술\s*직|직렬|(?<!안전)환경직(?!무)|초급\s*기술자|운전원|시급|심사원|(?:환경|안전)\s*설계|설계\s*직|"
                         r"환경\s*안전\s*관리사", re.I)   # '환경안전관리사' = 반도체 현장 안전감시(에스가드·주연에스앤씨, 월 250만·3개월 계약)
 # 원문이 스스로 밝힌 '일하는 형태'(공고검증.work_form 이 duty_flag 에 적는 낱말) 가운데 사무직·정규직이 아닌 것
 FORM_DROP = ("생산·현장직", "시급제", "교대근무", "비정규직", "간호사 면허", "안전관리원")
@@ -63,7 +63,7 @@ BOTH_WORDS = re.compile(r"환경\s*[/&·.,]?\s*안전|안전\s*[/&·.,]?\s*환�
 NOT_SAFE = re.compile(r"^(?!.*(?:산업|보건|PSM|공정\s*안전)).*소방|재난|정비\s*안전|항공\s*안전|보안\s*(?:대원|요원)|식재|식품\s*안전|제품\s*안전|Certification|인증|교통", re.I)   # 2026-12-26: 끝의 소방관리자 규칙은 단어 순서에 따라 겸직을 뺐음 → 맨 앞 규칙(산업·보건 없을 때만)으로 충분
 NOT_ENV = re.compile(r"환경\s*위생|위생|미화|치료\s*환경|근무\s*환경", re.I)
 CONSTRUCTION_JOB = re.compile(r"건설\s*안전|(?:공사|건축|신축|PJT|아파트|단지)\S*\s*현장\s*안전관리|EPC|Construction|공사\s*현장|건설\s*현장", re.I)   # 건설안전 일은 두 분야 다 뺌
-NOT_EITHER = re.compile(r"(?<![A-Za-z])MIS(?![A-Za-z])|경영\s*정보|DT\s*(?:프로|전문가)|(?<![A-Za-z])MD(?![A-Za-z])|Contractor|식재|식품\s*안전", re.I)   # IT·상품기획(MD)·도급 계약
+NOT_EITHER = re.compile(r"(?<![A-Za-z])MIS(?![A-Za-z])|경영\s*정보|DT\s*(?:프로|전문가)|(?<![A-Za-z])MD(?![A-Za-z])|Contractor|식재|식품\s*안전|고객\s*안전|충돌\s*안전", re.I)   # IT·상품기획(MD)·도급 계약
 CONSTRUCTION = re.compile(r"건설(?!기계)|토건|토목|건축|E&C|이앤씨|에코플랜트")   # 2026-12-26 엔지니어링 뺌: 설비·환경 엔지니어링 회사가 많음
 # 사용자 결정(2026-12-26): 공장 안 수처리·폐수 설비 운영직은 넣지 않는다 — 제목·원문의 운영 신호
 OPS_WORK = re.compile(r"약품\s*투입|오퍼레이터|Operator|운전\s*(?:원|직|업무|요원)|설비\s*일상\s*점검|(?:수처리|폐수|하수|정수|처리장)\S*\s*(?:운영|운전)|교대\s*(?:근무|운영)", re.I)
@@ -117,7 +117,12 @@ OFFICIAL_API = _official_api()
 def off_target(r):
     """기본 화면에서 뺄 공고인가. ① 제목이 다른 직무 ② 원문 직무 '의심' + 관련도 낮음(두 신호가 겹칠 때만 — 의심 하나만으론 잘못 붙은 게 섞임,
     롯데웰푸드 안전기획) ③ 원문 직무 '의심' + 시공(건설 현장 안전)"""
-    if OFF_TARGET.search(r.get("title") or ""):
+    t = r.get("title") or ""
+    if OFF_TARGET.search(t):
+        return True
+    # 인턴만 뽑는 공고는 뺀다(2026-12-26 사용자 — 채용전환형 포함). '신입·인턴 채용'처럼 신입·경력을 같이 뽑는 공고는 남긴다
+    # (2027-01-02 백테스트: '인턴' 한 낱말로 삼성SDI·삼성전기·현대자동차 신입 안전환경 직무가 빠지고 있었음)
+    if re.search(r"인턴", t) and not re.search(r"신입|경력|정규", t):
         return True
     if r.get("duty") == "의심" and "시공" in (r.get("duty_flag") or ""):
         return True
@@ -247,6 +252,10 @@ JOB_WORDS = {"담당", "관리", "안전", "환경", "보건", "공정", "총괄
 
 def drop_reason(r, st):
     """화면에서 빼는 까닭(상태·마감 제외). (까닭, 분야) — 까닭이 None 이면 남는다. 백테스트(도구/backtest_big.py)와 같은 규칙을 쓰려고 뺌 (2026-12-26)"""
+    if (r.get("source") or "").startswith("자소설닷컴"):   # '공고 제목 | 직무' → 직무로 판정 (relevance.rule_title)
+        aff = re.search(r" \| \[([^\]]+)\]", r.get("title") or "")   # '호반그룹 … | [호반건설] 안전' — 계열사 이름으로 건설사를 가린다
+        r = dict(r, title=R.judge_title(r.get("title") or "", r.get("snippet") or "", st),
+                 company_full=" ".join(filter(None, [r.get("company_full"), aff.group(1) if aff else ""])))
     if any(x and x in (r.get("company") or "") + (r.get("company_full") or "") for x in st.get("exclude_companies", [])):
         return "제외 회사", None
     if off_target(r):

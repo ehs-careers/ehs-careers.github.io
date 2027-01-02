@@ -28,8 +28,67 @@ def _re(s, key):
     return _cache[pat]
 
 
+# ---------------------------------------------------------------- 여러 직무를 한 공고로 뽑는 제목 (2027-01-02 지난 공고 백테스트)
+# 자소설닷컴 2023~2026 대기업 공고를 다시 통과시켜 보니 환경·안전 직무가 '공고 제목의 다른 낱말' 때문에 떨어지고 있었다:
+#   포스코 '신입사원/연구원 채용 | 안전·보건·환경'(연구원), DL케미칼 '경력사원/연구원 대규모 채용 | HSE기획'(연구원),
+#   LS MnM '수시채용 [영업, 생산엔지니어, 안전관리] | 환경관리(화학물질)'(영업), 삼성SDI·현대자동차 '신입·인턴 채용 | 안전환경'(인턴)
+# 채용 형태를 알려 주는 낱말(인턴·계약·기술직…)만 공고 제목에서 가져오고, 직무 판정은 직무 칸으로 한다.
+KIND = re.compile(r"체험형|채용\s*(?:전환|연계)형?|인턴(?:십|사원)?|계약\s*(?:직|사원)|기간제|촉탁|파견|교육생|장학생|아카데미|양성\s*(?:과정|교육)|보훈|고졸|"
+                  r"(?<![A-Za-z])Intern(?:ship)?(?![A-Za-z])|기술직|생산\s*직|현장\s*직|기능\s*직|별정직|시급|교대|아르바이트|알바|상시\s*(?:채용|지원|모집)|인재\s*(?:풀|등록)|(?<![A-Za-z])pool(?![A-Za-z])", re.I)
+_DIV = re.compile(r"(?:^|· )((?:신입|경력|인턴|계약직|교육)(?:/(?:신입|경력|인턴|계약직|교육))*)(?= ·|$)")
+
+
+def rule_title(title, block=""):
+    """자소설닷컴의 '공고 제목 | 직무' → 판정에 쓸 글('직무 (채용 형태 낱말)'). 그 밖의 제목은 그대로.
+    block 은 수집기가 붙인 '기간 · 신입/경력 · 기업형태…' — 그 직무가 신입·경력이면 공고 제목의 '인턴'은 다른 직무 얘기라 버린다."""
+    if " | " not in title:
+        return title
+    head, field = title.split(" | ", 1)
+    kinds = ["인턴" if k.lower().startswith("intern") else k for k in (m.group(0) for m in KIND.finditer(head))]
+    m = _DIV.search(block or "")
+    div = m.group(1).split("/") if m else []
+    if "신입" in div or "경력" in div:
+        kinds = [k for k in kinds if not re.search(r"인턴|체험형|전환|연계", k)]
+    # 구분이 '인턴'뿐이어도 공고 제목이 '신입사원 채용'이면 그대로 둔다 — 한화·현대엘앤씨처럼 채용 전환형 인턴으로 신입을 뽑는 회사
+    if "계약직" in div and not ("신입" in div or "경력" in div):
+        kinds.append("계약직")
+    if _RND_FIELD.search(field):   # 연구·개발·설계 직무('충돌안전 성능 개발', '친환경차 배터리 개발')는 예전처럼 공고 제목까지 보고 판정
+        return f"{title} ({' '.join(dict.fromkeys(kinds))})" if kinds else title
+    if re.search(r"(?:^|[\s_\-\]>/·,])보건\s*$", field):   # 직무 칸이 '보건' 한 낱말(포스코 '안전/보건', 대우건설 '보건') = 보건관리자
+        field += "관리"
+    return f"{field} ({' '.join(dict.fromkeys(kinds))})" if kinds else field
+
+
+_RND_FIELD = re.compile(r"개발|연구|설계|(?<![A-Za-z])CAE(?![A-Za-z])|친환경|분석|Sustainability|고객\s*안전|충돌|Voltage|품질|(?<![A-Za-z])FM\s*운영|기능\s*안전|Functional|배터리|시험|(?<![A-Za-z])Test(?![A-Za-z])", re.I)
+
+
+def judge_title(title, block, s):
+    """판정에 쓸 제목. 직무만으로 통과하면 직무로, 아니면 예전처럼 공고 제목 전체로(보이던 공고를 잃지 않게 — '안전보건/소방/환경관리자 채용 | 소방/안전')."""
+    t = rule_title(title, block)
+    if t == title or " | " in t or sections_loose({"title": t, "company": ""}, s):
+        return t
+    m = re.search(r" \(([^()]*)\)$", t)
+    return f"{title} ({m.group(1)})" if m and KIND.search(m.group(1)) else title
+
+
+_LIST = re.compile(r"[\[(（]([^\[\]()（）]*)[\])）]")
+
+
+def _own_fields(title, inc):
+    """'[영업, 생산엔지니어, 안전관리]' 처럼 괄호 안에 직무를 셋 이상 늘어놓은 제목에서 이 분야가 아닌 직무를 지운다(제외 낱말 검사용).
+    채용 형태 낱말(계약직·인턴)이 든 항목은 남긴다 — 그건 공고 전체에 걸리는 말이다."""
+    def fix(m):
+        items = [x for x in re.split(r"\s*,\s*", m.group(1)) if x.strip()]   # 쉼표로 늘어놓은 것만 — '(설비/공사/환경 관리)'는 한 직무의 업무 목록이다(광동제약 공무담당)
+        if len(items) < 3:
+            return m.group(0)
+        keep = [x for x in items if inc.search(x) or KIND.search(x)]
+        return m.group(0) if not any(inc.search(x) for x in items) or len(keep) == len(items) else "[" + ", ".join(keep) + "]"
+    return _LIST.sub(fix, title)
+
+
 def rule_v2(r, s):
-    return bool(_re(s, "rule_v2_include").search(r["title"])) and not _re(s, "rule_v2_exclude").search(r["title"] + " " + r.get("company", ""))
+    inc = _re(s, "rule_v2_include")
+    return bool(inc.search(r["title"])) and not _re(s, "rule_v2_exclude").search(_own_fields(r["title"], inc) + " " + r.get("company", ""))
 
 
 # ---------------------------------------------------------------- 분야(환경 / 안전) — settings.profiles, 요구사항 원문은 문서/profiles_spec.md
@@ -43,12 +102,13 @@ def _pre(p, key):
 
 
 def _profile_ok(name, p, r, s, rank):
-    title, both = r["title"], r["title"] + " " + r.get("company", "")
+    title = r["title"]
     if p.get("base_rule") and not rule_v2(r, s):  # 환경: 기존 규칙 v2 를 그대로 통과해야 함
         return False
     inc, exc = _pre(p, "include"), _pre(p, "exclude")
     if inc and not inc.search(title):
         return False
+    both = (_own_fields(title, inc) if inc else title) + " " + r.get("company", "")
     if exc:
         text = both
         rf, ri = _pre(p, "rescue_from"), _pre(p, "rescue_if")

@@ -40,7 +40,8 @@ MAX_REQ_PER_HOST = 700 if DEEP else 240         # 사이트당 상한 — 2026-1
 KST = timezone(timedelta(hours=9))
 
 # 재현율 우선의 넓은 직무 그물 (최종 판정은 관련도학습/relevance.py 가 한다)
-EHS_RE = re.compile(r"환경|안전|보건|산업위생|공정안전|PSM|화학물질|화관법|위험물|EHS|HSE|ESH|SHE|HSEQ|온실가스|대기|수질|폐기물|Safety|Environment", re.I)
+# 2027-01-02 지난 공고 백테스트: '중대재해 예방 기획'(현대자동차 경력)이 이 그물 밖이었다 → 중대재해·폐수·토양·배출권·위험성 추가
+EHS_RE = re.compile(r"환경|안전|보건|산업\s*위생|공정안전|PSM|화학\s*물질|화관법|화평법|위험물|위험성|EHS|HSE|ESH|SHE|HSEQ|온실가스|배출권|대기|수질|폐수|폐기물|토양|중대\s*재해|Safety|Environment", re.I)
 
 # 2026-10-09 누락 점검: '안전보건'·'중대재해'로만 잡히는 대기업 공고(한진·BGF리테일·KREAM)가 있어 확대
 KEYWORDS = ["환경안전", "EHS", "안전관리", "공정안전", "화학물질", "보건관리자", "안전보건", "중대재해", "산업안전", "안전환경", "SHE", "HSE", "PSM", "환경관리", "Safety Engineer"]  # 2026-10-12 재현율 점검: 영문 직함만 있는 외국계 공고(Safety Engineer) 누락

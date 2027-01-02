@@ -858,8 +858,38 @@ def check_export(tmp, env):
     return bad
 
 
+# 2027-01-02 지난 공고 백테스트(자소설닷컴 2023~2026 대기업 공고)에서 실제로 놓치고 있던 것: (회사, '공고 제목 | 직무', 구분, 보여야 하나)
+BUNDLE_CASES = [
+    ("포스코", "2026년 하반기 신입사원/연구원 채용 | 안전·보건·환경", "신입", True),            # 공고 제목의 '연구원'
+    ("DL케미칼", "2024년 상반기 경력사원/연구원 대규모 채용 | HSE기획", "경력", True),
+    ("LS MnM", "수시채용 [영업, 생산엔지니어, 안전관리] | 환경관리(화학물질)", "경력", True),     # '영업'
+    ("현대자동차", "3월 신입·인턴 채용 | 안전환경_안전관리(울산공장)", "신입", True),             # '인턴'
+    ("삼성전기", "2024년 상반기 3급 신입사원 채용 | 안전환경직", "신입", True),                   # '환경직'
+    ("삼양그룹", "2023년 6월 신입사원 채용 | [식품/삼양사] 환경관리", "신입", True),              # 자소설닷컴 '대기업' 표기(우리 목록에 없는 회사)
+    ("한화에어로스페이스", "2024년 하반기 대규모 신입사원 채용 | 경영지원_안전/환경/보건", "인턴", True),   # 신입 채용의 전환형 인턴
+    ("LG화학", "2023년 대학생 Internship 채용 | 생명과학_환경안전", "인턴", False),               # 인턴만 뽑는 공고
+    ("동국제강", "2026년 신입&경력 공개채용 | 안전보건 지원", "계약직", False),
+    ("현대자동차", "연구개발본부 상반기 경력사원 채용 | 차량개발_충돌안전 성능 개발", "경력", False),
+    ("현대자동차", "3월 신입·인턴 채용 | 생산/제조_고객안전", "신입", False),
+]
+
+
+def check_bundle():
+    import datetime
+    sys.path.insert(0, str(ROOT / "도구")); sys.path.insert(0, str(ROOT / "수집처"))
+    import backtest_past as bt
+    import aggregators as ag
+    bad = [] if ag.EHS_RE.search("중대재해 예방 기획") else ["자소설 그물: '중대재해 예방 기획'이 안 걸림"]
+    for co, title, div, want in BUNDLE_CASES:
+        it = {"company": co, "title": title, "href": "https://jasoseol.com/recruit/1", "block": f"2026-03-02 10:00 ~ 2026-03-16 17:00 · {div} · 기업형태:대기업"}
+        got = bt.verdict(it, datetime.date(2026, 3, 3))
+        if (got == "보임") != want:
+            bad.append(f"묶음 공고: {co} {title} [{div}] → {got}")
+    return bad
+
+
 def main():
-    bad_co = check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall() + check_pipe() + check_contract() + check_region() + check_prime() + check_forms() + check_unseen()
+    bad_co = check_bundle() + check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall() + check_pipe() + check_contract() + check_region() + check_prime() + check_forms() + check_unseen()
     for b in bad_co: print("  ✗ 회사명 판정:", b)
     tmp = Path(tempfile.mkdtemp(prefix="jobradar_test_"))
     src = [
