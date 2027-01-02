@@ -3173,6 +3173,76 @@
   "company": "한국가스공사"
  },
  {
+  "name": "KCC 채용 (공식 사이트)",
+  "type": "portal",
+  "url": "https://recruit.kccworld.co.kr/recruit/recruitMain",
+  "company": "KCC",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "기아 채용 (공식 사이트)",
+  "type": "portal",
+  "url": "https://career.kia.com/apply/applyList.kc",
+  "company": "기아",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "한솔 채용 (공식 사이트)",
+  "type": "portal",
+  "url": "https://hansol.careerlink.kr/jobs",
+  "company": "한솔",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "세메스 채용 (공식 사이트)",
+  "type": "portal",
+  "url": "https://semes.careerlink.kr/",
+  "company": "세메스",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "한주 채용 (공식 사이트)",
+  "type": "portal",
+  "url": "https://hanjucorp.careerlink.kr/",
+  "company": "한주",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "LS전선 채용 (공식 사이트)",
+  "type": "portal",
+  "url": "https://lscns.careerlink.kr/jobs",
+  "company": "LS전선",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "아워홈 채용 (공식 사이트)",
+  "type": "portal",
+  "url": "https://recruit.ourhome.co.kr/recruitlist.do",
+  "company": "아워홈",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "코오롱 채용 (공식 사이트)",
+  "type": "portal",
+  "url": "https://dream.kolon.com/RECRUIT_KOLON/hr/rec/recruit/jobopen/controller/candidate/JobOpen310WebController/init.hr",
+  "company": "코오롱",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "현대백화점그룹 채용 (공식 사이트)",
+  "type": "portal",
+  "url": "https://recruit.ehyundai.com/recruit-info/announcement/list.nhd",
+  "company": "현대백화점그룹",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "현대성우 채용 (공식 사이트)",
+  "type": "portal",
+  "url": "https://recruit.hyundaisungwoo.com/index.html",
+  "company": "현대성우",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
   "name": "SK머티리얼즈",
   "type": "company",
   "url": "https://www.saramin.co.kr/zf_user/company-info/view-inner-recruit/csn/N3pZTElaeDdHblpoNmlOYWhYR3B0UT09",
@@ -3645,6 +3715,51 @@
   "company": "AJ네트웍스",
   "group": "대기업 계열",
   "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "현대제철 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "hyundai-steel",
+  "url": "https://hyundai-steel.recruiter.co.kr/career/home",
+  "company": "현대제철",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "현대트랜시스 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "hyundai-transys",
+  "url": "https://hyundai-transys.recruiter.co.kr/career/home",
+  "company": "현대트랜시스",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "한온시스템 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "hanonsystems",
+  "url": "https://hanonsystems.recruiter.co.kr/career/home",
+  "company": "한온시스템",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "대한항공 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "koreanair",
+  "url": "https://koreanair.recruiter.co.kr/career/home",
+  "company": "대한항공",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "현대모비스 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "mobis",
+  "url": "https://mobis.recruiter.co.kr/career/home",
+  "company": "현대모비스",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
  },
  {
   "name": "현대자동차 채용 (API)",
