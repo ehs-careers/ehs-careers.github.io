@@ -344,7 +344,9 @@ def fetch_hyosung() -> list:
 
 
 def fetch_ls() -> list:
-    return _appsite("lsmnm", "LS MnM") + _appsite("gaoncable", "가온전선")
+    # LS MnM 은 2026-12-31 신형(/career)으로 옮겨 수집처목록의 recruiter 항목(tenant lsmnm)이 읽는다.
+    # 한 곳이 옮겼다고 묶음 전체가 실패하면 나머지도 못 읽으므로 여기는 가온전선만 (2027-01-02, 이틀간 LS 전체 실패)
+    return _appsite("gaoncable", "가온전선")
 
 
 # ───────────────────────── 에코프로 ─────────────────────────

@@ -383,6 +383,11 @@ def main(out=ROOT / "웹페이지" / "data" / "jobs.json"):
         if r["id"] in shown or drop_reason(r, st)[0]:   # 화면에 올렸을 만한 환경·안전 공고만 (예전 잡음 행 제외)
             continue
         meta["archive"].append({"id": r["id"], "company": r["company"], "title": r["title"], "link": r.get("link") or "", "deadline": r.get("deadline") or "", "track": r.get("track") or "경력"})
+    try:   # 경로끼리 맞대 보기(최근 7일 대기업 공고) — 일요일 요약에 한 줄
+        import route_check
+        meta["routes"] = route_check.from_db(con, (t - dt.timedelta(days=7)).isoformat(), st)
+    except Exception as e:
+        print(f"경로 맞대기 건너뜀: {e}")
     data = {"meta": meta, "jobs": jobs}
     from notify_telegram import annotate  # 텔레그램 추천과 같은 기준·순서로 rec 순번 (보낸 날짜 tg 는 알림 단계에서)
     sent_at = {}

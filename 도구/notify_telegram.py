@@ -266,6 +266,13 @@ def plan(data, sent, state, now):
         pick = pool  # 2026-12-26 사용자 "사이트랑 텔레그램 일치": 주간 요약은 사이트 '추천' 탭과 같은 목록·순서 전체
         head = (f"📋 <b>이번 주 채용 레이더</b>\n새 추천 {len(fresh)}건 · 지금 지원 가능 {len(pool)}건 · 7일 안에 마감 {len(soon)}건\n"
                 f"수집 정상 {m.get('sourcesOk', 0)}/{m.get('sourcesTotal', 0)}곳 ({(m.get('runAt') or '')[5:16].replace('T', ' ')})")
+        try:
+            import route_check
+            rl = route_check.line(m.get("routes"))
+        except Exception:
+            rl = ""
+        if rl:
+            head += "\n" + rl
         out.append(("weekly", "\n\n".join([head, *cards(pick, t)]), [x for j in new for x in ids(j)]))
     elif new and state.get("jobs") != t.isoformat():
         out.append(("jobs", "\n\n".join([f"🎯 <b>새 추천 공고 {len(new)}건</b>", *cards(new, t)]), [x for j in new for x in ids(j)]))

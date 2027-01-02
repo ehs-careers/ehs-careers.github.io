@@ -628,7 +628,9 @@ def db_open():
                      ("csn", "TEXT DEFAULT ''"), ("company_form", "TEXT DEFAULT ''"), ("employees", "INTEGER DEFAULT 0"),
                      ("avg_salary", "INTEGER DEFAULT 0"), ("salary_year", "INTEGER DEFAULT 0"), ("cmp_salary", "TEXT DEFAULT ''"), ("cmp_size", "TEXT DEFAULT ''"),
                      # 분야(쉼표 구분: 환경,안전) — settings.profiles
-                     ("sec", "TEXT DEFAULT ''")):
+                     ("sec", "TEXT DEFAULT ''"),
+                     # 이 공고를 본 수집처 이름들(| 구분) — 경로끼리 맞대 보기(도구/route_check.py)
+                     ("seen_by", "TEXT DEFAULT ''")):
         try:
             con.execute(f"ALTER TABLE jobs ADD COLUMN {col} {typ}")
         except sqlite3.OperationalError:
@@ -690,6 +692,10 @@ def merge(con, jobs, t, failed_sources=()):
     ts = t.isoformat()
     new_ids = []
     seen = set()
+    found_by = {}   # 같은 공고를 이번에 본 수집처 전부(첫 것만 저장하면 경로 맞대기가 안 된다)
+    for j in jobs:
+        if not j.get("closed"):
+            found_by.setdefault(resolve_id(con, j), set()).add(j.get("source") or "")
     for j in jobs:
         jid = resolve_id(con, j)
         if jid in seen:
@@ -719,6 +725,9 @@ def merge(con, jobs, t, failed_sources=()):
                         (jid, j["company"], j["title"], j["track"], j["exp"], j["posted"], j["deadline"], j["link"],
                          j["source"], j["snippet"], ts, ts, "open", j["size_rank"], j["size"], j["rel_score"], j["tier"]))
             new_ids.append(jid)
+        old = con.execute("SELECT seen_by FROM jobs WHERE id=?", (jid,)).fetchone()
+        names = sorted(({x for x in ((old[0] if old else "") or "").split("|") if x} | found_by.get(jid, set())) - {""})
+        con.execute("UPDATE jobs SET seen_by=? WHERE id=?", ("|".join(names)[:2000], jid))
         if j.get("verified_at"):  # 원문 확인 값은 화면 글자에서 읽은 추정값보다 우선
             con.execute("""UPDATE jobs SET location=?, edu=?, emp_type=?, deadline_time=?, company_full=?, verify=?, verified_at=?, duty=?, duty_evidence=?, duty_flag=?, tier=?,
                 posted=COALESCE(NULLIF(?, ''), posted), deadline=COALESCE(NULLIF(?, ''), deadline), exp=COALESCE(NULLIF(?, ''), exp) WHERE id=?""",

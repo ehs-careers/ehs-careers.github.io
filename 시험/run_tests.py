@@ -881,6 +881,53 @@ BUNDLE_CASES = [
 ]
 
 
+def check_routes():
+    """경로끼리 맞대 보기(도구/route_check.py): 같은 공고를 본 경로를 합쳐 세고, 저장 때 본 수집처를 모두 적는다."""
+    bad = []
+    sys.path.insert(0, str(ROOT / "도구"))
+    import route_check as rc
+    import datetime as dt
+    srcs = [{"name": "사람인 모음", "type": "api", "adapter": "aggregators:사람인", "url": "https://www.saramin.co.kr/x"},
+            {"name": "S-OIL", "type": "company", "url": "https://www.saramin.co.kr/zf_user/company-info/view-inner-recruit?csn=1", "company": "S-OIL"},
+            {"name": "자소설", "type": "api", "adapter": "aggregators:자소설닷컴", "url": "https://jasoseol.com/"},
+            {"name": "LG 채용 (API)", "type": "api", "adapter": "lg", "url": "https://careers.lg.com", "company": "LG"},
+            {"name": "세아 (recruiter)", "type": "api", "adapter": "recruiter", "tenant": "seahsteel", "url": "https://seahsteel.recruiter.co.kr", "company": "세아제강"}]
+    if [rc.route_of(x) for x in srcs] != ["검색", "검색", "자소설", "공식", "공식"]:
+        bad.append(f"경로 분류: {[rc.route_of(x) for x in srcs]}")
+    rows = [{"company": "세아제강", "title": "안전보건 관리자 채용", "source": "사람인 모음", "seen_by": ""},
+            {"company": "(주)세아제강", "title": "[세아제강] 안전보건 관리자 채용", "source": "세아 (recruiter)", "seen_by": ""},   # 같은 공고, 다른 경로 → 둘 다
+            {"company": "LG화학", "title": "환경안전 경력 채용", "source": "사람인 모음", "seen_by": ""},                            # 공식 수집처 있는 회사인데 검색에만
+            {"company": "미원상사", "title": "환경안전 담당", "source": "자소설", "seen_by": ""},                                    # 자소설에만
+            {"company": "한일시멘트", "title": "안전관리자", "source": "자소설", "seen_by": "자소설|사람인 모음"},                    # seen_by 로 둘 다
+            {"company": "동네회사", "title": "안전관리자", "source": "사람인 모음", "seen_by": ""}]
+    s = rc.summarize(rows, srcs)
+    want = {"total": 5, "both": 2, "onlyOfficial": 1, "onlySearch": 2, "officialLeak": 1}
+    got = {k: s[k] for k in want}
+    if got != want:
+        bad.append(f"경로 맞대기 집계: {got} (기대 {want})")
+    if "공식 수집기가 놓친 듯 1" not in rc.line(s) or rc.line({}) != "":
+        bad.append(f"경로 맞대기 한 줄: {rc.line(s)!r}")
+    # 저장: 같은 공고를 두 수집처가 보면 seen_by 에 둘 다 남는다
+    import importlib
+    jr = importlib.import_module("채용레이더")
+    tmp = Path(tempfile.mkdtemp(prefix="jobradar_routes_"))
+    old = jr.DB_PATH
+    try:
+        jr.DB_PATH = tmp / "radar.db"
+        con = jr.db_open()
+        base = {"company": "세아제강", "title": "안전보건 관리자 채용", "track": "경력", "exp": "", "posted": "", "deadline": "", "link": "",
+                "snippet": "", "size_rank": 1, "size": "대기업", "rel_score": 0.9, "tier": "A"}
+        jr.merge(con, [dict(base, source="사람인 모음"), dict(base, source="세아 (recruiter)")], dt.date(2026, 10, 4))
+        jr.merge(con, [dict(base, source="자소설")], dt.date(2026, 10, 5))
+        got = con.execute("select seen_by from jobs").fetchall()
+        con.close()
+        if got != [("사람인 모음|세아 (recruiter)|자소설",)]:
+            bad.append(f"seen_by 저장: {got}")
+    finally:
+        jr.DB_PATH = old
+    return bad
+
+
 def check_bundle():
     import datetime
     sys.path.insert(0, str(ROOT / "도구")); sys.path.insert(0, str(ROOT / "수집처"))
@@ -896,7 +943,7 @@ def check_bundle():
 
 
 def main():
-    bad_co = check_bundle() + check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall() + check_pipe() + check_contract() + check_region() + check_prime() + check_forms() + check_unseen()
+    bad_co = check_routes() + check_bundle() + check_notify() + check_company() + check_exp() + check_duty() + check_posting() + check_parsing() + check_merge() + check_sections() + check_tiers() + check_dups() + check_api_field() + check_aggregator_block() + check_breaker() + check_big_recall() + check_pipe() + check_contract() + check_region() + check_prime() + check_forms() + check_unseen()
     for b in bad_co: print("  ✗ 회사명 판정:", b)
     tmp = Path(tempfile.mkdtemp(prefix="jobradar_test_"))
     src = [
