@@ -1204,6 +1204,24 @@
   "group": "대기업 계열"
  },
  {
+  "name": "파르나스호텔",
+  "type": "company",
+  "url": "https://www.saramin.co.kr/zf_user/company-info/view-inner-recruit/csn/Vk9UWFl1OTdNL1dXVmN6eXVWcGVSZz09/company_nm/%ED%8C%8C%EB%A5%B4%EB%82%98%EC%8A%A4%ED%98%B8%ED%85%94%28%EC%A3%BC%29",
+  "company": "파르나스호텔"
+ },
+ {
+  "name": "포스코플랜텍",
+  "type": "company",
+  "url": "https://www.saramin.co.kr/zf_user/company-info/view-inner-recruit/csn/UXpoK2NKa0d2Z21TSDhPVDRTdHUxZz09/company_nm/%28%EC%A3%BC%29%ED%8F%AC%EC%8A%A4%EC%BD%94%ED%94%8C%EB%9E%9C%ED%85%8D",
+  "company": "포스코플랜텍"
+ },
+ {
+  "name": "삼천리",
+  "type": "company",
+  "url": "https://www.saramin.co.kr/zf_user/company-info/view-inner-recruit/csn/S1NncUZXbnZGQS9xQklERFNGd3pNQT09/company_nm/%28%EC%A3%BC%29%EC%82%BC%EC%B2%9C%EB%A6%AC",
+  "company": "삼천리"
+ },
+ {
   "name": "한국타이어앤테크놀로지",
   "type": "company",
   "url": "https://www.saramin.co.kr/zf_user/company-info/view-inner-recruit/csn/MmpGaG1TeGFpcjJQaC90YTNxN1VpUT09/company_nm/%ED%95%9C%EA%B5%AD%ED%83%80%EC%9D%B4%EC%96%B4%EC%95%A4%ED%85%8C%ED%81%AC%EB%86%80%EB%A1%9C%EC%A7%80%28%EC%A3%BC%29",
@@ -3825,6 +3843,33 @@
   "tenant": "seetec",
   "url": "https://seetec.applyin.co.kr/jobs",
   "company": "씨텍",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "삼양그룹 채용 (Workday)",
+  "type": "api",
+  "adapter": "workday",
+  "tenant": "samyang.wd3/Samyang",
+  "url": "https://samyang.wd3.myworkdayjobs.com/Samyang",
+  "company": "삼양그룹",
+  "group": "대기업 계열",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "에코프로그룹 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "ecoprogroup",
+  "url": "https://ecoprogroup.recruiter.co.kr/career/home",
+  "company": "에코프로",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "호반그룹 채용 (공식 사이트)",
+  "type": "portal",
+  "url": "https://recruit.ihoban.co.kr/i_hoban/page/user/recruit",
+  "company": "호반그룹",
+  "group": "대기업 계열",
   "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
  },
  {

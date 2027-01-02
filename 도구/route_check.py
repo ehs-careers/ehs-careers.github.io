@@ -72,7 +72,22 @@ def same_posting_loose(a, b):
     """제목이 달라도 같은 공고로 볼 것인가: 같은 회사 + 같은 마감일(날짜) + 직무 낱말이 겹침.
     경로마다 제목을 다르게 올리는 회사(사람인 '안전보건직무 경력구성원 영입' / 자소설 '경력/신입사원 채용 | 안전/보건관리')용."""
     da, db = a.get("deadline") or "", b.get("deadline") or ""
-    return bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", da) and da == db and a["tok"] & b["tok"])
+    if not (re.fullmatch(r"\d{4}-\d{2}-\d{2}", da) and da == db and a["tok"] & b["tok"]):
+        return False
+    # 다른 자리를 한 건으로 세지 않기: 직무 낱말은 한쪽이 다른 쪽에 다 들어 있어야 하고(보건관리자 ↔ HSE팀(안전,환경) 은 따로),
+    # 양쪽 다 근무지가 적혀 있으면 겹쳐야 한다(청주공장 ↔ 용인 은 따로)
+    if not (a["tok"] <= b["tok"] or b["tok"] <= a["tok"]):
+        return False
+    pa, pb = _place(a["title"]), _place(b["title"])
+    return not (pa and pb and not (pa & pb))
+
+
+PLACE = re.compile("서울|부산|대구|인천|광주|대전|울산|세종|수원|용인|성남|판교|화성|동탄|평택|안산|시흥|안성|이천|여주|파주|김포|오산|부천|안양|기흥|천안|아산|당진|서산|대산|청주|오창|충주|음성|진천|증평|"
+                   "전주|군산|익산|완주|새만금|여수|광양|순천|목포|영암|나주|포항|구미|경주|경산|김천|영주|창원|김해|양산|거제|진주|사천|함안|밀양|온산|원주|춘천|강릉|제주|마곡|송도|청라")
+
+
+def _place(title):
+    return set(PLACE.findall(title or ""))
 
 
 def summarize(rows, sources, group_of=lambda c: "", keep=lambda r: True, seen=None):

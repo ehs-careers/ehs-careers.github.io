@@ -915,6 +915,12 @@ def check_routes():
     s2 = rc.summarize(rows2, srcs)
     if (s2["total"], s2["both"], s2["onlyOfficial"]) != (3, 1, 2):
         bad.append(f"느슨한 묶기: {s2}")
+    # 같은 회사·같은 마감일이어도 근무지가 다르거나 직무 낱말이 서로 어긋나면 다른 자리
+    L = lambda t: {"company": "가", "title": t, "deadline": "2027-01-10", "tok": rc._tok(t)}
+    got = [rc.same_posting_loose(L(x), L(y)) for x, y in (("청주공장 Project 안전 담당", "용인 Project 안전 담당"), ("HSE팀 보건관리자 모집", "부산공장 HSE팀(안전,환경) 모집"),
+                                                           ("물류센터 안전관리자(오산/양산) 경력 채용", "물류센터 안전관리자(오산)"), ("안전보건/소방/환경관리자 채용", "세아제강 환경 채용"))]
+    if got != [False, False, True, True]:
+        bad.append(f"느슨한 묶기(다른 자리 구분): {got}")
     # 공식 수집기가 실제로 돌려준 회사 이름이 있으면 그것으로만 '공식 수집처 있음'을 판단(그룹 이름 어림 금지)
     seen = {"LG 채용 (API)": {"LG화학", "LG전자"}, "__company__": {"LG"}}
     names = rc.official_names(srcs)
@@ -941,6 +947,12 @@ def check_routes():
     con.close()
     if rc.extra_lines({"failing": f, "newHosts": nh}) == [] or rc.extra_lines({}) != []:
         bad.append("요약 덧붙는 줄")
+    # Workday 목록: 원문 주소는 사이트 주소 + externalPath
+    from 수집처 import workday
+    wd = workday.parse({"total": 1, "jobPostings": [{"title": "삼양사 울산공장 환경안전 담당", "externalPath": "/job/Ulsan/x_R1", "locationsText": "Ulsan Plant", "postedOn": "Posted Today"}]},
+                       "https://samyang.wd3.myworkdayjobs.com/Samyang", "삼양그룹")
+    if [(x["href"], x["company"]) for x in wd] != [("https://samyang.wd3.myworkdayjobs.com/Samyang/job/Ulsan/x_R1", "삼양그룹")]:
+        bad.append(f"workday 목록: {wd}")
     # applyin 목록: 접수 끝난 공고는 빼고, 접수기간이 block 에 들어가 마감일로 읽힌다
     from 수집처 import applyin
     ap = applyin.parse({"data": [{"id": 1, "title": "[경력] 울산공장 '환경안전' 담당 모집", "start": "2026-10-01 00:00:00", "end": "2026-10-20 23:59:59", "categories": [{"text": "경력"}]},
