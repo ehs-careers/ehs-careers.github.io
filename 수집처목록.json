@@ -3498,6 +3498,155 @@
   "note": "recruiter.co.kr 채용 API (수집처/recruiter.py)"
  },
  {
+  "name": "세아제강 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "seahsteel",
+  "url": "https://seahsteel.recruiter.co.kr/career/home",
+  "company": "세아제강",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "앰코테크놀로지코리아 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "amkor",
+  "url": "https://amkor.recruiter.co.kr/career/home",
+  "company": "앰코테크놀로지코리아",
+  "group": "대기업 계열",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "태광산업 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "taekwang",
+  "url": "https://taekwang.recruiter.co.kr/career/home",
+  "company": "태광산업",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "유니드 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "unid",
+  "url": "https://unid.recruiter.co.kr/career/home",
+  "company": "유니드",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "LX MMA 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "lx",
+  "url": "https://lx.recruiter.co.kr/career/home",
+  "company": "LX MMA",
+  "group": "대기업 계열",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "KT&G 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "ktng",
+  "url": "https://ktng.recruiter.co.kr/career/home",
+  "company": "KT&G",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "HL그룹 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "hlcompany",
+  "url": "https://hlcompany.recruiter.co.kr/career/home",
+  "company": "HL그룹",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "LS MnM 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "lsmnm",
+  "url": "https://lsmnm.recruiter.co.kr/career/home",
+  "company": "LS MnM",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "한국앤컴퍼니 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "hknc",
+  "url": "https://hknc.recruiter.co.kr/career/home",
+  "company": "한국앤컴퍼니",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "한국타이어앤테크놀로지 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "hankooktire",
+  "url": "https://hankooktire.recruiter.co.kr/career/home",
+  "company": "한국타이어앤테크놀로지",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "DB그룹 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "dbgroup",
+  "url": "https://dbgroup.recruiter.co.kr/career/home",
+  "company": "DB그룹",
+  "group": "대기업 계열",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "에스앤아이코퍼레이션 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "sni",
+  "url": "https://sni.recruiter.co.kr/career/home",
+  "company": "에스앤아이코퍼레이션",
+  "group": "대기업 계열",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "원익 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "wonik",
+  "url": "https://wonik.recruiter.co.kr/career/home",
+  "company": "원익",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "현대위아 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "hyundai-wia",
+  "url": "https://hyundai-wia.recruiter.co.kr/career/home",
+  "company": "현대위아",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "현대글로비스 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "glovis",
+  "url": "https://glovis.recruiter.co.kr/career/home",
+  "company": "현대글로비스",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "AJ네트웍스 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "ajnet",
+  "url": "https://ajnet.recruiter.co.kr/career/home",
+  "company": "AJ네트웍스",
+  "group": "대기업 계열",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인(자소설닷컴 지난 공고의 '원 채용 페이지'에서 찾음) — 사람인에 안 올라오는 공고 대비"
+ },
+ {
   "name": "현대자동차 채용 (API)",
   "type": "api",
   "adapter": "groups:현대자동차",

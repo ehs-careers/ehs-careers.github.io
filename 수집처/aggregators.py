@@ -238,7 +238,7 @@ _JS_DIV = {1: "신입", 2: "경력", 3: "인턴", 4: "계약직", 7: "교육"}
 _JS_SIZE = {"big_business": "대기업", "middle_market": "중견", "public_institution": "공공기관", "other_business_type": "기타"}
 
 
-def fetch_jasoseol(business_types: str | None = None, ehs_only: bool = True, max_pages: int = 6) -> list[dict]:
+def fetch_jasoseol(business_types: str | None = None, ehs_only: bool = True, max_pages: int = 15) -> list[dict]:
     """자소설닷컴 진행 중 공고 전체(공개 JSON). 공고 1건에 직무(field) 여러 개 → EHS 직무만 펼쳐서 반환."""
     today = datetime.now(KST).strftime("%Y-%m-%d")
     out, seen = [], 0

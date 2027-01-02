@@ -579,7 +579,7 @@ def judge(src, item, settings, t):
     exp, min_years, newbie_only = parse_exp(block)
     if min_years is not None and min_years > int(settings["max_min_years"]):
         return None, f"경력 하한 {min_years}년"
-    if newbie_only and not (is_large(company, settings) or js_big):
+    if newbie_only and not (is_large(company, settings) or js_big or src.get("group") == "대기업 계열"):   # 수집처에 '대기업 계열'로 적어 둔 회사(앰코·LX MMA·DB그룹)의 신입도 남김
         return None, "중견기업 신입"
     deadline = parse_deadline(block, t)
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", deadline or "") and deadline < t.isoformat():
