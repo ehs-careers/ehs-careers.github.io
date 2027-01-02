@@ -723,6 +723,78 @@ a.rc-ti[href]::after{content:" ↗";color:var(--muted);font-weight:400}
 .jc-more-act{display:flex;gap:12px;align-items:center;margin-top:10px}
 .pal .sw{width:16px;height:16px;padding:0;border-radius:50%;border:1px solid #0002;background:var(--c)}
 .pal .sw.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--text)}
+/* ===== 2027-01-02 여섯째 손질: 사용자 "애플·맥 감성" → 공용 디자인(내디자인.md · 맥 메모 앱)으로 옮김.
+   흰 종이 + 아주 옅은 한 색 계열, 먹색 글자, 가는 선. 진한 색은 지금 탭·고른 것의 글자·주 단추에만. 그라데이션·색 띠 없음.
+   색 계열(하늘·벚꽃·라벤더·에메랄드)을 고른 화면에만 적용 — '종이'·'어둡게'는 예전 그대로 ===== */
+:root:root:root[data-tone="sky"]{--side:#E6F0F6;--text:#33404A;--muted:#6E7E89;--accent:#4C84A6}
+:root:root:root[data-tone="sakura"]{--side:#F8EAEE;--text:#443A3D;--muted:#8A7479;--accent:#B4697C}
+:root:root:root[data-tone="lavender"]{--side:#EEEAF6;--text:#3A3844;--muted:#7A7687;--accent:#7C6BA6}
+:root:root:root[data-tone="emerald"]{--side:#E4F1EC;--text:#33423D;--muted:#6D7F78;--accent:#3F8B74}
+:root:root:root[data-tone]{
+  --page:#FCFBFD;--bg:#fff;--card:#fff;--detail-bg:#fff;--head-bg:rgba(252,251,253,.8);
+  --soft:color-mix(in srgb,var(--side) 45%,#fff);--soft-2:var(--side);--side-bg:var(--soft);--band-bg:var(--soft);--glass:var(--soft);--glass-2:var(--soft);--notice-bg:var(--soft);
+  --line:rgba(0,0,0,.08);--line-2:rgba(0,0,0,.14);--text-2:color-mix(in srgb,var(--text) 84%,#fff);
+  --accent-hover:color-mix(in srgb,var(--accent) 88%,#000);--accent-text:var(--accent);--deep:var(--accent);
+  --pick:color-mix(in srgb,var(--accent) 14%,transparent);--chip:rgba(0,0,0,.045);
+  --accent-soft:var(--pick);--accent-soft-2:color-mix(in srgb,var(--accent) 30%,transparent);--pastel:var(--pick);
+  --sel:var(--pick);--sel-bg:var(--pick);--on-bg:var(--pick);--sel-bar:var(--accent);
+  --btn-bg:var(--accent);--btn-bg-hover:var(--accent-hover);--btn-fg:#fff;--edge:transparent;
+  --glow:rgba(40,30,60,.08);--glow-2:rgba(40,30,60,.16);--thumb:rgba(0,0,0,.18);
+  --hair:0 0 0 .5px rgba(0,0,0,.14);--float:0 0 0 .5px rgba(0,0,0,.14),0 12px 32px -6px rgba(40,30,60,.2)}
+:root:root:root[data-tone] body{background:var(--page);font-size:14px;line-height:1.5}
+/* 머리줄: 맥 창의 도구막대처럼 반투명 + 가는 선 */
+:root:root:root[data-tone] .topbar{background:var(--head-bg);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line-2)}
+:root:root:root[data-tone] .brand .bx{background:transparent;color:var(--accent);width:22px}
+:root:root:root[data-tone] .tabs{gap:10px}
+:root:root:root[data-tone] .tabs button{color:var(--muted);font-weight:500;box-shadow:none;padding:0 6px;border-radius:0}
+:root:root:root[data-tone] .seg.prof .dot{background:transparent;color:var(--muted);padding:0;font-size:12px;font-weight:500}
+:root:root:root[data-tone] .tabs button:hover{color:var(--text)}
+:root:root:root[data-tone] .tabs button.on{color:var(--accent);font-weight:700;border-bottom-color:var(--accent)}
+:root:root:root[data-tone] .tabs button .cnt{color:inherit;opacity:.75;font-weight:500}
+:root:root:root[data-tone] .hero:not(.pic){background:transparent}
+:root:root:root[data-tone] .hero h1{font-size:20px;font-weight:700;letter-spacing:-.03em}
+:root:root:root[data-tone] .hero h1 em{color:var(--accent);text-decoration:none}
+/* 입력칸: 흰 바탕 + 가는 테두리 그림자, 포커스는 옅은 번짐 */
+:root:root:root[data-tone] .search{height:40px;background:#fff;border:0;border-radius:12px;box-shadow:var(--hair)}
+:root:root:root[data-tone] .search:focus-within{box-shadow:0 0 0 1px var(--accent),0 0 0 5px var(--pick)}
+:root:root:root[data-tone] .search input{font-size:15px;font-weight:400}
+/* 단추: 맥의 나눔 단추(회색 홈 안에 흰 알) · 옅은 회색 칩 */
+:root:root:root[data-tone] button{border-radius:6px}
+:root:root:root[data-tone] .seg{background:rgba(0,0,0,.055);padding:2px;gap:0;border-radius:8px}
+:root:root:root[data-tone] .seg button{height:28px;border:0;border-radius:6px;background:transparent;color:var(--text);font-weight:500;padding:0 12px}
+:root:root:root[data-tone] .seg button:hover{background:rgba(0,0,0,.04)}
+:root:root:root[data-tone] .fbar .seg{flex-wrap:nowrap;flex:none}
+:root:root:root[data-tone] .fbar .fbtn,:root:root:root[data-tone] .fbar .textbtn{flex:none}
+:root:root:root[data-tone] .seg button.on{background:#fff;color:var(--text);font-weight:700;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 1px 2.5px rgba(0,0,0,.16)}
+:root:root:root[data-tone] .fbtn,:root:root:root[data-tone] .rc-st,:root:root:root[data-tone] .chip{background:var(--chip);border:0;border-radius:6px;color:var(--text);font-weight:500}
+:root:root:root[data-tone] .fbtn:hover,:root:root:root[data-tone] .rc-st:hover,:root:root:root[data-tone] .chip:hover{background:rgba(0,0,0,.08);color:var(--text)}
+:root:root:root[data-tone] .fbtn[aria-pressed="true"],:root:root:root[data-tone] .rc-st.on{background:var(--pick);color:var(--accent);font-weight:700}
+:root:root:root[data-tone] .primary{background:var(--accent);color:#fff;border-radius:6px;box-shadow:none}
+:root:root:root[data-tone] .primary:hover{background:var(--accent-hover)}
+:root:root:root[data-tone] .outline{border:0;box-shadow:var(--hair);background:#fff;color:var(--accent);border-radius:6px;font-weight:600}
+:root:root:root[data-tone] .outline:hover{background:var(--soft)}
+:root:root:root[data-tone] select{border:0;box-shadow:var(--hair);border-radius:6px;background-color:#fff}
+/* 판: 추천 카드는 떠 있는 흰 판(가는 테두리만), 옆 상자는 옅은 면 한 단계. 색 띠는 없앤다 */
+:root:root:root[data-tone] .rc{background:#fff;border:0;border-radius:10px;box-shadow:var(--hair)}
+:root:root:root[data-tone] .rc.sel{outline:0;box-shadow:0 0 0 1.5px var(--accent),0 0 0 5px var(--pick)}
+:root:root:root[data-tone] .box,:root:root:root[data-tone] .lane,:root:root:root[data-tone] .jc-morew,:root:root:root[data-tone] .empty,:root:root:root[data-tone] .notice{background:var(--soft);border:0;border-radius:10px}
+:root:root:root[data-tone] .lane .jc{background:#fff;border:0;box-shadow:var(--hair);border-radius:8px}
+:root:root:root[data-tone] .cal{border:0;box-shadow:var(--hair);border-radius:10px}
+:root:root:root[data-tone] .rows{border-top:.5px solid var(--line-2)}
+:root:root:root[data-tone] .rows .jc{border-bottom:.5px solid var(--line-2);border-radius:0}
+:root:root:root[data-tone] .rows .jc:hover{background:rgba(0,0,0,.025)}
+:root:root:root[data-tone] .rows .jc.sel{background:var(--pick)}
+:root:root:root[data-tone] .jc.sel::before{display:none}
+:root:root:root[data-tone] .jc-duty b{background:var(--chip);color:var(--muted);font-weight:700;font-size:12px}
+:root:root:root[data-tone] .grp.top{color:var(--text)}
+:root:root:root[data-tone] .dd{background:transparent;padding:0;color:var(--text-2);font-size:13px;font-weight:700}
+:root:root:root[data-tone] .dd.hot{color:var(--warn)}
+:root:root:root[data-tone] .ev{font-weight:500;border-radius:4px}
+:root:root:root[data-tone] .ev.mine{background:var(--accent);color:#fff}
+:root:root:root[data-tone] .ev.top{font-weight:700;box-shadow:none}
+:root:root:root[data-tone] .pal .sw{border:0;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2)}
+:root:root:root[data-tone] .pal .sw.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--accent)}
+:root:root:root[data-tone] ::selection{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 </style>
 <script>/* 2026-12-26 사용자 "색이 쨍하다, 담백하지 않다": 알록달록 색감(라벤더·벚꽃 등)은 없애고 자동·밝게·어둡게만. 옛 선택값은 지운다 */
 /* 같은 날 "너무 어둡다·AI 같다": 기본은 밝은 종이색(윈도가 어둡게여도). 어둡게는 직접 고를 때만 */
@@ -1461,7 +1533,7 @@ let picOk=false;function loadPic(){let d=null;try{d=localStorage.getItem("jr-pic
   picOk=!!d;if(d)document.documentElement.style.setProperty("--pic",`url("${d}")`);else document.documentElement.style.removeProperty("--pic")}
 loadPic();
 function applyPic(){document.querySelector(".hero").classList.toggle("pic",pic&&picOk)}
-const PALS=[["sky","청량한 하늘 (기본)","#bddcf7"],["sakura","벚꽃","#f7c9d8"],["lavender","라벤더","#d6cbf3"],["emerald","에메랄드","#b5e6d4"],["paper","종이","#faf9f6"],["dark","어둡게","#2e2c29"]]; // 화면 밝기만 고른다(옛 색감 목록은 PALS0 에 남김, 쓰지 않음)
+const PALS=[["sky","맑은 하늘 (기본)","#c9dfec"],["sakura","벚꽃","#f1d3dc"],["lavender","라벤더","#d9d1ec"],["emerald","에메랄드","#c6e3d9"],["paper","종이","#faf9f6"],["dark","어둡게","#2e2c29"]]; // 화면 밝기만 고른다(옛 색감 목록은 PALS0 에 남김, 쓰지 않음)
 function renderPal(){const R=document.documentElement;R.removeAttribute("data-palette");const cur=R.getAttribute("data-tone")||(R.getAttribute("data-theme")==="dark"?"dark":"paper");const p=$("pal");p.replaceChildren();
   PALS.forEach(([k,n,c])=>{const b=el("button","sw"+(cur===k?" on":""));b.style.setProperty("--c",c);b.title=n;b.setAttribute("aria-label",n);b.type="button";b.setAttribute("aria-pressed",cur===k);
     b.onclick=()=>{if(k==="paper"||k==="dark"){R.setAttribute("data-theme",k==="dark"?"dark":"light");R.removeAttribute("data-tone")}else{R.setAttribute("data-theme","light");R.setAttribute("data-tone",k)}try{localStorage.setItem("jr-mode",k)}catch(e){}renderPal()};p.append(b)});
