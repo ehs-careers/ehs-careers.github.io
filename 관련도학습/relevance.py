@@ -34,7 +34,7 @@ def _re(s, key):
 #   LS MnM '수시채용 [영업, 생산엔지니어, 안전관리] | 환경관리(화학물질)'(영업), 삼성SDI·현대자동차 '신입·인턴 채용 | 안전환경'(인턴)
 # 채용 형태를 알려 주는 낱말(인턴·계약·기술직…)만 공고 제목에서 가져오고, 직무 판정은 직무 칸으로 한다.
 KIND = re.compile(r"체험형|채용\s*(?:전환|연계)형?|인턴(?:십|사원)?|계약\s*(?:직|사원)|기간제|촉탁|파견|교육생|장학생|아카데미|양성\s*(?:과정|교육)|보훈|고졸|"
-                  r"(?<![A-Za-z])Intern(?:ship)?(?![A-Za-z])|기술직|생산\s*직|현장\s*직|기능\s*직|별정직|시급|교대|아르바이트|알바|상시\s*(?:채용|지원|모집)|인재\s*(?:풀|등록)|(?<![A-Za-z])pool(?![A-Za-z])", re.I)
+                  r"(?<![A-Za-z])Intern(?:ship)?(?![A-Za-z])|(?<!사무)기술직|생산\s*직|현장\s*직|기능\s*직|별정직|시급|교대|아르바이트|알바|상시\s*(?:채용|지원|모집)|인재\s*(?:풀|등록)|(?<![A-Za-z])pool(?![A-Za-z])", re.I)
 _DIV = re.compile(r"(?:^|· )((?:신입|경력|인턴|계약직|교육)(?:/(?:신입|경력|인턴|계약직|교육))*)(?= ·|$)")
 
 
@@ -49,9 +49,20 @@ def rule_title(title, block=""):
     div = m.group(1).split("/") if m else []
     if "신입" in div or "경력" in div:
         kinds = [k for k in kinds if not re.search(r"인턴|체험형|전환|연계", k)]
+        if "계약직" not in div:   # '경력직 및 계약직 모집'(애경케미칼): 이 직무의 구분이 경력이면 계약직은 다른 직무 얘기
+            kinds = [k for k in kinds if not re.search(r"계약|기간제|촉탁|파견", k)]
+    if re.search(r"사무\s*직|정규\s*직|일반\s*직|\d\s*급", head):   # '정규직/기술직 채용', '6급 및 사료기술직 채용': 기술직만 뽑는 공고가 아니다
+        kinds = [k for k in kinds if not re.search(r"기술직|기능\s*직|생산\s*직|현장\s*직", k)]
     # 구분이 '인턴'뿐이어도 공고 제목이 '신입사원 채용'이면 그대로 둔다 — 한화·현대엘앤씨처럼 채용 전환형 인턴으로 신입을 뽑는 회사
     if "계약직" in div and not ("신입" in div or "경력" in div):
         kinds.append("계약직")
+    if not _RND_FIELD.search(field):   # '디자인/전략지원_환경관리', 'R&D부문_안전환경', '[R&D] 안전관리': 소속(본부·부문) 이름이 제외 낱말에 걸리지 않게 직무 조각만
+        segs = [x for x in re.split(r"_|\s-\s|(?<=[가-힣A-Za-z])-(?=[가-힣])", re.sub(r"^\s*\[\s*R&D\s*\]\s*", "", field)) if x.strip()]
+        hit = [x for x in segs if _EHS_SEG.search(x)]
+        rest = " ".join(x for x in segs if x not in hit)
+        if hit and not re.search(r"영업|마케팅|건설|시공|현장", rest):   # '해외영업 아라미드_안전'은 영업 직무, '시공_안전'·'건설-현장안전관리'는 건설 현장
+            field = " ".join(hit)
+            kinds += ["인턴" if k.lower().startswith("intern") else k for k in (m.group(0) for m in KIND.finditer(rest))]   # '기술직_안전관리', '채용연계형 인턴-생산-안전관리'
     if _RND_FIELD.search(field):   # 연구·개발·설계 직무('충돌안전 성능 개발', '친환경차 배터리 개발')는 예전처럼 공고 제목까지 보고 판정
         return f"{title} ({' '.join(dict.fromkeys(kinds))})" if kinds else title
     if re.search(r"(?:^|[\s_\-\]>/·,])보건\s*$", field):   # 직무 칸이 '보건' 한 낱말(포스코 '안전/보건', 대우건설 '보건') = 보건관리자
@@ -59,6 +70,7 @@ def rule_title(title, block=""):
     return f"{field} ({' '.join(dict.fromkeys(kinds))})" if kinds else field
 
 
+_EHS_SEG = re.compile(r"(?<!보)안전|환경|보건|(?<![A-Za-z])(?:EHS|HSE|SHE|ESH|PSM)(?![A-Za-z])|화학\s*물질")
 _RND_FIELD = re.compile(r"개발|연구|설계|(?<![A-Za-z])CAE(?![A-Za-z])|친환경|분석|Sustainability|고객\s*안전|충돌|Voltage|품질|(?<![A-Za-z])FM\s*운영|기능\s*안전|Functional|배터리|시험|(?<![A-Za-z])Test(?![A-Za-z])", re.I)
 
 
