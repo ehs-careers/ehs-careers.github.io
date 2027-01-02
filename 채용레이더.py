@@ -237,7 +237,7 @@ async def _fetch_api(src, pattern, debug, res):
             items = [it for it in items if pat.search(it["title"] + " " + it["block"])]
             # 공고 0건은 정상일 수도(진행 중 공고 없음), 사이트 개편일 수도 있다 → 실패 대신 '내용 거의 없음'(노랑)으로 드러낸다
             res.update(items=items, textLen=(sum(len(it["block"]) + len(it["title"]) for it in raw) + 1000) if raw else 0,
-                       anchors=len(raw), ok=True, error="" if raw else "API 0건 (진행 공고 없음 또는 사이트 개편)")
+                       anchors=len(raw), ok=True, companies=sorted({(it.get("company") or "").strip() for it in raw} - {""})[:80], error="" if raw else "API 0건 (진행 공고 없음 또는 사이트 개편)")
             if debug:
                 DEBUG_DIR.mkdir(parents=True, exist_ok=True)
                 safe = re.sub(r'[\\/:*?"<>|\s]+', "_", src["name"])
@@ -583,7 +583,8 @@ def judge(src, item, settings, t):
         return None, f"경력 하한 {min_years}년"
     if newbie_only and not (is_large(company, settings) or js_big or src.get("group") == "대기업 계열"):   # 수집처에 '대기업 계열'로 적어 둔 회사(앰코·LX MMA·DB그룹)의 신입도 남김
         return None, "중견기업 신입"
-    deadline = parse_deadline(block, t)
+    # 화면 읽기(포털)는 그 공고 링크의 글자에서 먼저 — 주변 글자(block)에는 옆 공고의 '상시채용'이 섞인다 (2027-01-02 한솔)
+    deadline = (src["type"] == "portal" and parse_deadline(item.get("title") or "", t)) or parse_deadline(block, t)
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", deadline or "") and deadline < t.isoformat():
         return None, "마감 지남"
     if re.search(r"마감\s*된|접수\s*마감|채용\s*마감|모집\s*마감|closed", block, re.I) and not re.search(r"마감\s*(?:일|임박|D)", block):
@@ -1083,7 +1084,8 @@ def run_main(a):
         suspicious = r["ok"] and r["textLen"] < 300
         health.append({"name": src["name"], "type": src["type"], "url": src["url"], "ok": r["ok"],
                        "error": r["error"], "found": len(r["items"]), "kept": kept,
-                       "suspicious": suspicious, "dropped": reasons})
+                       "suspicious": suspicious, "dropped": reasons,
+                       "companies": r.get("companies") or []})   # 공식 수집기가 실제로 돌려준 회사 이름(경로 맞대기가 '이 회사는 공식 수집처가 덮는가'를 이것으로 판단)
 
     # 학습 모델로 직무 관련성 점수 → 낮으면 버리고, 높으면 '추천'
     ml = settings.get("ml", {})

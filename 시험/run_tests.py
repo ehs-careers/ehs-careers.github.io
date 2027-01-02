@@ -907,6 +907,48 @@ def check_routes():
         bad.append(f"경로 맞대기 집계: {got} (기대 {want})")
     if "공식 수집기가 놓친 듯 1" not in rc.line(s) or rc.line({}) != "":
         bad.append(f"경로 맞대기 한 줄: {rc.line(s)!r}")
+    # 제목이 달라도 같은 회사·같은 마감일·직무 낱말이 겹치면 한 채용 건으로(경로마다 제목이 다른 회사)
+    rows2 = [{"company": "여주에너지서비스(주)", "title": "2027년 안전보건직무 경력구성원 영입", "source": "사람인 모음", "seen_by": "", "deadline": "2027-01-15"},
+             {"company": "여주에너지서비스", "title": "경력/신입사원 채용 | 안전/보건관리", "source": "자소설", "seen_by": "", "deadline": "2027-01-15"},
+             {"company": "여주에너지서비스", "title": "환경관리 담당", "source": "자소설", "seen_by": "", "deadline": "2027-01-15"},       # 직무 낱말 안 겹침 → 따로
+             {"company": "여주에너지서비스", "title": "안전관리자", "source": "자소설", "seen_by": "", "deadline": "상시"}]               # 날짜 아님 → 따로
+    s2 = rc.summarize(rows2, srcs)
+    if (s2["total"], s2["both"], s2["onlyOfficial"]) != (3, 1, 2):
+        bad.append(f"느슨한 묶기: {s2}")
+    # 공식 수집기가 실제로 돌려준 회사 이름이 있으면 그것으로만 '공식 수집처 있음'을 판단(그룹 이름 어림 금지)
+    seen = {"LG 채용 (API)": {"LG화학", "LG전자"}, "__company__": {"LG"}}
+    names = rc.official_names(srcs)
+    got = [rc.has_official(c, names, lambda c: "엘지" if c.startswith("LG") else "", seen) for c in ("LG화학", "LG생활건강", "세아제강", "동네회사")]
+    if got != [True, False, True, False]:
+        bad.append(f"공식 수집처 판단: {got}")
+    # 연속 실패·새 공식 사이트
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE runs(run_at TEXT, health TEXT)")
+    con.execute("CREATE TABLE jobs(company TEXT, snippet TEXT, first_seen TEXT, size_rank INTEGER DEFAULT 1)")
+    H = lambda lg, sa: json.dumps([{"name": "LG 채용 (API)", "ok": lg, "error": "" if lg else "HTTP 500"}, {"name": "사람인 모음", "ok": sa, "error": ""}])
+    for i, (lg, sa) in enumerate([(True, False), (False, False), (False, False), (False, False)]):   # 오래된 것부터
+        con.execute("INSERT INTO runs VALUES(?,?)", (f"2026-10-0{i + 1}", H(lg, sa)))
+    f = rc.failing(con, srcs)
+    if [x[:2] for x in f] != [["LG 채용 (API)", 3]]:
+        bad.append(f"연속 실패: {f}")
+    con.execute("INSERT INTO jobs VALUES('GS칼텍스','… · 원 채용페이지:https://recruit2026-gscaltex.com/apply','2026-10-03',1)")
+    con.execute("INSERT INTO jobs VALUES('세아제강','… · 원 채용페이지:https://seahsteel.recruiter.co.kr/career/jobs/1','2026-10-03',1)")
+    con.execute("INSERT INTO jobs VALUES('아무개','… · 원 채용페이지:https://www.saramin.co.kr/x','2026-10-03',1)")
+    con.execute("INSERT INTO jobs VALUES('작은회사','… · 원 채용페이지:https://small.example.kr/x','2026-10-03',5)")
+    nh = rc.new_hosts(con, srcs, "2026-10-01")
+    if nh != [["GS칼텍스", "recruit2026-gscaltex.com"]]:
+        bad.append(f"새 공식 사이트: {nh}")
+    con.close()
+    if rc.extra_lines({"failing": f, "newHosts": nh}) == [] or rc.extra_lines({}) != []:
+        bad.append("요약 덧붙는 줄")
+    # 화면 읽기(포털)의 마감일은 그 공고 글자에서 먼저 — 옆 공고의 '상시채용'에 끌리지 않는다
+    import importlib as _il
+    _jr = _il.import_module("채용레이더")
+    _t = dt.date(2026, 12, 30)
+    own = "[한솔제지] 천안공장 안전관리자(경력) 채용 경력 5년 이상 | 정규직 | 2026.12.23 ~ 2027.01.05 23:59 | D-3"
+    d = _jr.parse_deadline(own, _t) or _jr.parse_deadline(own + " [한솔케미칼] 경력사원 상시채용(인재Pool)", _t)
+    if d != "2027-01-05" or _jr.normalize_title(own) != "천안공장 안전관리자(경력) 채용":
+        bad.append(f"포털 마감일·제목 꼬리표: {d} / {_jr.normalize_title(own)}")
     # 저장: 같은 공고를 두 수집처가 보면 seen_by 에 둘 다 남는다
     import importlib
     jr = importlib.import_module("채용레이더")

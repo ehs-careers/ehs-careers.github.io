@@ -3762,6 +3762,54 @@
   "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
  },
  {
+  "name": "한일시멘트 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "hanil",
+  "url": "https://hanil.recruiter.co.kr/career/home",
+  "company": "한일시멘트",
+  "group": "대기업 계열",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "대한항공씨앤디서비스 채용 (recruiter)",
+  "type": "api",
+  "adapter": "recruiter",
+  "tenant": "koreanaircnd",
+  "url": "https://koreanaircnd.recruiter.co.kr/career/home",
+  "company": "대한항공씨앤디서비스",
+  "group": "대기업 계열",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "도레이첨단소재 채용 (옛 recruiter)",
+  "type": "api",
+  "adapter": "appsite",
+  "tenant": "toray",
+  "url": "https://toray.recruiter.co.kr/appsite/company/index",
+  "company": "도레이첨단소재",
+  "group": "대기업 계열",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "GS EPS 채용 (옛 recruiter)",
+  "type": "api",
+  "adapter": "appsite",
+  "tenant": "gseps",
+  "url": "https://gseps.recruiter.co.kr/appsite/company/index",
+  "company": "GS EPS",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
+  "name": "LS메탈 채용 (옛 recruiter)",
+  "type": "api",
+  "adapter": "appsite",
+  "tenant": "lsmetal",
+  "url": "https://lsmetal.recruiter.co.kr/appsite/company/index",
+  "company": "LS메탈",
+  "note": "2027-01-02 공식 채용 사이트 직접 확인 — 사람인에 안 올라오는 공고 대비"
+ },
+ {
   "name": "현대자동차 채용 (API)",
   "type": "api",
   "adapter": "groups:현대자동차",

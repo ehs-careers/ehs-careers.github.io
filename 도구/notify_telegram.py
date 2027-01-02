@@ -268,7 +268,7 @@ def plan(data, sent, state, now):
                 f"수집 정상 {m.get('sourcesOk', 0)}/{m.get('sourcesTotal', 0)}곳 ({(m.get('runAt') or '')[5:16].replace('T', ' ')})")
         try:
             import route_check
-            rl = route_check.line(m.get("routes"))
+            rl = "\n".join(x for x in [route_check.line(m.get("routes")), *route_check.extra_lines(m)] if x)
         except Exception:
             rl = ""
         if rl:
@@ -276,6 +276,17 @@ def plan(data, sent, state, now):
         out.append(("weekly", "\n\n".join([head, *cards(pick, t)]), [x for j in new for x in ids(j)]))
     elif new and state.get("jobs") != t.isoformat():
         out.append(("jobs", "\n\n".join([f"🎯 <b>새 추천 공고 {len(new)}건</b>", *cards(new, t)]), [x for j in new for x in ids(j)]))
+    # 공식 수집처가 3번 연속 실패하면 그날 한 번 알린다(같은 곳은 복구됐다가 다시 고장 날 때만 또) — 일요일엔 요약 안의 줄로 대신
+    bad = [x[0] for x in (data["meta"].get("failing") or [])]
+    try:
+        told = set(json.loads(state.get("broken_names") or "[]"))
+    except Exception:
+        told = set()
+    fresh_bad = [n for n in bad if n not in told]
+    if fresh_bad and now.weekday() != 6:
+        rows = [x for x in data["meta"]["failing"] if x[0] in fresh_bad]
+        out.append(("broken", "⚠ <b>공식 채용 사이트 수집이 계속 실패합니다</b>\n" + "\n".join(f"· {html.escape(n)} — {k}번 연속 ({html.escape(e)})" for n, k, e in rows[:8])
+                    + "\n이 회사 공고는 그동안 사람인·자소설 쪽으로만 잡힙니다.", []))
     return out
 
 
@@ -303,6 +314,9 @@ def run_jobs(dry=False, now=None, db=None, src=None, sender=send):
             con.execute("INSERT OR REPLACE INTO notify_state VALUES(?,?)", (kind, now.date().isoformat()))
             if kind == "weekly":
                 con.execute("INSERT OR REPLACE INTO notify_state VALUES('jobs',?)", (now.date().isoformat(),))
+            if kind in ("weekly", "broken"):   # 알린 고장 목록(복구된 곳은 빠져서 다시 고장 나면 또 알린다)
+                con.execute("INSERT OR REPLACE INTO notify_state VALUES('broken_names',?)",
+                            (json.dumps([x[0] for x in (data["meta"].get("failing") or [])], ensure_ascii=False),))
             con.commit()
             sent_at.update({i: now.isoformat(timespec="minutes") for i in done})
     con.close()

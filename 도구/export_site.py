@@ -386,6 +386,9 @@ def main(out=ROOT / "웹페이지" / "data" / "jobs.json"):
     try:   # 경로끼리 맞대 보기(최근 7일 대기업 공고) — 일요일 요약에 한 줄
         import route_check
         meta["routes"] = route_check.from_db(con, (t - dt.timedelta(days=7)).isoformat(), st)
+        _srcs = route_check.load_sources()
+        meta["failing"] = route_check.failing(con, _srcs)
+        meta["newHosts"] = route_check.new_hosts(con, _srcs, (t - dt.timedelta(days=30)).isoformat())
     except Exception as e:
         print(f"경로 맞대기 건너뜀: {e}")
     data = {"meta": meta, "jobs": jobs}
