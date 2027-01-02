@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="robots" content="noindex,nofollow,noarchive">
@@ -1499,9 +1499,10 @@ async function openData(key){
   const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(key),"PBKDF2",false,["deriveBits"]);
   const bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:b.slice(8,16),iterations:100000},base,384));
   const k=await crypto.subtle.importKey("raw",bits.slice(0,32),"AES-CBC",false,["decrypt"]);
-  let pt;try{pt=await crypto.subtle.decrypt({name:"AES-CBC",iv:bits.slice(32,48)},k,b.slice(16))}
-  catch(e){try{localStorage.removeItem("jr-key")}catch(_){}throw new Error("열쇠가 맞지 않아요 — 받은 링크로 다시 열어 주세요")}
-  return JSON.parse(new TextDecoder().decode(pt))}
+  // 틀린 열쇠는 대개 풀기에서 걸리지만 256번에 한 번쯤은 풀기를 통과해 깨진 글자가 나온다 → 읽기(JSON)까지 한 묶음으로 본다
+  try{const pt=await crypto.subtle.decrypt({name:"AES-CBC",iv:bits.slice(32,48)},k,b.slice(16));
+    return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(pt))}
+  catch(e){try{localStorage.removeItem("jr-key")}catch(_){}throw new Error("열쇠가 맞지 않아요 — 받은 링크로 다시 열어 주세요")}}
 // ---------- 저장소: 공고는 같은 폴더의 data/jobs.enc(매일 자동 수집), 내 표시·메모·자소서는 이 브라우저에만 저장
 const LKEY=p=>"jr:"+p;
 function readL(path){try{return JSON.parse(localStorage.getItem(LKEY(path))||"null")}catch(e){return null}}

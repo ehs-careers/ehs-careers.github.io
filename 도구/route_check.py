@@ -215,13 +215,19 @@ def line(s):
             + (f" · ⚠ 공식 수집기가 놓친 듯 {s['officialLeak']}" if s.get("officialLeak") else ""))
 
 
+def _h(s):
+    """텔레그램 HTML 글에 들어가는 이름 — &, <, > 가 섞이면 글 전체가 거절돼 요약이 통째로 빠진다"""
+    import html
+    return html.escape(str(s or ""), quote=False)
+
+
 def extra_lines(m):
     """일요일 요약에 덧붙는 줄들: 연속 실패 중인 공식 수집처, 새로 보인 공식 채용 사이트"""
     out = []
     if m.get("failing"):
-        out.append("⚠ 공식 수집처 연속 실패: " + ", ".join(f"{n}({k}번)" for n, k, _ in m["failing"][:6]))
+        out.append("⚠ 공식 수집처 연속 실패: " + ", ".join(f"{_h(n)}({k}번)" for n, k, _ in m["failing"][:6]))
     if m.get("newHosts"):
-        out.append("🆕 목록에 없는 공식 채용 사이트: " + ", ".join(f"{c} {h}" for c, h in m["newHosts"][:5]))
+        out.append("🆕 목록에 없는 공식 채용 사이트: " + ", ".join(f"{_h(c)} {_h(h)}" for c, h in m["newHosts"][:5]))
     return out
 
 

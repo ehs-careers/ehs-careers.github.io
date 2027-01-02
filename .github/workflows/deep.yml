@@ -5,10 +5,9 @@ on:
   schedule:
     - cron: "0 18 * * 6,2"   # UTC 토·화 18:00 = KST 일·수 03:00
   workflow_dispatch:
+# 권한은 잡마다 필요한 만큼만 준다(2027-01-02 보안 점검). 기본은 읽기.
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 concurrency:
   group: collect
   cancel-in-progress: false
@@ -16,6 +15,8 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    permissions:
+      contents: write   # 수집 결과 커밋. 토큰은 '결과 저장' 단계에만 건넨다
     outputs:
       tests: ${{ steps.tests.outcome }}
       health: ${{ steps.health.outcome }}
@@ -26,6 +27,8 @@ jobs:
       JOBRADAR_DEEP: "1"                    # 모음 검색을 깊게(수집처/aggregators.py)
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # 설치한 패키지·수집 중 여는 수백 사이트가 저장소 쓰기 토큰을 못 보게
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -66,23 +69,35 @@ jobs:
           python 도구/seal.py enc 웹페이지/data/jobs.json 웹페이지/data/jobs.enc
           rm -f 웹페이지/data/jobs.json
       - name: 결과 저장
+        id: save
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "job-radar-bot"
           git config user.email "job-radar-bot@users.noreply.github.com"
           # 없는 파일이 목록에 있으면 git add 전체가 실패해 아무것도 저장되지 않는다 → 있는 것만 더한다
           for f in 상태/radar.db.enc 상태/company_cache.json 웹페이지/data/jobs.enc 웹페이지/data/health.json 관련도학습/user_labels.json; do [ -e "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -m "깊은 훑기 $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M')"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          ok=0
+          for i in 1 2 3; do
+            git pull --rebase -q && git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}" && ok=1 && break
+            sleep 5
+          done
+          echo "saved=$ok" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: 웹페이지
       - name: 건강 검진 결과 알림
-        if: steps.health.outcome == 'failure' || steps.tests.outcome == 'failure'
-        run: echo "이상 — 로그의 '회귀 테스트'·'건강 검진' 단계를 보세요" && exit 1
+        # 저장이 안 된 것도 조용히 넘기지 않는다 — 다음 수집이 옛 목록에서 시작해 '신규'가 틀어진다
+        if: steps.health.outcome == 'failure' || steps.tests.outcome == 'failure' || steps.save.outputs.saved != '1'
+        run: echo "이상 — 로그의 '회귀 테스트'·'건강 검진'·'결과 저장' 단계를 보세요" && exit 1
   deploy:
     needs: collect
     if: ${{ !cancelled() }}   # 건강 검진 실패여도 모은 데이터는 게시
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.d.outputs.page_url }}

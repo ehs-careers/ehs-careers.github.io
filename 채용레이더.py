@@ -40,6 +40,14 @@ def _nm(v):
     """공개 저장소의 Actions 로그(누구나 봄)에는 회사명·제목을 찍지 않는다 — PC 실행에서만 보인다."""
     return "(가림)" if os.environ.get("GITHUB_ACTIONS") else v
 
+def _em(e, n=80):
+    """오류 글자도 같은 까닭으로 가린다 — 공고 주소·회사명이 섞여 나올 수 있어 서버에서는 오류 종류와 HTTP 번호만."""
+    s = str(e)
+    if not os.environ.get("GITHUB_ACTIONS"):
+        return s[:n]
+    m = re.search(r"HTTP (\d{3})", s)
+    return type(e).__name__ + (f" HTTP {m.group(1)}" if m else "")
+
 def _data_dir():
     if os.environ.get("JOBRADAR_DATA"):  # 테스트·특수 실행용
         d = Path(os.environ["JOBRADAR_DATA"])
@@ -840,7 +848,7 @@ def verify_against_source(con, jobs, settings, t):
         try:
             d, how = vj.detail_for(j.get("link", ""), j.get("company", ""), j.get("title", ""))
         except Exception as e:
-            print(f"  원문 확인 실패: {_nm(j['company'])} | {str(e)[:80]}")
+            print(f"  원문 확인 실패: {_nm(j['company'])} | {_em(e)}")
             continue
         if not d:
             v, ev, ex = vj.duty_check(j.get("title", ""), "")
@@ -894,7 +902,7 @@ def recheck_unseen(con, settings, t):
             fails += 1
             con.execute("UPDATE jobs SET verify_tried_at=? WHERE id=?", (ts, jid))   # 못 읽는 공고가 날마다 맨 앞을 차지하지 않게
             con.commit()
-            print(f"  안 보인 공고 원문 확인 실패: {_nm(co)} | {str(e)[:80]}")
+            print(f"  안 보인 공고 원문 확인 실패: {_nm(co)} | {_em(e)}")
             continue
         if not d:
             continue
@@ -950,7 +958,7 @@ def compare_companies(con, jobs, settings):
         try:
             p = ci.profile_for(name, cache, csn or None)
         except Exception as e:
-            print(f"  회사 정보 실패: {_nm(name)} | {str(e)[:60]}"); continue
+            print(f"  회사 정보 실패: {_nm(name)} | {_em(e, 60)}"); continue
         if p.get("missing"):
             continue
         sal, size = ci.compare(p, base)
